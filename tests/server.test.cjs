@@ -4,10 +4,10 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { once } = require('node:events');
-const { createServer } = require('./server.cjs');
-const profileFile = require('./profile-file.js');
-const appearance = require('./appearance.js');
-const sections = require('./sections.js');
+const { createServer } = require('../server.cjs');
+const profileFile = require('../shared/profile-file.js');
+const appearance = require('../site/appearance.js');
+const sections = require('../site/sections.js');
 
 test('layout defaults, reordering and hiding preserve records and skip empty sections',()=>{
   const data={skills:[{}],projects:[{title:'Sample'}],experience:[],education:[{}],certifications:[]};

@@ -1,4 +1,4 @@
-@font-face{font-family:Jakarta;src:url("assets/jakarta.woff2") format("woff2");font-style:normal;font-weight:200 800;font-display:swap}
+@font-face{font-family:Jakarta;src:url("../assets/jakarta.woff2") format("woff2");font-style:normal;font-weight:200 800;font-display:swap}
 :root{--ink:#101c34;--blue:#2261f6;--body:#526078;--border:#e1e7f0;--soft:#f6f9ff;--header:80px;font-family:Jakarta,"Segoe UI",sans-serif;color:var(--ink);scroll-behavior:smooth;scroll-padding-top:var(--header)}
 :root[data-theme]{
   font-family:var(--body-font);

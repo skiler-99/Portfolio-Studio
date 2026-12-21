@@ -5,19 +5,20 @@ const os=require('node:os');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {execFileSync}=require('node:child_process');
-const {destination,createStudio}=require('./studio.cjs');
-const {validProfile}=require('./server.cjs');
-const {publicFiles}=require('./publish.cjs');
-const file=require('./profile-file.js');
-const sample=require('./starter.json');
+const {destination,createStudio}=require('../server/studio.cjs');
+const {validProfile}=require('../server.cjs');
+const {publicFiles,sourcePath}=require('../server/publish.cjs');
+const file=require('../shared/profile-file.js');
+const sample=require('../data/starter.json');
 
 function fixture(t){
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'studio-tests-'));
   t.after(()=>fs.rmSync(tmp,{recursive:true,force:true,maxRetries:3}));
   const root=path.join(tmp,'app');
   fs.mkdirSync(path.join(root,'assets'),{recursive:true});
+  fs.mkdirSync(path.join(root,'site'));
   for(const name of publicFiles(sample)){
-    if(name!=='portfolio.js')fs.copyFileSync(path.join(__dirname,name),path.join(root,name));
+    if(name!=='portfolio.js')fs.copyFileSync(path.join(__dirname,'..',sourcePath(name)),path.join(root,sourcePath(name)));
   }
   fs.writeFileSync(path.join(root,'assets/unused.pdf'),'private');
   fs.writeFileSync(path.join(root,'editor.js'),'editor');
@@ -82,7 +83,7 @@ test('empty repo, branch choice, reconnect, imported media, template preservatio
   assert.equal(imported.name,sample.name);
   assert.notEqual(imported.portrait,sample.portrait);
   assert(fs.statSync(path.join(root,imported.portrait)).size>10000);
-  fs.writeFileSync(path.join(root,'styles.css'),'changed template');
+  fs.writeFileSync(path.join(root,'site/styles.css'),'changed template');
   imported.role='Developer';
   save(imported);
   const change=await run('review',imported);

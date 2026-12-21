@@ -2,14 +2,14 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const files=[
-  '.gitignore','README.md','package.json','bundle.cjs','Start Editor.cmd','starter.json',
+  '.gitignore','README.md','package.json','bundle.cjs','Start Editor.cmd','data/starter.json',
   'docs/editor.png','docs/github.png',
   'assets/mark.svg','assets/portrait.png','assets/jakarta.woff2','assets/jakarta-LICENSE.txt',
-  'appearance.js','art.js','dashboards.js','sections.js','site.js','styles.css','index.html',
-  'editor.html','editor.css','editor.js','section-editor.js','crop-editor.js','profile-file.js',
-  'uploads.js','preview.js','credentials.js','credential-import.cjs','read-certificate.ps1',
-  'server.cjs','publish.cjs','studio.cjs','studio.js','studio.css',
-  'server.test.cjs','credentials.test.cjs','publish.test.cjs','studio.test.cjs'
+  'site/appearance.js','site/art.js','site/dashboards.js','site/sections.js','site/site.js','site/styles.css','index.html',
+  'editor.html','editor/editor.css','editor/editor.js','editor/section-editor.js','editor/crop-editor.js','shared/profile-file.js',
+  'editor/uploads.js','editor/preview.js','editor/credentials.js','server/credential-import.cjs','server/read-certificate.ps1',
+  'server.cjs','server/publish.cjs','server/studio.cjs','editor/studio.js','editor/studio.css',
+  'tests/server.test.cjs','tests/credentials.test.cjs','tests/publish.test.cjs','tests/studio.test.cjs','tests/layout.test.cjs'
 ];
 function bundle(){
   const dist=path.join(__dirname,'dist');

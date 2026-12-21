@@ -4,15 +4,15 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 const {execFile}=require('node:child_process');
-const profileFile = require('./profile-file.js');
-const {parseLink,importCredential}=require('./credential-import.cjs');
-const appearance = require('./appearance.js');
-const sections = require('./sections.js');
-const {PublishError}=require('./publish.cjs');
-const {createStudio}=require('./studio.cjs');
+const profileFile = require('./shared/profile-file.js');
+const {parseLink,importCredential}=require('./server/credential-import.cjs');
+const appearance = require('./site/appearance.js');
+const sections = require('./site/sections.js');
+const {PublishError}=require('./server/publish.cjs');
+const {createStudio}=require('./server/studio.cjs');
 
-const publicFiles = new Set(['index.html', 'editor.html', 'styles.css', 'editor.css','appearance.js','sections.js','section-editor.js',
-  'portfolio.js', 'profile-file.js', 'art.js', 'dashboards.js', 'site.js', 'editor.js','uploads.js','crop-editor.js','preview.js','credentials.js','studio.js','studio.css']);
+const publicFiles = new Set(['index.html', 'editor.html', 'site/styles.css', 'editor/editor.css','site/appearance.js','site/sections.js','editor/section-editor.js',
+  'portfolio.js', 'shared/profile-file.js', 'site/art.js', 'site/dashboards.js', 'site/site.js', 'editor/editor.js','editor/uploads.js','editor/crop-editor.js','editor/preview.js','editor/credentials.js','editor/studio.js','editor/studio.css']);
 const types = {
   '.html':'text/html; charset=utf-8', '.css':'text/css', '.js':'text/javascript',
   '.woff2':'font/woff2', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg',
@@ -103,7 +103,7 @@ function saveProfile(root, body) {
 
 async function readCertificate(bytes) {
   if(process.platform!=='win32')return '';
-  const script=await fs.promises.readFile(path.join(__dirname,'read-certificate.ps1'),'utf8');
+  const script=await fs.promises.readFile(path.join(__dirname,'server/read-certificate.ps1'),'utf8');
   return new Promise(resolve=>{
     const child=execFile('powershell.exe',['-NoProfile','-NonInteractive','-Command',script],
       {windowsHide:true,timeout:20000,maxBuffer:128*1024},(error,output)=>resolve(error?'':output.trim()));
@@ -219,7 +219,7 @@ function createServer(root = __dirname, publisher = null) {
 module.exports = {createServer,validProfile};
 if (require.main === module) {
   const local=path.join(__dirname,'portfolio.js');
-  if(!fs.existsSync(local))fs.writeFileSync(local,profileFile.serialize(require('./starter.json')),{flag:'wx'});
+  if(!fs.existsSync(local))fs.writeFileSync(local,profileFile.serialize(require('./data/starter.json')),{flag:'wx'});
   const port=Number(process.env.PORTFOLIO_PORT||4180);
   const url = 'http://127.0.0.1:'+port+'/editor.html';
   const folder = fs.statSync(__dirname, {bigint:true});

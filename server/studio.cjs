@@ -4,7 +4,7 @@ const os=require('node:os');
 const {randomUUID}=require('node:crypto');
 const {execFile}=require('node:child_process');
 const {promisify}=require('node:util');
-const profileFile=require('./profile-file.js');
+const profileFile=require('../shared/profile-file.js');
 const {PublishError,publicFiles,siteFiles,copyPublic,openBranch,gitFile,git,createPublisher,checkSaved}=require('./publish.cjs');
 
 function destination(value,branch='main'){

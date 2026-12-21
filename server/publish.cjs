@@ -5,7 +5,7 @@ const path = require('node:path');
 const {execFile} = require('node:child_process');
 const {promisify} = require('node:util');
 const {randomUUID} = require('node:crypto');
-const profileFile = require('./profile-file.js');
+const profileFile = require('../shared/profile-file.js');
 const run = promisify(execFile);
 
 const siteFiles = ['index.html','styles.css','portfolio.js','appearance.js','sections.js',
@@ -68,17 +68,29 @@ async function checkSaved(root,profile) {
     throw new PublishError('The saved portfolio changed. Reload the editor and review it again.',409);
 }
 
+// Keep the public file layout stable for existing GitHub Pages sites.
+function sourcePath(name) {
+  return siteFiles.includes(name) && /\.(css|js)$/.test(name) && name!=='portfolio.js' ? 'site/'+name : name;
+}
+
 async function copyPublic(root,dir,profile,files) {
   const assets = await fs.lstat(path.join(root,'assets'));
   if (!assets.isDirectory()) throw new PublishError('The assets folder must be a local directory.');
+  if (!(await fs.lstat(path.join(root,'site'))).isDirectory()) throw new PublishError('The site folder must be a local directory.');
   await fs.mkdir(path.join(dir,'assets'));
   for (const name of files) {
-    const source = path.join(root,name);
+    const source = path.join(root,sourcePath(name));
     const stat = await fs.lstat(source).catch(()=>null);
     if (!stat?.isFile()) throw new PublishError('Missing file or shortcut: '+name+'. Check it in the editor.');
     const target = path.join(dir,name);
     if (name==='portfolio.js') await fs.writeFile(target,profileFile.serialize(profile));
-    else await fs.copyFile(source,target);
+    else if (name==='index.html') {
+      const html=await fs.readFile(source,'utf8');
+      await fs.writeFile(target,html.replace(/(src|href)="site\//g,'$1="'));
+    } else if (name==='styles.css') {
+      const css=await fs.readFile(source,'utf8');
+      await fs.writeFile(target,css.replaceAll('url("../assets/', 'url("assets/'));
+    } else await fs.copyFile(source,target);
   }
 }
 async function stage(root,dir,profile,files,base){
@@ -167,4 +179,4 @@ function createPublisher(root,remote,branch='main',options={}) {
   }
   return {publish,discard};
 }
-module.exports={createPublisher,PublishError,publicFiles,siteFiles,copyPublic,checkSaved,openBranch,gitFile,git};
+module.exports={sourcePath,createPublisher,PublishError,publicFiles,siteFiles,copyPublic,checkSaved,openBranch,gitFile,git};

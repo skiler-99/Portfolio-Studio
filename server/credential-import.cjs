@@ -1,6 +1,6 @@
 // Only fetch fixed public provider endpoints. Credentials, query strings and
 // redirects never leave this editor, and provider responses are never executed.
-const profileFile=require('./profile-file.js');
+const profileFile=require('../shared/profile-file.js');
 
 function parseLink(input){
   if(typeof input!=='string' || input.length>2048)return null;

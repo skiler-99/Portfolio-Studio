@@ -8,6 +8,7 @@
   },
   "scripts": {
     "start": "node server.cjs --open",
-    "test": "node --test"
+    "test": "node --test tests/credentials.test.cjs tests/layout.test.cjs tests/publish.test.cjs tests/server.test.cjs tests/studio.test.cjs",
+    "bundle": "node bundle.cjs"
   }
 }

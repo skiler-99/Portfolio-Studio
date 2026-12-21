@@ -1,9 +1,9 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {certificateFields}=require('./credentials.js');
-const {createServer}=require('./server.cjs');
+const {certificateFields}=require('../editor/credentials.js');
+const {createServer}=require('../server.cjs');
 const {once}=require('node:events');
-const {parseLink,importCredential,fromNetCredential}=require('./credential-import.cjs');
+const {parseLink,importCredential,fromNetCredential}=require('../server/credential-import.cjs');
 
 test('public badge URLs are restricted to recognised hosts and IDs',()=>{
   const id='12345678-abcd-4321-8021-123456789abc';

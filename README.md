@@ -2,6 +2,8 @@
 
 Build a responsive portfolio on your computer, preview it at desktop and phone sizes, then publish it to your own GitHub Pages repository or export a folder for any static host.
 
+[Start editing](#start-editing) · [Publish on GitHub Pages](#publish-on-github-pages) · [Project structure](#project-structure) · [Development](#development)
+
 ![Portfolio Studio with the local editor and live preview side by side](docs/editor.png)
 
 ## Start editing
@@ -11,7 +13,7 @@ Build a responsive portfolio on your computer, preview it at desktop and phone s
 3. On Windows, double-click **Start Editor.cmd**. On macOS or Linux, run `node server.cjs` from the extracted folder. Open [the local editor](http://127.0.0.1:4180/editor.html) and keep the terminal open.
 4. Replace Alex Morgan's sample details, projects and photo. Use **Save changes** to save on this computer. Open [the saved site](http://127.0.0.1:4180/) or check the live preview. Stop the editor with Ctrl+C.
 
-The first launch creates `portfolio.js` from `starter.json`. The editor works locally. Visitors only need a browser with JavaScript enabled.
+The first launch creates `portfolio.js` from `data/starter.json`. The editor works locally. Visitors only need a browser with JavaScript enabled.
 
 ## Choose a destination
 
@@ -64,8 +66,54 @@ The local draft, media uploads and `.studio/` settings and backups are ignored b
 
 To recover an earlier draft after importing another site, choose **Open folder** and select a snapshot under `.studio/backups/`. Reconnect GitHub separately. Use **Export files** to keep an independent copy before removing the app.
 
+## Project structure
+
+The editor and website share a profile format. Each has its own HTML entry point and folder for browser code.
+
+```text
+Portfolio-Studio/
+├── assets/             Sample portrait, logo, font and font license
+├── data/
+│   └── starter.json    Sample profile for a new installation
+├── docs/               Screenshots for this guide
+├── editor/             Forms, uploads, cropping, preview and publishing controls
+├── server/             Git, import, export and certificate recognition
+├── shared/
+│   └── profile-file.js Profile format and file validation
+├── site/               Portfolio rendering, themes, icons, charts and styles
+├── tests/              Editor, export and publishing tests
+├── .gitignore          Excludes drafts, uploads and generated files
+├── bundle.cjs          Creates a clean copy of the editor
+├── editor.html         Editor entry point
+├── index.html          Portfolio entry point
+├── package.json        Node.js requirements and project commands
+├── README.md           Setup and publishing guide
+├── server.cjs          Local server entry point
+└── Start Editor.cmd    Windows launcher
+```
+
+### Where changes go
+
+| When you… | Portfolio Studio… |
+| --- | --- |
+| Start a fresh copy | Creates `portfolio.js` from [the sample profile](data/starter.json). |
+| Save changes | Updates `portfolio.js` and stores new uploads in `assets/`. |
+| Connect GitHub or import a site | Keeps connection settings and import backups in the private `.studio/` folder. |
+| Export files | Creates a website folder in your chosen destination. Scripts and styles sit beside `index.html` so existing hosting paths keep working. |
+| Run `node bundle.cjs` | Creates a clean editor copy in `dist/` with sample data. |
+
+To change the portfolio design, start with [site/styles.css](site/styles.css) and [site/site.js](site/site.js). For the editing interface, see [editor/editor.js](editor/editor.js) and [editor/preview.js](editor/preview.js). The [publishing module](server/publish.cjs) controls which files reach the website.
+
 ## Development
 
-Run `node --test` with Git installed. The tests use temporary repositories. To use another port, set the `PORTFOLIO_PORT` environment variable before launching the server.
+Run these commands from the folder containing `package.json`. Tests require Git and use temporary repositories.
+
+| Command | Purpose |
+| --- | --- |
+| `node server.cjs` | Start the local server on port 4180. Set `PORTFOLIO_PORT` to choose another port. |
+| `npm test` | Run the tests in [tests/](tests/) without running copies in `dist/`. |
+| `node bundle.cjs` | Prepare a clean distribution using the file list in [bundle.cjs](bundle.cjs). |
+
+When adding a source file, include it in the bundle list if the distributed editor needs it. Update the test command in [package.json](package.json) when adding a test file.
 
 The sample profile and dashboards are illustrative. The sample portrait is AI-generated. Plus Jakarta Sans is distributed under the [SIL Open Font License](assets/jakarta-LICENSE.txt).

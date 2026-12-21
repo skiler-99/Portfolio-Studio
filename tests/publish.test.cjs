@@ -6,9 +6,9 @@ const fs=require('node:fs');
 const os=require('node:os');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
-const {createServer}=require('./server.cjs');
-const {createPublisher}=require('./publish.cjs');
-const profileFile=require('./profile-file.js');
+const {createServer}=require('../server.cjs');
+const {createPublisher,sourcePath}=require('../server/publish.cjs');
+const profileFile=require('../shared/profile-file.js');
 
 test('only reviewed public files reach main, with stale and duplicate pushes blocked',async t=>{
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'analyst-test-'));
@@ -43,8 +43,9 @@ test('only reviewed public files reach main, with stale and duplicate pushes blo
   const included=['appearance.js','art.js','dashboards.js','index.html','portfolio.js','sections.js','site.js','styles.css',
     'assets/mark.svg','assets/jakarta.woff2','assets/jakarta-LICENSE.txt','assets/cv.pdf','assets/photo.png',
     'assets/pic.webp','assets/extra 1.jpg','assets/cert.pdf','assets/badge.png'];
+  fs.mkdirSync(path.join(root,'site'));
   for(const name of [...included,'editor.js','server.cjs','assets/private.pdf','.env'])
-    fs.writeFileSync(path.join(root,name),name);
+    fs.writeFileSync(path.join(root,sourcePath(name)),name);
   save(profile);
   const server=createServer(root,createPublisher(root,pathToFileURL(remote).href));
   server.listen(0,'127.0.0.1');

@@ -168,12 +168,12 @@ frame.onload=()=>{
 frame.srcdoc=`<!doctype html>
 <html lang="en" data-preview><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="site/styles.css">
 <style>html{overscroll-behavior:contain;scrollbar-width:thin}</style>
-<script defer src="appearance.js"></script>
-<script defer src="sections.js"></script>
-<script defer src="art.js"></script>
-<script defer src="dashboards.js"></script>
-<script defer src="site.js"></script>
+<script defer src="site/appearance.js"></script>
+<script defer src="site/sections.js"></script>
+<script defer src="site/art.js"></script>
+<script defer src="site/dashboards.js"></script>
+<script defer src="site/site.js"></script>
 </head><body><div id="site"></div><dialog id="detail" aria-labelledby="detail-title"></dialog></body></html>`;
 viewport.append(frame);
