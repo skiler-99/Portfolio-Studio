@@ -1,0 +1,35 @@
+.site-tools{background:white;border:1px solid #dce4f1;border-radius:14px;padding:16px;margin:18px 0;container-type:inline-size}
+.project-label,.file-actions,.file-actions button,.folder-input,#current-connection,.repo-choice,#update-template{display:flex;align-items:center;gap:9px}
+#site-dialog [hidden]{display:none}
+.project-label{flex-wrap:wrap;margin-bottom:14px;color:#536781;font-size:13px;font-weight:600}
+#site-state{border-radius:7px;padding:4px 9px;background:#edf3ff;color:#164ebc;font-size:12px;font-weight:750}
+#site-state.connected{color:#08614a;background:#def8ee}
+#site-destination,#notice,#site-result{overflow-wrap:anywhere}
+.file-actions{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:7px}
+.file-actions button,#pick-folder{background:#f8faff;border:1px solid #dce4f1;border-radius:9px;font-size:13px;font-weight:700;min-height:44px;justify-content:center;text-align:center;padding:8px 5px;gap:6px}
+.file-actions svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#connect-site{background:#ebf2ff;color:#174bad;border-color:#cddefa}
+.file-actions button:hover,#pick-folder:hover,#connect-site:hover{border-color:#2261f6;color:#164ebc}
+@container(max-width:445px){.file-actions button{flex-direction:column;gap:5px;font-size:12px;padding-block:11px}}
+@container(max-width:315px){.file-actions{grid-template-columns:1fr 1fr}#connect-site{grid-column:1/-1;flex-direction:row}}
+#site-dialog{background:#fff;color:#101c34;padding:clamp(18px,4vw,30px);width:min(94%,590px)}
+.studio-kicker{font-size:12px;text-transform:uppercase;letter-spacing:1.3px;font-weight:800;color:#164ebc}
+#site-dialog h2{margin-top:8px;font-size:25px}
+#site-dialog p{margin-top:8px;line-height:1.55;font-size:14px}
+#site-form{margin-top:18px}
+#site-dialog small{font-weight:500;font-size:13px;display:block;line-height:1.5;margin-top:4px}
+#current-connection{justify-content:space-between;margin-bottom:15px;background:#eff7fa;padding:10px;border-radius:9px;font-size:13px;color:#126655;font-weight:650}
+#disconnect{color:#a42727}
+.repo-fields{display:grid;grid-template-columns:1fr minmax(96px,24%);gap:10px;margin-bottom:16px}
+.repo-choice{border:1px solid #dce4ef;border-radius:10px;align-items:flex-start;cursor:pointer;padding:13px;gap:10px;margin-top:9px}
+.repo-choice:has(:checked){border-color:#7ca4ff;background:#f3f7ff}
+.repo-choice input,#update-template input{width:17px;height:17px;flex:none;margin:2px 0 0;accent-color:#2261f6}
+#update-template,.git-help{margin-top:12px!important;font-size:13px}
+.folder-input{margin:6px 0 10px}
+.folder-input input{margin:0;min-width:0}
+#pick-folder{padding-inline:12px}
+#site-result:not(:empty),#site-warning{border-radius:9px;font-size:13px!important;padding:11px;margin-top:14px!important;color:#165651;background:#ecf9f4}
+#site-result.error{background:#fff1f0;color:#96212a}
+#site-warning{color:#74520a;background:#fffae9}
+#site-dialog button:disabled{opacity:.6;cursor:wait}
+@media(max-width:460px){.repo-fields{grid-template-columns:1fr}#site-dialog .publish-actions button{flex:auto;margin:0}}

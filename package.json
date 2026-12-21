@@ -1,0 +1,13 @@
+{
+  "name": "portfolio-studio-local",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local portfolio editor and static website exporter",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.cjs --open",
+    "test": "node --test"
+  }
+}

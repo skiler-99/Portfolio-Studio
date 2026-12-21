@@ -1,0 +1,71 @@
+# Portfolio Studio
+
+Build a responsive portfolio on your computer, preview it at desktop and phone sizes, then publish it to your own GitHub Pages repository or export a folder for any static host.
+
+![Portfolio Studio with the local editor and live preview side by side](docs/editor.png)
+
+## Start editing
+
+1. [Download Portfolio Studio (ZIP)](https://github.com/skiler-99/Portfolio-Studio/archive/refs/heads/main.zip), extract it and open the folder containing `server.cjs`. Keep it in a writable location.
+2. Install [Node.js LTS](https://nodejs.org/en/download) if needed. There are no packages to install.
+3. On Windows, double-click **Start Editor.cmd**. On macOS or Linux, run `node server.cjs` from the extracted folder. Open [the local editor](http://127.0.0.1:4180/editor.html) and keep the terminal open.
+4. Replace Alex Morgan's sample details, projects and photo. Use **Save changes** to save on this computer. Open [the saved site](http://127.0.0.1:4180/) or check the live preview. Stop the editor with Ctrl+C.
+
+The first launch creates `portfolio.js` from `starter.json`. The editor works locally. Visitors only need a browser with JavaScript enabled.
+
+## Choose a destination
+
+| Goal | Action |
+| --- | --- |
+| Get the files for a hosting service | **Export files** |
+| Continue from a previous export | **Open folder** |
+| Publish a new site to your own account | **Connect GitHub → Connect this draft** |
+| Edit a compatible GitHub Pages site | **Connect GitHub → Open existing site** |
+
+### Export to any static host
+
+Select **Export files**. On Windows use **Browse** or paste an existing folder address. On macOS and Linux paste an absolute path. A new `portfolio-site-…` subfolder contains `index.html`, the styles, scripts, saved data and referenced media. Upload its **contents** so `index.html` is at the hosting root. No editor or Git files are needed on the host. Each export creates a new folder, leaving previous exports intact.
+
+**Open folder** reads the exported folder containing `portfolio.js` and `assets/`. The editor backs up the current saved draft, imports a local copy and disconnects the old GitHub destination. Changes stay in the editor until you export again. The original folder is left alone.
+
+### Publish on GitHub Pages
+
+Install [Git](https://git-scm.com/install/) and configure your Git author name and email. Use your own GitHub account with write access. A Git sign-in prompt may appear. Never include passwords or tokens in the repository field.
+
+1. Create a separate website repository on GitHub, for example `YOUR-NAME.github.io`. For a project site use a repository such as `my-portfolio`.
+2. Select **Connect GitHub**. Paste the HTTPS repository URL, such as `https://github.com/YOUR-NAME/YOUR-NAME.github.io`, or its standard `https://YOUR-NAME.github.io/` Pages address. Project URLs like `https://YOUR-NAME.github.io/my-portfolio/` also work. Choose the branch. The default is `main`.
+3. Choose **Connect this draft** for an empty repository or one with only supporting files such as a README. Connecting alone does not publish anything.
+4. Click **Publish to GitHub**, check the repository, branch and filenames, then confirm. A review expires after ten minutes. A branch update during review will stop the push.
+5. In the website repository, open **Settings → Pages**. Select **Deploy from a branch**, the same branch and **/(root)**, then save. See [GitHub's publishing instructions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). Follow the deployment from **Actions**.
+
+![Connecting a repository or reopening a site](docs/github.png)
+
+### Reopen an existing site
+
+Choose **Open existing site** to load a compatible profile and its media from the branch root. The default publishes changes to the profile and referenced assets while retaining the remote website code. Enable **Also update the site template** when you want this version of the design and scripts as well. The preview uses the bundled template, so custom changes made on the host may look different.
+
+The editor expects the JSON data assignment in `portfolio.js` used by this template. It cannot convert arbitrary HTML, React, WordPress or other sites automatically. For custom domains use the repository URL. The site shortcut assumes a standard GitHub Pages URL.
+
+**Manage GitHub** lets you disconnect, switch repositories or reopen the latest version. If the branch has changed elsewhere, export your draft first and reopen the repository to reconcile your changes. The editor never force-pushes. Existing files on the host, including old uploads, remain there until separately removed.
+
+## Features
+
+- Arrange and hide portfolio sections, change fonts and palettes, and preview desktop and mobile layouts.
+- Upload and crop a profile photo, attach a résumé and showcase projects with screenshots and tool filters.
+- Match skill and issuer icons automatically or select an alternative.
+- Paste a public Credly or NetCredential link to suggest details and retrieve the badge. NetCredential may provide a full certificate. Check the image and dates before publishing.
+- Upload a PDF or image for a certificate. On Windows, local text recognition reads the image or first PDF page. A descriptive filename can help on other systems.
+
+## Privacy and distribution
+
+Each extracted copy has one active draft. Use separate copies for separate people. Keep the editor on your own computer. Do not expose the local server to the internet. Public profiles include hidden section data and referenced files. Inspect documents and remove private information before sharing. Certificate lookups contact the selected provider. Git operations use the computer's Git settings.
+
+The local draft, media uploads and `.studio/` settings and backups are ignored by Git. **Never share a working folder as a ZIP.** Run `node bundle.cjs` to create a new clean source folder inside `dist/` with sample data and no saved connections. Use that folder for distributing the editor. Use **Export files** for distributing the website. The tool and the published website belong in separate repositories.
+
+To recover an earlier draft after importing another site, choose **Open folder** and select a snapshot under `.studio/backups/`. Reconnect GitHub separately. Use **Export files** to keep an independent copy before removing the app.
+
+## Development
+
+Run `node --test` with Git installed. The tests use temporary repositories. To use another port, set the `PORTFOLIO_PORT` environment variable before launching the server.
+
+The sample profile and dashboards are illustrative. The sample portrait is AI-generated. Plus Jakarta Sans is distributed under the [SIL Open Font License](assets/jakarta-LICENSE.txt).

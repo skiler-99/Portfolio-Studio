@@ -1,0 +1,12 @@
+/portfolio.js
+/.studio/
+/assets/*
+!/assets/jakarta-LICENSE.txt
+!/assets/jakarta.woff2
+!/assets/mark.svg
+!/assets/portrait.png
+*.tmp
+*.zip
+.DS_Store
+Thumbs.db
+/dist/

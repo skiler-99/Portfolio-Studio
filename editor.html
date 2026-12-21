@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Portfolio Studio</title>
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="editor.css">
+  <script defer src="portfolio.js"></script>
+  <script defer src="appearance.js"></script>
+  <script defer src="sections.js"></script>
+  <script defer src="section-editor.js"></script>
+  <script defer src="profile-file.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="crop-editor.js"></script>
+  <script defer src="uploads.js"></script>
+  <script defer src="credentials.js"></script>
+  <script defer src="editor.js"></script>
+  <script defer src="preview.js"></script>
+  <link rel="stylesheet" href="studio.css">
+  <script defer src="studio.js"></script>
+</head>
+<body>
+<header><div class="wrap topbar">
+  <div class="editor-identity">
+    <a class="brand" href="index.html" target="_blank"><img src="assets/mark.svg" alt="">Portfolio Studio</a>
+    <p id="save-status" role="status"></p>
+  </div>
+  <div class="editor-actions">
+    <a href="index.html" target="_blank" rel="noopener" class="saved-link">View saved portfolio ↗</a>
+    <button type="button" id="open-preview" class="btn outline" aria-controls="preview">Preview</button>
+    <button type="submit" form="editor" id="save" class="btn blue">Save changes</button>
+    <button type="button" id="publish" class="btn" aria-haspopup="dialog" aria-controls="publish-dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>
+      Publish to GitHub
+    </button>
+  </div>
+</div></header>
+<main class="workspace">
+  <div class="edit-pane">
+    <h1>Edit your portfolio</h1>
+    <p id="instructions">File and GitHub tools save edits locally first. Review your changes before publishing.</p>
+    <section class="site-tools" aria-label="Portfolio files and hosting">
+      <div class="project-label"><span id="site-state">Local draft</span><span id="site-destination"></span></div>
+      <div class="file-actions">
+        <button id="open-site" type="button"><svg viewBox="0 0 24 24"><path d="M3 18V6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v2M3 19h16l3-8H6z"/></svg>Open folder</button>
+        <button id="export-site" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>Export files</button>
+        <button id="connect-site" type="button"><svg viewBox="0 0 24 24"><path d="M10 14l4-4m-3-3 3-3a5 5 0 0 1 7 7l-3 3m-5 3-3 3a5 5 0 0 1-7-7l3-3"/></svg><span>Connect GitHub</span></button>
+      </div>
+    </section>
+    <p id="notice" role="status"></p>
+    <datalist id="skill-names"></datalist>
+    <form id="editor">
+      <details id="edit-sections" open>
+        <summary>Portfolio sections</summary>
+        <div class="layout-controls">
+          <p id="layout-help">Drag to reorder or use the arrows. Switch sections on or off without deleting content.</p>
+          <ol id="section-list" aria-label="Section order" aria-describedby="layout-help"></ol>
+          <div class="appearance-bottom">
+            <small id="layout-count"></small>
+            <button type="button" id="reset-layout">Reset layout</button>
+          </div>
+          <span class="sr-only" role="status" id="layout-status"></span>
+        </div>
+      </details>
+      <details id="edit-appearance">
+        <summary>Appearance</summary>
+        <div class="appearance-fields">
+          <div class="theme-choice" role="group" aria-label="Portfolio theme">
+            <label><input type="radio" name="theme" value="light">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>Light
+            </label>
+            <label><input type="radio" name="theme" value="dark">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></svg>Dark
+            </label>
+          </div>
+          <div class="palette"></div>
+          <div class="presets" role="group" aria-label="Accent presets"></div>
+          <small id="contrast-note" hidden>Some lettering has been adjusted for contrast.</small>
+          <div class="font-fields">
+            <label>Heading font<select id="headingFont"></select></label>
+            <label>Body font<select id="bodyFont"></select></label>
+          </div>
+          <div class="appearance-bottom">
+            <small>Each theme keeps its own colors.</small>
+            <button type="button" id="reset-appearance">Reset appearance</button>
+          </div>
+        </div>
+      </details>
+    </form>
+  </div>
+  <section id="preview" aria-labelledby="preview-title">
+    <div class="preview-toolbar">
+      <h2 id="preview-title">Live preview</h2>
+      <div class="devices" role="group" aria-label="Preview size">
+        <button type="button" data-mode="desktop" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></svg>Desktop
+        </button>
+        <button type="button" data-mode="mobile" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2"/></svg>Mobile
+        </button>
+      </div>
+      <button type="button" id="expand-preview" title="Expand preview" aria-label="Expand preview" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6M15 3h6v6M3 15v6h6m6 0h6v-6"/></svg>
+      </button>
+      <button type="button" id="back-to-editor">Back to editor</button>
+    </div>
+    <div class="preview-stage">
+      <div class="viewport"></div>
+    </div>
+    <p id="preview-error" role="alert" hidden>Preview unavailable. Reload the editor after saving your changes.</p>
+  </section>
+</main>
+<dialog id="site-dialog" aria-labelledby="site-title">
+  <div class="studio-kicker">Portfolio Studio</div>
+  <h2 id="site-title">Website files</h2>
+  <p id="site-help"></p>
+  <form id="site-form">
+    <div id="git-options">
+      <div id="current-connection" hidden>
+        <a id="current-repo" target="_blank" rel="noopener"></a>
+        <button id="disconnect" type="button">Disconnect</button>
+      </div>
+      <div class="repo-fields">
+        <label>GitHub repository or Pages URL<input id="repo-url" type="url" autocomplete="off" placeholder="https://github.com/username/username.github.io"></label>
+        <label>Branch<input id="repo-branch" value="main" maxlength="90" autocomplete="off" list="branches"></label>
+        <datalist id="branches"><option value="main"><option value="master"><option value="gh-pages"></datalist>
+      </div>
+      <label class="repo-choice"><input type="radio" name="intent" value="connect" checked><span>Connect this draft<small>Use an empty repository or one with no website. Review files before the first push.</small></span></label>
+      <label class="repo-choice"><input type="radio" name="intent" value="open"><span>Open existing site<small>Load portfolio.js and the media from a compatible site. Keep its design when publishing.</small></span></label>
+      <label id="update-template" hidden><input type="checkbox" id="replace-template">Also update the site template on the next publish</label>
+      <small class="git-help">Use your own GitHub sign-in when Git prompts you. Never paste a token here.</small>
+    </div>
+    <div id="folder-options">
+      <label for="folder-path">Folder address</label>
+      <div class="folder-input"><input id="folder-path" type="text" autocomplete="off" placeholder="Paste the full folder path"><button type="button" id="pick-folder" hidden>Browse…</button></div>
+      <small id="folder-hint"></small>
+    </div>
+    <p id="site-warning" hidden>The current saved draft will be backed up before the editor switches sites. This does not publish anything.</p>
+    <div id="site-result" role="status"></div>
+    <div class="publish-actions">
+      <button id="site-cancel" class="btn outline" type="button">Cancel</button>
+      <button id="site-go" class="btn blue" type="submit">Continue</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="publish-dialog" aria-labelledby="publish-title" aria-describedby="publish-message">
+  <div class="publish-target"><a target="_blank" rel="noopener"></a><code></code></div>
+  <h2 id="publish-title">Review changes</h2>
+  <p id="publish-message" role="status"></p>
+  <ul id="publish-files" aria-label="Files to publish" hidden></ul>
+  <p id="publish-note" hidden>Hidden sections remain in the public data. Check your contact details and documents before publishing.</p>
+  <p id="publish-links" hidden>
+    <a id="publish-commit" target="_blank" rel="noopener"></a>
+    <a id="publish-actions-link" target="_blank" rel="noopener">Deployment status ↗</a>
+    <a id="publish-live" target="_blank" rel="noopener">View site ↗</a>
+  </p>
+  <div class="publish-actions">
+    <button type="button" class="btn outline" id="publish-close">Cancel</button>
+    <button type="button" class="btn blue" id="publish-confirm" hidden>Publish to main</button>
+  </div>
+</dialog>
+</body>
+</html>

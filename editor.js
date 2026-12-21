@@ -1,0 +1,462 @@
+const profile=window.portfolio;
+const form=document.querySelector('#editor');
+const notice=document.querySelector('#notice');
+const saveButton=document.querySelector('#save');
+const publishButton=document.querySelector('#publish');
+const saveStatus=document.querySelector('#save-status');
+const instructions=document.querySelector('#instructions');
+const localServer=location.protocol==='http:' && ['127.0.0.1','localhost'].includes(location.hostname);
+const fileAccess=typeof window.showOpenFilePicker==='function';
+const launcherHelp='Open Start Editor.cmd in the website folder to enable direct saving.';
+const conflict='The profile on disk differs from the one you opened. Check the file and reload before editing again.';
+let saved=profile;
+let fileHandle;
+let directory;
+let dirty=false;
+let publishing=false;
+if(!localServer){
+  instructions.textContent=fileAccess
+    ? 'When saving uploads, select your portfolio folder and allow editing. For text-only edits, select portfolio.js.'
+    : launcherHelp;
+}
+function statusMessage(message,state){
+  saveStatus.dataset.state=state;
+  saveStatus.textContent=message;
+}
+function changed(){
+  dirty=true;
+  if(saveStatus.textContent!=='Unsaved changes')statusMessage('Unsaved changes','pending');
+  form.dispatchEvent(new Event('draftchange'));
+}
+form.addEventListener('input',changed);
+window.addEventListener('beforeunload',event=>{
+  if(dirty || publishing){
+    event.preventDefault();
+    event.returnValue=true;
+  }
+});
+const timelineFields={title:'Position or degree',organization:'Employer or school',dates:'Dates',description:'Details'};
+const groups={
+  profile:['Profile & contact',{
+    name:'Full name',role:'Professional title',intro:'Introduction',status:'Availability (optional)',location:'Location (optional)',
+    portrait:'Profile picture',resume:'Résumé',
+    email:'Email',phone:'Phone (optional)',linkedin:'LinkedIn URL (optional)',github:'GitHub URL (optional)',otherSocial:'Another social URL (optional)'
+  }],
+  skills:['Skills & tools',{name:'Skill',details:'How you use it'},'skill'],
+  projects:['Projects',{
+    title:'Project name',tools:'Tools, separated by commas',summary:'Summary',method:'Approach',result:'Findings or next steps',
+    current:'In progress',cover:'Sample illustration',image:'Project screenshots',link:'Project URL (optional)'
+  },'project'],
+  experience:['Experience',timelineFields,'role'],
+  education:['Education',timelineFields,'qualification'],
+  certifications:['Certifications',{title:'Certificate name',issuer:'Issuer',date:'Date issued',description:'Details',link:'Certificate'},'certificate']
+};
+const required=['name','role','intro','email','portrait','title','issuer','organization','tools','summary'];
+const multiline=['intro','details','summary','result','method','description'];
+function create(tag,text){
+  const el=document.createElement(tag);
+  if(text)el.textContent=text;
+  return el;
+}
+function setupAppearance(){
+  const {fonts,defaults,valid,readable}=portfolioAppearance;
+  let draft=structuredClone(valid(profile.appearance)?profile.appearance:defaults);
+  const panel=form.querySelector('#edit-appearance');
+  const palette=panel.querySelector('.palette');
+  const presets=panel.querySelector('.presets');
+  const colors={};
+  const swatches={
+    Blue:['#2261f6','#86afff'],Violet:['#7540da','#b89aff'],Rose:['#c32f63','#ff92b8'],
+    Orange:['#b84b0c','#ffad70'],Green:['#117453','#56dba4'],Teal:['#087889','#62d9e9']
+  };
+  function updateContrast(){
+    const {accent,background,text}=draft[draft.theme];
+    panel.querySelector('#contrast-note').hidden=readable(text,background)===text && readable(accent,background)===accent;
+    for(const button of presets.children)button.setAttribute('aria-pressed',button.dataset.color===accent.toLowerCase());
+  }
+  function sync(){
+    form.elements.theme.value=draft.theme;
+    for(const [key,{picker,hex}] of Object.entries(colors)){
+      picker.value=draft[draft.theme][key];
+      hex.value=picker.value.toUpperCase();
+    }
+    for(const button of presets.children){
+      button.dataset.color=swatches[button.title][draft.theme==='light'?0:1];
+      button.style.backgroundColor=button.dataset.color;
+    }
+    for(const key of ['headingFont','bodyFont'])panel.querySelector('#'+key).value=draft[key];
+    updateContrast();
+  }
+  for(const radio of panel.querySelectorAll('[name=theme]')){
+    radio.oninput=()=>{draft.theme=radio.value;sync()};
+  }
+  for(const [key,label] of Object.entries({accent:'Accent',background:'Background',text:'Text'})){
+    const field=create('div');
+    const caption=create('label',label);
+    const inputs=create('div');
+    inputs.className='color-input';
+    const picker=create('input');
+    picker.type='color';
+    picker.setAttribute('aria-label',label+' color');
+    const hex=create('input');
+    caption.htmlFor=hex.id='hex-'+key;
+    hex.maxLength=7;
+    hex.spellcheck=false;
+    hex.autocomplete='off';
+    hex.pattern='#?[A-Fa-f0-9]{6}';
+    hex.title='Enter six hexadecimal digits, such as #2261F6';
+    hex.required=true;
+    picker.oninput=()=>{
+      draft[draft.theme][key]=picker.value;
+      hex.value=picker.value.toUpperCase();
+      updateContrast();
+    };
+    hex.oninput=()=>{
+      if(!hex.validity.valid)return;
+      picker.value='#'+hex.value.replace('#','');
+      draft[draft.theme][key]=picker.value;
+      updateContrast();
+    };
+    hex.onblur=()=>{if(hex.validity.valid)hex.value=picker.value.toUpperCase()};
+    colors[key]={picker,hex};
+    inputs.append(picker,hex);
+    field.append(caption,inputs);
+    palette.append(field);
+  }
+  for(const name of Object.keys(swatches)){
+    const button=create('button');
+    button.type='button';
+    button.title=name;
+    button.setAttribute('aria-label',name+' accent');
+    button.onclick=()=>{
+      colors.accent.picker.value=button.dataset.color;
+      colors.accent.picker.dispatchEvent(new Event('input',{bubbles:true}));
+    };
+    presets.append(button);
+  }
+  for(const key of ['headingFont','bodyFont']){
+    const select=panel.querySelector('#'+key);
+    for(const [id,[name,family]] of Object.entries(fonts)){
+      const option=new Option(name,id);
+      option.style.fontFamily=family;
+      select.add(option);
+    }
+    select.oninput=()=>{draft[key]=select.value};
+  }
+  panel.querySelector('#reset-appearance').onclick=()=>{
+    draft=structuredClone(defaults);
+    sync();
+    changed();
+  };
+  sync();
+  return ()=>structuredClone(draft);
+}
+const readAppearance=setupAppearance();
+for(const value of ['Python','SQL','MySQL','PostgreSQL','Excel','Power BI','Tableau','Pandas','NumPy','Matplotlib','Seaborn','Streamlit','Scikit-learn','Jupyter','Google Sheets','R','Git','GitHub','AWS','Statistics','Machine Learning','Data Visualization']){
+  document.querySelector('#skill-names').append(new Option(value,value));
+}
+function addRecord(key,item,parent,before){
+  const [,fields,singular]=groups[key];
+  const row=create('fieldset');
+  row.setAttribute('aria-label',singular||'Profile');
+  for(const [field,labelText] of Object.entries(fields)){
+    const label=create('label',labelText);
+    const wide=multiline.includes(field);
+    const input=create(wide?'textarea':field==='cover'?'select':'input');
+    input.name=field;
+    if(wide)label.className='full';
+    if(field==='email')input.type='email';
+    const upload=['portrait','resume','image'].includes(field)||(key==='certifications'&&field==='link');
+    if(!upload && ['linkedin','github','otherSocial','link'].includes(field)){
+      input.type='url';
+      input.pattern='https?://.+';
+      input.placeholder='https://';
+    }
+    if(field==='cover'){
+      for(const text of ['Sales','Churn','Delivery'])input.add(new Option(text,text));
+    }
+    if(field==='current'){
+      input.type='checkbox';
+      label.className='check';
+      input.checked=Boolean(item[field]);
+      label.prepend(input);
+    }else{
+      input.value=item[field]??(field==='cover'?'Sales':'');
+      input.required=required.includes(field);
+      label.append(input);
+    }
+    input.oninput=()=>{
+      if(input.type!=='checkbox')input.setCustomValidity(input.value && !input.value.trim()?'Enter a value or clear this field.':'');
+    };
+    row.append(upload?uploadControl(input,field,labelText,item):label);
+  }
+  if(key==='skills'||key==='certifications')attachIconPicker(row,key,item);
+  if(key==='certifications')setupCertificate(row,item);
+  if(singular){
+    const remove=create('button','Remove '+singular);
+    remove.type='button';
+    remove.className='remove full';
+    remove.onclick=()=>{
+      row.cancelLookup?.();
+      const next=row.nextElementSibling;
+      row.remove();
+      changed();
+      notice.textContent='';
+      const undo=create('button','Undo removal');
+      undo.className='remove';
+      undo.type='button';
+      undo.onclick=()=>{parent.insertBefore(row,next);notice.textContent='';changed()};
+      notice.append('Entry removed. ',undo);
+    };
+    row.append(remove);
+  }
+  parent.insertBefore(row,before);
+  return row;
+}
+for(const [key,[title,,singular]] of Object.entries(groups)){
+  const section=create('details');
+  section.id='edit-'+key;
+  section.append(create('summary',title));
+  if(!singular){
+    section.open=true;
+    addRecord(key,profile,section,null);
+  }else{
+    const add=create('button','+ Add '+singular);
+    add.type='button';
+    add.className='btn outline';
+    const enhanced=['skills','certifications'].includes(key);
+    add.onclick=()=>{
+      changed();
+      const row=addRecord(key,{},section,enhanced?add.nextElementSibling:add);
+      row.querySelector(key==='certifications'?'input[name=link]':'input[name]').focus();
+      if(enhanced)row.scrollIntoView({block:'nearest'});
+    };
+    section.append(add);
+    for(const item of profile[key])addRecord(key,item,section,enhanced?null:add);
+  }
+  form.append(section);
+}
+const readSections=setupSectionEditor(form,profile.sections,changed);
+form.addEventListener('invalid',event=>{
+  for(let node=event.target;node!==form;node=node.parentElement){
+    if(node.tagName==='DETAILS')node.open=true;
+  }
+},true);
+function readProfile(){
+  const result={appearance:readAppearance(),sections:readSections()};
+  for(const key of Object.keys(groups)){
+    const records=Array.from(document.querySelectorAll('#edit-'+key+' fieldset'),row=>{
+      const fields=Array.from(row.elements).filter(input=>input.name);
+      const record=Object.fromEntries(fields.map(input=>[input.name,input.type==='checkbox'?input.checked:input.value.trim()]));
+      if(!record.icon)delete record.icon;
+      if(!record.badge)delete record.badge;
+      if(key==='profile'){
+        record.portraitCrop=fileControls.get(row.elements.namedItem('portrait')).cropEditor.value();
+      }
+      if(key==='projects'){
+        const extra=fileControls.get(row.elements.namedItem('image')).entries().slice(1);
+        if(extra.length)record.screenshots=extra.map(entry=>entry.path);
+      }
+      return record;
+    });
+    if(key==='profile')Object.assign(result,records[0]);
+    else result[key]=records;
+  }
+  return result;
+}
+
+async function writeFile(handle,contents){
+  const stream=await handle.createWritable();
+  await stream.write(contents);
+  await stream.close();
+}
+
+async function saveToFile(data,uploads){
+  if(!fileAccess)throw new Error(launcherHelp);
+  let handle=fileHandle;
+  if(uploads.length){
+    if(!window.showDirectoryPicker)throw new Error(launcherHelp);
+    directory??=await window.showDirectoryPicker({mode:'readwrite'});
+    handle=await directory.getFileHandle('portfolio.js');
+    if(fileHandle && !await handle.isSameEntry(fileHandle))throw new Error('Select the same folder as your open portfolio.js.');
+  }
+  if(!handle)[handle]=await window.showOpenFilePicker({multiple:false});
+  if(handle.name!=='portfolio.js')throw new Error('Choose the existing portfolio.js in your portfolio folder.');
+  const file=await handle.getFile();
+  if(!profileFile.matches(await file.text(),saved))throw new Error(conflict);
+  if(uploads.length){
+    const assets=await directory.getDirectoryHandle('assets');
+    for(const upload of uploads){
+      const target=await assets.getFileHandle(upload.path.slice('assets/'.length),{create:true});
+      await writeFile(target,upload.file);
+    }
+  }
+  await writeFile(handle,profileFile.serialize(data));
+  fileHandle=handle;
+  instructions.textContent='Connected to portfolio.js. Changes save directly to this file.';
+}
+
+async function saveToServer(data,files){
+  const uploads=await Promise.all(files.map(encodeUpload));
+  const response=await fetch(uploads.length?'/api/profile?uploads':'/api/profile',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({previous:saved,data,uploads})
+  });
+  if(response.status===409)throw new Error(conflict);
+  if(response.status===413)throw new Error('Save fewer files at once. The limit is 30 MB per save.');
+  if(response.status===422)throw new Error('A selected file could not be verified. Check its format and try again.');
+  if(response.status!==204 || response.headers.get('X-Portfolio-Saved')!=='yes'){
+    throw new Error('Could not save. Check that the folder is writable. '+launcherHelp);
+  }
+}
+
+form.onsubmit=event=>{
+  event.preventDefault();
+  saveChanges();
+};
+async function saveChanges(){
+  if(saveButton.disabled)return;
+  if(pendingSelections)return statusMessage('Files are still loading. Save again in a moment.','pending');
+  const controls=activeControls();
+  const files=controls.flatMap(control=>control.entries()).filter(entry=>entry.file);
+  if(files.reduce((sum,entry)=>sum+entry.file.size,0)>profileFile.maxBatch){
+    return statusMessage('Choose up to 30 MB of new files per save. Remove some selections and try again.','error');
+  }
+  const data=readProfile();
+  form.inert=true;
+  notice.inert=true;
+  saveButton.disabled=true;
+  publishButton.disabled=true;
+  saveButton.textContent='Saving…';
+  statusMessage('Saving changes…','pending');
+  try{
+    if(localServer)await saveToServer(data,files);
+    else await saveToFile(data,files);
+    saved=data;
+    controls.forEach(control=>control.committed());
+    form.dispatchEvent(new Event('draftchange'));
+    dirty=JSON.stringify(readProfile())!==JSON.stringify(saved);
+    if(dirty)statusMessage('Saved. You have newer unsaved changes.','pending');
+    else{
+      notice.textContent='';
+      statusMessage(files.length?'Portfolio and files saved.':'Saved to portfolio.js.','success');
+    }
+    if(localServer && 'BroadcastChannel' in window){
+      const channel=new BroadcastChannel('portfolio');
+      channel.postMessage('saved');
+      channel.close();
+    }
+    return !dirty;
+  }catch(error){
+    if(!localServer)directory=null;
+    const message=error.name==='AbortError'?'Save cancelled. Your edits are still here.':
+      error.name==='Error'?error.message:'Could not write to portfolio.js. '+launcherHelp;
+    statusMessage(message,'error');
+  }finally{
+    form.inert=false;
+    notice.inert=false;
+    saveButton.disabled=false;
+    publishButton.disabled=false;
+    saveButton.textContent='Save changes';
+  }
+}
+
+function setupPublishing(){
+  const dialog=document.querySelector('#publish-dialog');
+  const title=document.querySelector('#publish-title');
+  const message=document.querySelector('#publish-message');
+  const list=document.querySelector('#publish-files');
+  const note=document.querySelector('#publish-note');
+  const links=document.querySelector('#publish-links');
+  const commit=document.querySelector('#publish-commit');
+  const close=document.querySelector('#publish-close');
+  const confirm=document.querySelector('#publish-confirm');
+  let reviewId;
+
+  function show(heading,text,state=''){
+    title.textContent=heading;
+    message.textContent=text;
+    message.dataset.state=state;
+    list.hidden=note.hidden=confirm.hidden=state!=='review';
+    links.hidden=state!=='done';
+    close.disabled=publishing;
+    close.textContent=state==='review'||state==='loading'?'Cancel':'Close';
+  }
+  function done(hash,updated){
+    commit.href=portfolioStudio.target.url+'/commit/'+hash;
+    commit.textContent='Commit '+hash.slice(0,7)+' ↗';
+    show(updated?'Published to GitHub':'Already up to date',updated
+      ?'Pushed to '+portfolioStudio.target.branch+'. Check Settings > Pages to enable hosting from this branch and its root folder.'
+      :'The selected files match your saved portfolio. No new commit was needed.','done');
+    statusMessage(updated?'Published to GitHub.':'Up to date on GitHub.','success');
+  }
+  async function request(action,body){
+    let response,data;
+    try{
+      response=await fetch('/api/publish/'+action,{
+        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,target:portfolioStudio.key()})
+      });
+      data=await response.json();
+    }catch{
+      throw new Error('Could not reach the publisher. Restart Start Editor.cmd and reload this page. Check GitHub before retrying.');
+    }
+    if(!response.ok)throw new Error(data.error||'Could not complete the request. Please try again.');
+    return data;
+  }
+  function cancel(){
+    if(publishing)return;
+    if(reviewId)request('cancel',{id:reviewId}).catch(()=>{});
+    reviewId=null;
+    dialog.close();
+  }
+  close.onclick=cancel;
+  dialog.oncancel=event=>{event.preventDefault();cancel()};
+
+  publishButton.onclick=async()=>{
+    if(!localServer){
+      show('Open the local editor','Double-click Start Editor.cmd in your portfolio folder to enable GitHub publishing.');
+      return dialog.showModal();
+    }
+    if(!await portfolioStudio.ready || !portfolioStudio.target)return portfolioStudio.open('git');
+    if(pendingSelections)return statusMessage('Wait for your files to load, then publish.','pending');
+    if(!form.reportValidity())return;
+    if(dirty && !await saveChanges())return;
+    publishButton.disabled=true;
+    show('Checking GitHub…','Comparing your saved portfolio with '+portfolioStudio.target.branch+'. Nothing has been published yet.','loading');
+    dialog.showModal();
+    try{
+      const result=await request('review',{profile:saved});
+      if(!dialog.open){
+        if(result.id)await request('cancel',{id:result.id});
+        return;
+      }
+      if(!result.changes.length)return done(result.base,false);
+      reviewId=result.id;
+      list.replaceChildren(...result.changes.map(name=>create('li',name)));
+      const count=result.changes.length;
+      show('Review changes','This will update '+count+(count===1?' file':' files')+' on '+portfolioStudio.target.branch+' for your public portfolio.','review');
+    }catch(error){
+      show('Could not review changes',error.message,'error');
+    }finally{
+      publishButton.disabled=false;
+    }
+  };
+  confirm.onclick=async()=>{
+    if(!reviewId || publishing)return;
+    const id=reviewId;
+    reviewId=null;
+    publishing=true;
+    show('Publishing to GitHub…','Keep this window open. If Git asks you to sign in, complete the GitHub sign-in window.');
+    try{
+      const result=await request('confirm',{id});
+      done(result.commit,true);
+    }catch(error){
+      show('Publication unconfirmed',error.message+' Your local edits are saved.','error');
+    }finally{
+      publishing=false;
+      close.disabled=false;
+      close.focus();
+    }
+  };
+}
+setupPublishing();

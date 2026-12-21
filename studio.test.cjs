@@ -1,0 +1,101 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const os=require('node:os');
+const path=require('node:path');
+const {pathToFileURL}=require('node:url');
+const {execFileSync}=require('node:child_process');
+const {destination,createStudio}=require('./studio.cjs');
+const {validProfile}=require('./server.cjs');
+const {publicFiles}=require('./publish.cjs');
+const file=require('./profile-file.js');
+const sample=require('./starter.json');
+
+function fixture(t){
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'studio-tests-'));
+  t.after(()=>fs.rmSync(tmp,{recursive:true,force:true,maxRetries:3}));
+  const root=path.join(tmp,'app');
+  fs.mkdirSync(path.join(root,'assets'),{recursive:true});
+  for(const name of publicFiles(sample)){
+    if(name!=='portfolio.js')fs.copyFileSync(path.join(__dirname,name),path.join(root,name));
+  }
+  fs.writeFileSync(path.join(root,'assets/unused.pdf'),'private');
+  fs.writeFileSync(path.join(root,'editor.js'),'editor');
+  const save=profile=>fs.writeFileSync(path.join(root,'portfolio.js'),file.serialize(profile));
+  save(sample);
+  return {tmp,root,save};
+}
+test('accept Pages and repository links, including project sites, without credentials',()=>{
+  const dest=destination('https://github.com/Example/Example.github.io.git/');
+  assert.equal(dest.site,'https://example.github.io/');
+  assert.equal(destination('https://example.github.io/demo/').url,'https://github.com/example/demo');
+  assert.equal(destination('https://example.github.io/').slug,'example/example.github.io');
+  for(const bad of ['git@github.com:a/b','https://token@github.com/a/b','https://github.com/a/b/tree/main','https://github.com/a/..','https://example.org/a/b','file:///folder'])
+    assert.throws(()=>destination(bad));
+  assert.throws(()=>destination(dest.url,'--upload-pack'));
+});
+test('export public files, preserve previous exports and reopen a folder with a backup',async t=>{
+  const {tmp,root,save}=fixture(t);
+  const studio=createStudio(root,validProfile);
+  const dir=path.join(tmp,'Folder with spaces');
+  fs.mkdirSync(dir);
+  const run=(action,profile=sample,folder=dir)=>studio.run(action,{profile,path:folder});
+  const first=await run('export');
+  assert.deepEqual(fs.readdirSync(first.dir,{recursive:true}).filter(n=>n!=='assets').map(n=>n.replaceAll('\\','/')).sort(),publicFiles(sample).sort());
+  const other={...sample,name:'A different person'};
+  save(other);
+  assert.notEqual((await run('export',other)).dir,first.dir);
+  const {backup}=await run('folder',other,first.dir);
+  assert.equal(file.parse(fs.readFileSync(path.join(backup,'portfolio.js'),'utf8')).name,other.name);
+  assert.equal(file.parse(fs.readFileSync(path.join(root,'portfolio.js'),'utf8')).name,sample.name);
+  fs.writeFileSync(path.join(first.dir,'portfolio.js'),'window.portfolio = alert("not JSON");');
+  await assert.rejects(run('folder',sample,first.dir),/not a supported/);
+  await assert.rejects(run('export',other),/changed/);
+  await assert.rejects(run('export',sample,'relative'),/full local/);
+});
+test('empty repo, branch choice, reconnect, imported media, template preservation, stale changes and disconnect',async t=>{
+  const {tmp,root,save}=fixture(t);
+  const remote=path.join(tmp,'other.git');
+  const env={GIT_CONFIG_GLOBAL:path.join(tmp,'test-config'),GIT_AUTHOR_NAME:'Test',GIT_AUTHOR_EMAIL:'test@example.org',GIT_COMMITTER_NAME:'Test',GIT_COMMITTER_EMAIL:'test@example.org'};
+  const old={...process.env};
+  Object.assign(process.env,env);
+  t.after(()=>{for(const k of Object.keys(env)){if(old[k]===undefined)delete process.env[k];else process.env[k]=old[k]}});
+  const git=(...args)=>execFileSync('git',args,{cwd:tmp,encoding:'utf8',windowsHide:true}).trim();
+  git('init','--bare','--quiet','-b','gh-pages',remote);
+  const factory=()=>createStudio(root,validProfile,()=>pathToFileURL(remote).href);
+  let studio=factory();
+  const settings={url:'https://github.com/example/demo',branch:'gh-pages'};
+  const run=(action,profile=sample,extra={})=>studio.run(action,{...settings,profile,target:settings.url+'#gh-pages',...extra});
+  await run('connect');
+  studio=factory();
+  assert.equal((await run('status')).target.slug,'example/demo');
+  const plan=await run('review');
+  assert.equal(plan.base,null);
+  await run('confirm',sample,plan);
+  await assert.rejects(run('connect'),/already contains/);
+  const other={...sample,name:'New name'};
+  save(other);
+  fs.appendFileSync(path.join(root,'assets/portrait.png'),'other file');
+  const {backup}=await run('open',other);
+  assert(backup);
+  const imported=file.parse(fs.readFileSync(path.join(root,'portfolio.js'),'utf8'));
+  assert.equal(imported.name,sample.name);
+  assert.notEqual(imported.portrait,sample.portrait);
+  assert(fs.statSync(path.join(root,imported.portrait)).size>10000);
+  fs.writeFileSync(path.join(root,'styles.css'),'changed template');
+  imported.role='Developer';
+  save(imported);
+  const change=await run('review',imported);
+  assert.deepEqual(change.changes.sort(),[imported.portrait,'portfolio.js'].sort());
+  await run('confirm',imported,change);
+  assert.equal(file.parse(git('-C',remote,'show','gh-pages:portfolio.js')).role,'Developer');
+  assert.notEqual(git('-C',remote,'show','gh-pages:styles.css'),'changed template');
+  assert.deepEqual((await run('review',imported)).changes,[]);
+  git('clone','--quiet',remote,'concurrent');
+  git('-C','concurrent','commit','--quiet','--allow-empty','-m','outside change');
+  git('-C','concurrent','push','--quiet','origin','gh-pages');
+  await assert.rejects(run('review',imported),/branch changed/);
+  await run('disconnect');
+  await assert.rejects(run('review',imported),/destination/);
+  assert.equal((await factory().run('status',{})).target,null);
+});
