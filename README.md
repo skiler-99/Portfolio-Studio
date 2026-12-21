@@ -6,7 +6,9 @@ Build a responsive portfolio on your computer, preview it at desktop and phone s
 
 [Start editing](#start-editing) · [Track releases](#track-project-releases) · [Publish on GitHub Pages](#publish-on-github-pages) · [Project structure](#project-structure) · [Development](#development)
 
-![Portfolio Studio with the local editor and live preview side by side](docs/editor.png)
+![Portfolio Studio demo showing a theme change, the mobile preview and a GitHub publishing review](docs/portfolio-studio.gif)
+
+[View the still screenshot](docs/editor.png)
 
 ## Start editing
 
