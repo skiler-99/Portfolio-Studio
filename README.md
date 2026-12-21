@@ -1,5 +1,7 @@
 # Portfolio Studio
 
+**[Download v1.0.1 (ZIP)](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.1/Portfolio-Studio-v1.0.1.zip)** · [User manual](docs/USER-MANUAL.md) · [Release notes](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.1)
+
 Build a responsive portfolio on your computer, preview it at desktop and phone sizes, then publish it to your own GitHub Pages repository or export a folder for any static host.
 
 [Start editing](#start-editing) · [Publish on GitHub Pages](#publish-on-github-pages) · [Project structure](#project-structure) · [Development](#development)
@@ -8,10 +10,14 @@ Build a responsive portfolio on your computer, preview it at desktop and phone s
 
 ## Start editing
 
-1. [Download Portfolio Studio (ZIP)](https://github.com/skiler-99/Portfolio-Studio/archive/refs/heads/main.zip), extract it and open the folder containing `server.cjs`. Keep it in a writable location.
+**Upgrading from v1.0.0?** [Export your draft and move to a fresh folder](docs/USER-MANUAL.md#upgrade-from-v100). Version 1.0.1 groups the editor, website, server and tests into separate folders. The exported website keeps its existing file layout.
+
+1. [Download Portfolio Studio (ZIP)](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.1/Portfolio-Studio-v1.0.1.zip), extract it and open the folder containing `server.cjs`. Keep it in a writable location.
 2. Install [Node.js LTS](https://nodejs.org/en/download) if needed. There are no packages to install.
 3. On Windows, double-click **Start Editor.cmd**. On macOS or Linux, run `node server.cjs` from the extracted folder. Open [the local editor](http://127.0.0.1:4180/editor.html) and keep the terminal open.
 4. Replace Alex Morgan's sample details, projects and photo. Use **Save changes** to save on this computer. Open [the saved site](http://127.0.0.1:4180/) or check the live preview. Stop the editor with Ctrl+C.
+
+For illustrated instructions, see [editing your portfolio](docs/USER-MANUAL.md#edit-your-portfolio), [checking your work](docs/USER-MANUAL.md#check-your-work) and [troubleshooting](docs/USER-MANUAL.md#troubleshooting).
 
 The first launch creates `portfolio.js` from `data/starter.json`. The editor works locally. Visitors only need a browser with JavaScript enabled.
 
@@ -75,7 +81,7 @@ Portfolio-Studio/
 ├── assets/             Sample portrait, logo, font and font license
 ├── data/
 │   └── starter.json    Sample profile for a new installation
-├── docs/               Screenshots for this guide
+├── docs/               User manual and screenshots
 ├── editor/             Forms, uploads, cropping, preview and publishing controls
 ├── server/             Git, import, export and certificate recognition
 ├── shared/
@@ -106,7 +112,7 @@ To change the portfolio design, start with [site/styles.css](site/styles.css) an
 
 ## Development
 
-Run these commands from the folder containing `package.json`. Tests require Git and use temporary repositories.
+[Download the development branch](https://github.com/skiler-99/Portfolio-Studio/archive/refs/heads/main.zip) for changes since the latest release. Run these commands from the folder containing `package.json`. Tests require Git and use temporary repositories.
 
 | Command | Purpose |
 | --- | --- |

@@ -1,0 +1,127 @@
+# Portfolio Studio user manual
+
+**Version 1.0.1** · [Project overview](../README.md) · [Download the ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.1/Portfolio-Studio-v1.0.1.zip)
+
+Portfolio Studio runs on your computer. You can build a portfolio, preview it and export a website without a GitHub account. Install Git if you want to open or publish a GitHub site.
+
+[Start](#start-the-editor) · [Upgrade](#upgrade-from-v100) · [Edit](#edit-your-portfolio) · [Check your work](#check-your-work) · [Export](#export-a-website) · [Publish](#publish-on-github-pages) · [Troubleshooting](#troubleshooting)
+
+## Start the editor
+
+1. Extract the entire ZIP into a folder you can write to. Open the folder containing `server.cjs`. Keep the subfolders together.
+2. Install [Node.js LTS](https://nodejs.org/en/download) if needed. You can skip package installation.
+3. **Windows** — double-click **Start Editor.cmd**. **macOS or Linux** — open a terminal in the extracted folder and run `node server.cjs`.
+4. Keep the terminal open and visit [the editor](http://127.0.0.1:4180/editor.html). A new installation shows **Local draft** and Alex Morgan’s sample profile.
+5. Try changing the professional title. Watch the preview update, switch to **Mobile**, then choose **Save changes**. Open **View saved portfolio** to check the saved version.
+
+![Editor controls on the left and the desktop preview on the right](editor.png)
+
+Use one editor tab per folder. Save before you close the tab. Press Ctrl+C in the terminal to stop the server. Relaunch from the same folder next time to continue editing.
+
+## Upgrade from v1.0.0
+
+Version 1.0.1 reorganizes the source folders. Your previous website exports remain compatible.
+
+1. In the old editor, save your work and choose **Export files**. Keep the resulting `portfolio-site-…` folder outside both installations.
+2. Stop the old server. Extract v1.0.1 into a new folder and launch it. Keep the old installation until you have checked the new one.
+3. Click **Open folder**, select the exported folder that contains `portfolio.js` and `assets/`, and choose **Open portfolio**.
+4. Check your photo, résumé, project galleries and certificates. The new editor uses a local copy. The original export stays unchanged.
+5. If the latest version is already on GitHub, use **Connect GitHub → Open existing site** in a fresh copy to resume from that version. Opening a remote site replaces the active draft. Keep your export and reapply any unpublished edits before publishing.
+
+## Edit your portfolio
+
+### Profile and contact
+
+Open **Profile & contact**. Replace the sample name, title, introduction and email. Clear optional links you do not use. Paste complete URLs starting with `https://`.
+
+- **Photo** — select **Choose file**. Under **Crop & position**, zoom in and drag the image until your face is centered. Check both preview sizes. **Reset crop** restores the original framing.
+- **Résumé** — attach a PDF or DOCX. Open it from the saved website to verify it is the right file. The editor does not rewrite the document when you edit your profile.
+
+### Skills, projects and experience
+
+1. In **Skills & tools**, add a skill and describe how you used it. Check the automatic icon or select one from **Skill icon**.
+2. In **Projects**, add a name, comma-separated tools and a short summary. Match skill names exactly so filters and related projects work together. For example, use `SQL, Python, Power BI`.
+3. Describe your approach and findings. For an unfinished project, enable **In progress** and describe your next steps. Paste the repository or demo link in **Project URL**.
+4. Click **Add screenshots** and select one or more images. The first image is the cover. Use **Set cover** to change it. Open the project in the preview to check its gallery.
+5. In **Experience** and **Education**, enter a title, organization, dates and a description. Remove unused sample entries.
+
+### Certificates
+
+Choose **Certifications → Add certificate**. Paste a public Credly badge or NetCredential verification link. Wait for suggestions or click **Detect**. Compare the title, issuer, issue date and badge with the original. Choose **Use detected details** if offered and the values are correct.
+
+You can also upload a PDF or image. On Windows, text recognition reads an image or the first page of a PDF. Fill missing fields manually. If the suggested badge shows a full document, inspect it for private details or select **Use issuer icon instead**.
+
+| Upload | Supported files |
+| --- | --- |
+| Portrait and project images | JPG, JPEG, PNG, WebP |
+| Résumé | PDF, DOCX |
+| Certificate | PDF, JPG, JPEG, PNG, WebP |
+
+Keep each file at or below 10 MiB and each save at or below 30 MiB of new uploads. Save smaller batches if needed.
+
+### Layout and appearance
+
+- Under **Portfolio sections**, drag a handle or use the up and down arrows. Use each switch to show or hide a section. Empty sections do not appear. **Reset layout** restores the default order and visibility.
+- Under **Appearance**, choose a theme, font and colors. Check that buttons and text are readable in the preview. **Reset appearance** restores the defaults.
+
+## Check your work
+
+1. Review **Desktop** and **Mobile**. On a narrow screen, choose **Preview** first. Check the photo crop, long project titles and navigation.
+2. Save and open **View saved portfolio**. Test the résumé, contact links, project filters and certificate links.
+3. Remove sample data and private details before sharing. **Hidden sections still exist in the public profile file.** Remove sensitive entries entirely and inspect attached documents.
+
+| Action | Result |
+| --- | --- |
+| **Save changes** | Writes the draft and new uploads on this computer. |
+| **Export files** | Creates a separate website folder for hosting or backup. |
+| **Publish to GitHub** | Shows the destination and changed files for review. Confirm to update the branch. |
+
+## Export a website
+
+1. Choose **Export files**. On Windows, use **Browse** or paste an existing local folder path. On macOS or Linux, paste the full path.
+2. Choose **Export website**. Open the new `portfolio-site-…` folder and test `index.html`.
+3. Upload the **contents** of that folder to your static host. Keep `index.html` at the hosting root with the scripts, stylesheet, `portfolio.js` and `assets/`.
+4. To edit an export later, use **Open folder**. Importing backs up the saved draft and disconnects the previous GitHub destination. Export again to create an updated copy.
+
+## Publish on GitHub Pages
+
+Install [Git](https://git-scm.com/install/) and configure your Git author name and email. Use an account with write access to the destination. Keep the editor repository separate from the website repository.
+
+![GitHub setup with repository URL, branch and two connection choices](github.png)
+
+### Choose the right connection
+
+1. Click **Connect GitHub** or **Manage GitHub**. Paste a repository URL such as `https://github.com/YOUR-NAME/YOUR-NAME.github.io`. You can also paste a standard GitHub Pages address. For a custom domain, use the repository URL.
+2. Enter the branch name, usually `main`. The editor works at the root of the selected branch.
+3. Choose the option that matches your site.
+
+| Situation | Choice |
+| --- | --- |
+| You created an empty website repository or one with just a README. | **Connect this draft → Connect repository** keeps your local work. |
+| The repository already contains a compatible Portfolio Studio website. | **Open existing site → Open & connect** loads the remote profile and media. Export any local work first. |
+| Your site uses a different template or framework. | Start with a separate empty repository. The editor cannot automatically convert arbitrary websites. |
+
+For an existing site, leave **Also update the site template on the next publish** off to preserve its code. The preview uses the bundled template and may differ from custom code on your host.
+
+### Review and publish
+
+1. Confirm the owner, repository and branch shown beside **Connected**. Sign in through Git if prompted. Never paste a password or token into the repository field.
+2. Click **Publish to GitHub**, inspect the file list and confirm **Publish to main** or the equivalent for your branch. A review expires after ten minutes.
+3. For a new site, go to your website repository’s **Settings → Pages**. Choose **Deploy from a branch**, select your branch and **/(root)**, then save. See [GitHub’s Pages setup guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+4. Check **Actions** for the deployment. Open the public address in a private browser window and test your links again.
+
+For later updates, launch the same editor folder, check the connected destination, save and publish. **Manage GitHub → Disconnect** keeps your local files. Removing a link from the editor does not delete old uploads or Git history.
+
+## Troubleshooting
+
+| Symptom | What to do |
+| --- | --- |
+| The local page will not open. | Check that the server is running. Use the address printed in the terminal. Close an older server using the same port. |
+| Export or GitHub controls are unavailable. | Start the server and open the editor through the local address. Opening the HTML file directly limits these features. |
+| A save is rejected. | Check required fields, file types and sizes. If another tab saved first, copy your unsaved text before reloading. |
+| A badge is missing. | Confirm the link opens without signing in. Try **Detect** again or enter the details manually. |
+| The branch changed or the review expired. | For an expired review, start a new review. For a changed branch, export your draft, reopen the latest site and reconcile your edits before publishing. |
+| The live site still looks old. | Check the selected branch, Pages source and deployment status. Reload the public site after deployment completes. |
+| You imported the wrong site. | Choose **Open folder** and select the previous snapshot inside `.studio/backups/`. Reconnect GitHub separately. |
+
+Keep a separate export before replacing or deleting an editor installation. To share the editing tool with someone else, send the [public release](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.1) so they start with a clean profile.

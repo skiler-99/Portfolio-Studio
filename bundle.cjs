@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const files=[
   '.gitignore','README.md','package.json','bundle.cjs','Start Editor.cmd','data/starter.json',
-  'docs/editor.png','docs/github.png',
+  'docs/USER-MANUAL.md','docs/editor.png','docs/github.png',
   'assets/mark.svg','assets/portrait.png','assets/jakarta.woff2','assets/jakarta-LICENSE.txt',
   'site/appearance.js','site/art.js','site/dashboards.js','site/sections.js','site/site.js','site/styles.css','index.html',
   'editor.html','editor/editor.css','editor/editor.js','editor/section-editor.js','editor/crop-editor.js','shared/profile-file.js',
