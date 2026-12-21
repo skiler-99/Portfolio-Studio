@@ -1,10 +1,10 @@
 # Portfolio Studio user manual
 
-**Version 1.0.1** · [Project overview](../README.md) · [Download the ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.1/Portfolio-Studio-v1.0.1.zip)
+**Version 1.0.2** · [Overview](../README.md) · [Changelog](../CHANGELOG.md) · [Download the ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.2/Portfolio-Studio-v1.0.2.zip)
 
 Portfolio Studio runs on your computer. You can build a portfolio, preview it and export a website without a GitHub account. Install Git if you want to open or publish a GitHub site.
 
-[Start](#start-the-editor) · [Upgrade](#upgrade-from-v100) · [Edit](#edit-your-portfolio) · [Check your work](#check-your-work) · [Export](#export-a-website) · [Publish](#publish-on-github-pages) · [Troubleshooting](#troubleshooting)
+[Start](#start-the-editor) · [Upgrade](#upgrade-an-existing-installation) · [Edit](#edit-your-portfolio) · [Track releases](#track-github-releases) · [Check your work](#check-your-work) · [Export](#export-a-website) · [Publish](#publish-on-github-pages) · [Troubleshooting](#troubleshooting)
 
 ## Start the editor
 
@@ -18,12 +18,12 @@ Portfolio Studio runs on your computer. You can build a portfolio, preview it an
 
 Use one editor tab per folder. Save before you close the tab. Press Ctrl+C in the terminal to stop the server. Relaunch from the same folder next time to continue editing.
 
-## Upgrade from v1.0.0
+## Upgrade an existing installation
 
-Version 1.0.1 reorganizes the source folders. Your previous website exports remain compatible.
+If you use v1.0.0 or v1.0.1, your existing website exports remain compatible. Tracking starts off for existing projects.
 
 1. In the old editor, save your work and choose **Export files**. Keep the resulting `portfolio-site-…` folder outside both installations.
-2. Stop the old server. Extract v1.0.1 into a new folder and launch it. Keep the old installation until you have checked the new one.
+2. Stop the old server. Extract v1.0.2 into a new folder and launch it. Keep the old installation until you have checked the new one.
 3. Click **Open folder**, select the exported folder that contains `portfolio.js` and `assets/`, and choose **Open portfolio**.
 4. Check your photo, résumé, project galleries and certificates. The new editor uses a local copy. The original export stays unchanged.
 5. If the latest version is already on GitHub, use **Connect GitHub → Open existing site** in a fresh copy to resume from that version. Opening a remote site replaces the active draft. Keep your export and reapply any unpublished edits before publishing.
@@ -41,9 +41,42 @@ Open **Profile & contact**. Replace the sample name, title, introduction and ema
 
 1. In **Skills & tools**, add a skill and describe how you used it. Check the automatic icon or select one from **Skill icon**.
 2. In **Projects**, add a name, comma-separated tools and a short summary. Match skill names exactly so filters and related projects work together. For example, use `SQL, Python, Power BI`.
-3. Describe your approach and findings. For an unfinished project, enable **In progress** and describe your next steps. Paste the repository or demo link in **Project URL**.
+3. Describe your approach and findings. For an unfinished project, enable **In progress** and describe your next steps. Paste the repository or demo link in **Project URL or GitHub repository**.
 4. Click **Add screenshots** and select one or more images. The first image is the cover. Use **Set cover** to change it. Open the project in the preview to check its gallery.
 5. In **Experience** and **Education**, enter a title, organization, dates and a description. Remove unused sample entries.
+
+### Track GitHub releases
+
+Use this option for software, datasets and other projects that publish versions through GitHub. It starts **off** for every project. The project repository supplies the download. **Connect GitHub** separately controls where your portfolio is published.
+
+1. In **Projects**, open the entry you want to update. In **Project URL or GitHub repository**, paste a public repository URL such as `https://github.com/skiler-99/Portfolio-Studio`. Use the repository address without a branch, release page, query string or credentials.
+2. Enable **Track latest GitHub release**. Wait for the tag and ZIP type. Use **Check now** to retry or to refresh immediately after publishing a release.
+3. Click that project in the live preview. Confirm the tag next to the title, the GitHub destination and the download. Each project can follow a different repository.
+4. Choose **Save changes**. Publish the portfolio or export and upload it once. For an older website, follow the template instructions below. Future stable releases on the project repository need no portfolio edits.
+5. To stop tracking, uncheck the option, save and publish or export again. The normal project link remains.
+
+![Example project with release tracking selected and a version and ZIP button in the preview](releases.png)
+
+The screenshot uses an illustrative repository and version. You can try the real Portfolio Studio repository above before entering your own.
+
+#### What visitors receive
+
+| Result | What appears in project details |
+| --- | --- |
+| One uploaded ZIP, or a matching package among several | The version and **Download ZIP** |
+| No uploaded ZIP, or several without a clear match | The version and **Download source ZIP** for that tag |
+| No accessible stable release yet | The GitHub link. The version and download appear after a successful lookup. |
+| Temporary network or API error | The last successful result in that browser, if available. Otherwise the GitHub link stays usable. |
+
+For a repository named `my-tool` and tag `v1.2.0`, attach **my-tool-v1.2.0.zip** to the release. With multiple ZIPs the editor looks for that name, then `my-tool-1.2.0.zip`, then `my-tool.zip`. A source archive contains the tagged repository files and may require a separate build. Test the download before sharing it.
+
+The editor and website read [GitHub’s latest stable release](https://docs.github.com/en/rest/releases/releases#get-the-latest-release). Publishing a tag alone, a draft or a prerelease does not count. On the published site, opening the project triggers the check. The page rechecks about every five minutes while the details stay open and visible. A visitor can reload and reopen to check sooner. GitHub may limit frequent requests.
+
+#### Upgrade an older hosted website
+
+**Static host** — Export the site again and upload the full contents, including `releases.js`, `site.js`, `styles.css` and `index.html`. Uploading only the saved profile cannot add the new controls.
+
+**Existing GitHub site** — Open the site using **Open existing site**. If you are keeping its existing template, the publisher checks for release support when a project uses tracking. When prompted, select **Review template update**. Inspect the changed files before confirming. The update may replace custom scripts and styles. Back up custom work first or close the review to leave the branch untouched. After this one-time review, a content-only connection continues to preserve the template.
 
 ### Certificates
 
@@ -103,6 +136,8 @@ Install [Git](https://git-scm.com/install/) and configure your Git author name a
 
 For an existing site, leave **Also update the site template on the next publish** off to preserve its code. The preview uses the bundled template and may differ from custom code on your host.
 
+If you enable tracking on an older site, see [the one-time upgrade review](#upgrade-an-older-hosted-website) before publishing.
+
 ### Review and publish
 
 1. Confirm the owner, repository and branch shown beside **Connected**. Sign in through Git if prompted. Never paste a password or token into the repository field.
@@ -119,9 +154,10 @@ For later updates, launch the same editor folder, check the connected destinatio
 | The local page will not open. | Check that the server is running. Use the address printed in the terminal. Close an older server using the same port. |
 | Export or GitHub controls are unavailable. | Start the server and open the editor through the local address. Opening the HTML file directly limits these features. |
 | A save is rejected. | Check required fields, file types and sizes. If another tab saved first, copy your unsaved text before reloading. |
-| A badge is missing. | Confirm the link opens without signing in. Try **Detect** again or enter the details manually. |
+| The project has no download. | Confirm tracking is enabled, the repository is public and the project has a stable GitHub release. Choose **Check now**. On an older site, install the updated template. |
+| A certificate badge is missing. | Confirm the link opens without signing in. Try **Detect** again or enter the details manually. |
 | The branch changed or the review expired. | For an expired review, start a new review. For a changed branch, export your draft, reopen the latest site and reconcile your edits before publishing. |
 | The live site still looks old. | Check the selected branch, Pages source and deployment status. Reload the public site after deployment completes. |
 | You imported the wrong site. | Choose **Open folder** and select the previous snapshot inside `.studio/backups/`. Reconnect GitHub separately. |
 
-Keep a separate export before replacing or deleting an editor installation. To share the editing tool with someone else, send the [public release](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.1) so they start with a clean profile.
+Keep a separate export before replacing or deleting an editor installation. To share the editing tool with someone else, send the [public release](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.2) so they start with a clean profile.

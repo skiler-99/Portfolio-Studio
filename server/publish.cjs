@@ -9,7 +9,7 @@ const profileFile = require('../shared/profile-file.js');
 const run = promisify(execFile);
 
 const siteFiles = ['index.html','styles.css','portfolio.js','appearance.js','sections.js',
-  'art.js','dashboards.js','site.js','assets/mark.svg','assets/jakarta.woff2','assets/jakarta-LICENSE.txt'];
+  'art.js','dashboards.js','releases.js','site.js','assets/mark.svg','assets/jakarta.woff2','assets/jakarta-LICENSE.txt'];
 
 class PublishError extends Error {
   constructor(message,status=422) { super(message); this.status=status; }
@@ -147,6 +147,12 @@ function createPublisher(root,remote,branch='main',options={}) {
       const base=await openBranch(dir,remote,branch);
       if(Object.hasOwn(options,'head') && options.head!==base)
         throw new PublishError('This branch changed since you connected. Export your draft, then reopen the repository to review the latest version.',409);
+      // A content-only update cannot install release support on an older site.
+      if(base && options.contentOnly && profile.projects.some(p=>p.autoRelease)){
+        const scripts=await git(dir,'ls-tree','--name-only','HEAD','--','releases.js');
+        const compatible=scripts.trim() && (await gitFile(dir,'releases.js',256*1024)).includes('portfolioReleases');
+        if(!compatible)return {base,needsTemplate:true,changes:[]};
+      }
       const changes=await stage(root,dir,profile,files,base);
       if (!changes.length) return {base,changes};
       const id=randomUUID();

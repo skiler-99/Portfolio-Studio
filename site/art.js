@@ -1,4 +1,5 @@
 const symbols = {
+  download:'<path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
   upRight:'<path d="M5 19 19 5M6 5h13v13"/>',
   down:'<path d="M12 4v16m-7-7 7 7 7-7"/>',
   right:'<path d="M4 12h16m-7-7 7 7-7 7"/>',

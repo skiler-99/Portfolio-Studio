@@ -1,18 +1,18 @@
 # Portfolio Studio
 
-**[Download v1.0.1 (ZIP)](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.1/Portfolio-Studio-v1.0.1.zip)** · [User manual](docs/USER-MANUAL.md) · [Release notes](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.1)
+**[Download v1.0.2 (ZIP)](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.2/Portfolio-Studio-v1.0.2.zip)** · [User manual](docs/USER-MANUAL.md) · [Release notes](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.2)
 
 Build a responsive portfolio on your computer, preview it at desktop and phone sizes, then publish it to your own GitHub Pages repository or export a folder for any static host.
 
-[Start editing](#start-editing) · [Publish on GitHub Pages](#publish-on-github-pages) · [Project structure](#project-structure) · [Development](#development)
+[Start editing](#start-editing) · [Track releases](#track-project-releases) · [Publish on GitHub Pages](#publish-on-github-pages) · [Project structure](#project-structure) · [Development](#development)
 
 ![Portfolio Studio with the local editor and live preview side by side](docs/editor.png)
 
 ## Start editing
 
-**Upgrading from v1.0.0?** [Export your draft and move to a fresh folder](docs/USER-MANUAL.md#upgrade-from-v100). Version 1.0.1 groups the editor, website, server and tests into separate folders. The exported website keeps its existing file layout.
+**Upgrading from v1.0.0 or v1.0.1?** [Back up your draft and install in a new folder](docs/USER-MANUAL.md#upgrade-an-existing-installation). Existing projects keep their links until you enable tracking.
 
-1. [Download Portfolio Studio (ZIP)](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.1/Portfolio-Studio-v1.0.1.zip), extract it and open the folder containing `server.cjs`. Keep it in a writable location.
+1. [Download Portfolio Studio (ZIP)](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.2/Portfolio-Studio-v1.0.2.zip), extract it and open the folder containing `server.cjs`. Keep it in a writable location.
 2. Install [Node.js LTS](https://nodejs.org/en/download) if needed. There are no packages to install.
 3. On Windows, double-click **Start Editor.cmd**. On macOS or Linux, run `node server.cjs` from the extracted folder. Open [the local editor](http://127.0.0.1:4180/editor.html) and keep the terminal open.
 4. Replace Alex Morgan's sample details, projects and photo. Use **Save changes** to save on this computer. Open [the saved site](http://127.0.0.1:4180/) or check the live preview. Stop the editor with Ctrl+C.
@@ -20,6 +20,16 @@ Build a responsive portfolio on your computer, preview it at desktop and phone s
 For illustrated instructions, see [editing your portfolio](docs/USER-MANUAL.md#edit-your-portfolio), [checking your work](docs/USER-MANUAL.md#check-your-work) and [troubleshooting](docs/USER-MANUAL.md#troubleshooting).
 
 The first launch creates `portfolio.js` from `data/starter.json`. The editor works locally. Visitors only need a browser with JavaScript enabled.
+
+## Track project releases
+
+Under **Projects**, paste a public repository URL in **Project URL or GitHub repository**, then enable **Track latest GitHub release**. Try `https://github.com/skiler-99/Portfolio-Studio` or enter your own repository. Choose **Check now** to refresh the result.
+
+Open the project in the preview to check its version badge and download. Save and publish or export the website once. Future stable releases update the project details automatically. Each project can use a different repository. Ordinary project links keep working with tracking off.
+
+![Example showing the release option and the project download in the live preview](docs/releases.png)
+
+For a predictable download, attach a ZIP named after the repository and tag, such as `my-tool-v1.2.0.zip`. Without a clear ZIP match, the button offers the source archive. See [release selection and troubleshooting](docs/USER-MANUAL.md#track-github-releases) and [upgrading an older hosted site](docs/USER-MANUAL.md#upgrade-an-older-hosted-website).
 
 ## Choose a destination
 
@@ -66,6 +76,8 @@ The editor expects the JSON data assignment in `portfolio.js` used by this templ
 
 ## Privacy and distribution
 
+Release tracking is optional. The editor and visitors’ browsers contact GitHub’s public API for enabled repositories without sending a token. Each browser can store the last successful version and asset name per repository. GitHub access limits or outages can delay a refresh. [See the release lookup details](docs/USER-MANUAL.md#what-visitors-receive).
+
 Each extracted copy has one active draft. Use separate copies for separate people. Keep the editor on your own computer. Do not expose the local server to the internet. Public profiles include hidden section data and referenced files. Inspect documents and remove private information before sharing. Certificate lookups contact the selected provider. Git operations use the computer's Git settings.
 
 The local draft, media uploads and `.studio/` settings and backups are ignored by Git. **Never share a working folder as a ZIP.** Run `node bundle.cjs` to create a new clean source folder inside `dist/` with sample data and no saved connections. Use that folder for distributing the editor. Use **Export files** for distributing the website. The tool and the published website belong in separate repositories.
@@ -82,17 +94,18 @@ Portfolio-Studio/
 ├── data/
 │   └── starter.json    Sample profile for a new installation
 ├── docs/               User manual and screenshots
-├── editor/             Forms, uploads, cropping, preview and publishing controls
+├── editor/             Forms, release controls, uploads, preview and publishing
 ├── server/             Git, import, export and certificate recognition
 ├── shared/
 │   └── profile-file.js Profile format and file validation
-├── site/               Portfolio rendering, themes, icons, charts and styles
+├── site/               Rendering, release lookup, themes, icons and charts
 ├── tests/              Editor, export and publishing tests
 ├── .gitignore          Excludes drafts, uploads and generated files
 ├── bundle.cjs          Creates a clean copy of the editor
 ├── editor.html         Editor entry point
 ├── index.html          Portfolio entry point
 ├── package.json        Node.js requirements and project commands
+├── CHANGELOG.md        Version history and upgrade notes
 ├── README.md           Setup and publishing guide
 ├── server.cjs          Local server entry point
 └── Start Editor.cmd    Windows launcher
@@ -111,6 +124,8 @@ Portfolio-Studio/
 To change the portfolio design, start with [site/styles.css](site/styles.css) and [site/site.js](site/site.js). For the editing interface, see [editor/editor.js](editor/editor.js) and [editor/preview.js](editor/preview.js). The [publishing module](server/publish.cjs) controls which files reach the website.
 
 ## Development
+
+[Changelog](CHANGELOG.md) · [Release lookup](site/releases.js) · [Project controls](editor/releases.js)
 
 [Download the development branch](https://github.com/skiler-99/Portfolio-Studio/archive/refs/heads/main.zip) for changes since the latest release. Run these commands from the folder containing `package.json`. Tests require Git and use temporary repositories.
 

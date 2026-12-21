@@ -45,7 +45,7 @@ const groups={
   skills:['Skills & tools',{name:'Skill',details:'How you use it'},'skill'],
   projects:['Projects',{
     title:'Project name',tools:'Tools, separated by commas',summary:'Summary',method:'Approach',result:'Findings or next steps',
-    current:'In progress',cover:'Sample illustration',image:'Project screenshots',link:'Project URL (optional)'
+    current:'In progress',cover:'Sample illustration',image:'Project screenshots',link:'Project URL or GitHub repository'
   },'project'],
   experience:['Experience',timelineFields,'role'],
   education:['Education',timelineFields,'qualification'],
@@ -190,6 +190,7 @@ function addRecord(key,item,parent,before){
     };
     row.append(upload?uploadControl(input,field,labelText,item):label);
   }
+  if(key==='projects')setupProjectRelease(row,item);
   if(key==='skills'||key==='certifications')attachIconPicker(row,key,item);
   if(key==='certifications')setupCertificate(row,item);
   if(singular){
@@ -205,7 +206,7 @@ function addRecord(key,item,parent,before){
       const undo=create('button','Undo removal');
       undo.className='remove';
       undo.type='button';
-      undo.onclick=()=>{parent.insertBefore(row,next);notice.textContent='';changed()};
+      undo.onclick=()=>{parent.insertBefore(row,next);row.refreshRelease?.();notice.textContent='';changed()};
       notice.append('Entry removed. ',undo);
     };
     row.append(remove);
@@ -254,6 +255,7 @@ function readProfile(){
         record.portraitCrop=fileControls.get(row.elements.namedItem('portrait')).cropEditor.value();
       }
       if(key==='projects'){
+        if(!record.autoRelease)delete record.autoRelease;
         const extra=fileControls.get(row.elements.namedItem('image')).entries().slice(1);
         if(extra.length)record.screenshots=extra.map(entry=>entry.path);
       }
@@ -371,6 +373,7 @@ function setupPublishing(){
   const commit=document.querySelector('#publish-commit');
   const close=document.querySelector('#publish-close');
   const confirm=document.querySelector('#publish-confirm');
+  const upgrade=document.querySelector('#review-template');
   let reviewId;
 
   function show(heading,text,state=''){
@@ -378,6 +381,7 @@ function setupPublishing(){
     message.textContent=text;
     message.dataset.state=state;
     list.hidden=note.hidden=confirm.hidden=state!=='review';
+    upgrade.hidden=state!=='upgrade';
     links.hidden=state!=='done';
     close.disabled=publishing;
     close.textContent=state==='review'||state==='loading'?'Cancel':'Close';
@@ -412,7 +416,9 @@ function setupPublishing(){
   close.onclick=cancel;
   dialog.oncancel=event=>{event.preventDefault();cancel()};
 
-  publishButton.onclick=async()=>{
+  publishButton.onclick=()=>review(false);
+  upgrade.onclick=()=>review(true);
+  async function review(includeTemplate){
     if(!localServer){
       show('Open the local editor','Double-click Start Editor.cmd in your portfolio folder to enable GitHub publishing.');
       return dialog.showModal();
@@ -423,12 +429,15 @@ function setupPublishing(){
     if(dirty && !await saveChanges())return;
     publishButton.disabled=true;
     show('Checking GitHub…','Comparing your saved portfolio with '+portfolioStudio.target.branch+'. Nothing has been published yet.','loading');
-    dialog.showModal();
+    if(!dialog.open)dialog.showModal();
     try{
-      const result=await request('review',{profile:saved});
+      const result=await request('review',{profile:saved,includeTemplate});
       if(!dialog.open){
         if(result.id)await request('cancel',{id:result.id});
         return;
+      }
+      if(result.needsTemplate){
+        return show('This site needs release support','The existing site is missing the release script. Review a one-time template update to enable it. Publishing the template can replace custom styles and scripts. Close to keep your site unchanged.','upgrade');
       }
       if(!result.changes.length)return done(result.base,false);
       reviewId=result.id;
@@ -440,7 +449,7 @@ function setupPublishing(){
     }finally{
       publishButton.disabled=false;
     }
-  };
+  }
   confirm.onclick=async()=>{
     if(!reviewId || publishing)return;
     const id=reviewId;

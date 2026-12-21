@@ -199,7 +199,9 @@ function createStudio(root,validate,remoteFor=target=>target.url+'.git'){
       throw new PublishError('The destination has changed. Check your GitHub connection and try again.',409);
     if(action==='review'){
       await discard();
-      session=createPublisher(root,remoteFor(target),target.branch,target);
+      // Opt in for this review only. Future edits still preserve the remote template.
+      const options=body.includeTemplate===true ? {...target,contentOnly:false} : target;
+      session=createPublisher(root,remoteFor(target),target.branch,options);
     }
     if(!session)throw new PublishError('Review the changes again.',409);
     const result=await session.publish(action,body);

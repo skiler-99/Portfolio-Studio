@@ -40,7 +40,7 @@ test('only reviewed public files reach main, with stale and duplicate pushes blo
     projects:[{title:'A',summary:'Test',tools:'SQL',image:'assets/pic.webp',screenshots:['assets/extra 1.jpg']}],
     certifications:[{title:'C',issuer:'A',link:'assets/cert.pdf'},{title:'D',issuer:'B',link:'https://example.org',badge:'assets/badge.png'}]};
   const save=data=>fs.writeFileSync(path.join(root,'portfolio.js'),profileFile.serialize(data));
-  const included=['appearance.js','art.js','dashboards.js','index.html','portfolio.js','sections.js','site.js','styles.css',
+  const included=['appearance.js','art.js','dashboards.js','index.html','portfolio.js','releases.js','sections.js','site.js','styles.css',
     'assets/mark.svg','assets/jakarta.woff2','assets/jakarta-LICENSE.txt','assets/cv.pdf','assets/photo.png',
     'assets/pic.webp','assets/extra 1.jpg','assets/cert.pdf','assets/badge.png'];
   fs.mkdirSync(path.join(root,'site'));

@@ -179,6 +179,15 @@ dialog h2{font-size:28px;margin:14px 0 10px}
 dialog p{margin-top:12px}
 dialog h3{font-size:17px;margin-top:20px}
 dialog .btn{margin-top:20px}
+.release-version{display:inline-block;vertical-align:middle;padding:4px 9px;border-radius:8px;background:var(--tint);color:var(--blue);font-size:13px;font-weight:700;letter-spacing:0;line-height:1.4}
+.project-actions{display:flex;align-items:stretch;flex-wrap:wrap;gap:12px;margin-top:22px}
+.project-actions .btn{margin:0;min-width:0;flex:1 0 150px;max-width:100%;gap:8px;text-align:center;padding:12px 16px}
+.project-actions .btn .icon{flex:none}
+@media(max-width:540px){
+  .project-actions .btn{flex-basis:100%;padding:11px 8px;font-size:14px;min-height:48px}
+}
+.project-download[hidden],.release-version[hidden]{display:none}
+.project-download span{overflow-wrap:anywhere}
 .related{justify-content:space-between;border-bottom:1px solid var(--border);width:100%;padding:13px 0;font-weight:600}
 .wide{width:min(92%,800px)}
 .resume{font-size:14px}

@@ -174,6 +174,7 @@ frame.srcdoc=`<!doctype html>
 <script defer src="site/sections.js"></script>
 <script defer src="site/art.js"></script>
 <script defer src="site/dashboards.js"></script>
+<script defer src="site/releases.js"></script>
 <script defer src="site/site.js"></script>
 </head><body><div id="site"></div><dialog id="detail" aria-labelledby="detail-title"></dialog></body></html>`;
 viewport.append(frame);

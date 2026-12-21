@@ -10,3 +10,7 @@
 .DS_Store
 Thumbs.db
 /dist/
+node_modules/
+.env
+.env.*
+*.log

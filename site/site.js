@@ -156,6 +156,59 @@ function resume(){
     ${p.certifications.length?'<h3>Certifications</h3>'+p.certifications.map(c=>`<p>${h(c.title)} · ${[c.issuer,c.date].filter(Boolean).map(h).join(' · ')}</p>`).join(''):''}
     <button id="print" class="btn blue">Print / Save PDF</button></div>`;
 }
+// The editor shares its pending lookups and cache with its own preview iframe.
+const releaseClient = previewMode && window.parent !== window
+  ? window.parent.portfolioReleaseClient : (typeof portfolioReleases==='undefined' ? null : portfolioReleases);
+
+function projectRepo(item){
+  return item?.autoRelease === true && releaseClient ? releaseClient.repository(item.link) : null;
+}
+
+function activeReleaseRepo(){
+  return dialog.open && dialog.dataset.kind==='project' ? projectRepo(p.projects[dialog.dataset.index]) : null;
+}
+
+function paintRelease(release){
+  if (!release) return;
+  const badge=dialog.querySelector('.release-version');
+  const download=dialog.querySelector('.project-download');
+  if(!badge || !download)return;
+  badge.textContent=release.tag;
+  badge.hidden=false;
+  download.href=release.url;
+  download.querySelector('span').textContent=release.source ? 'Download source ZIP' : 'Download ZIP';
+  download.hidden=false;
+}
+
+async function syncProjectRelease(){
+  const slug=activeReleaseRepo();
+  if(!slug || document.hidden)return;
+  const result=await releaseClient.refresh(slug);
+  // The user may have switched projects or edited the link during the request.
+  if(activeReleaseRepo()===slug)paintRelease(result?.release);
+}
+
+let releaseTimer;
+function followRelease(refresh){
+  clearInterval(releaseTimer);
+  const slug=activeReleaseRepo();
+  if(!slug)return;
+  paintRelease(releaseClient.current(slug));
+  if(!previewMode || !refresh)syncProjectRelease();
+  releaseTimer=setInterval(syncProjectRelease,releaseClient.interval);
+}
+dialog.addEventListener('close',()=>{if(!dialog.open)clearInterval(releaseTimer)});
+document.addEventListener('visibilitychange',syncProjectRelease);
+window.addEventListener('online',syncProjectRelease);
+
+function projectActions(item){
+  const slug=projectRepo(item);
+  if(!slug)return item.link?external(item.link,'Open project '+icon('upRight'),'btn blue'):'';
+  const github=external('https://github.com/'+slug,icon('github')+' GitHub','btn outline');
+  return '<div class="project-actions">'+github+
+    '<a class="btn blue project-download" hidden download>'+icon('download')+'<span></span></a></div>';
+}
+
 function show(kind,index,refresh=false){
   const offset=dialog.scrollTop;
   dialog.dataset.kind=kind;
@@ -167,10 +220,10 @@ function show(kind,index,refresh=false){
     const gallery=shots.length?`<div class="screenshots">${shots.map((src,i)=>
       external(src,`<img src="${safePath(src)}" alt="Open screenshot ${i+1} of ${shots.length} in full size">${icon('upRight')}`)).join('')}</div>`:'';
     body=`<div class="cover">${cover(item)}${item.current?badge:''}</div>${gallery}
-      <h2 id="detail-title">${h(item.title)}</h2>${tags(item)}<p>${h(item.summary)}</p>
+      <h2 id="detail-title">${h(item.title)}${projectRepo(item)?' <span class="release-version" hidden></span>':''}</h2>${tags(item)}<p>${h(item.summary)}</p>
       ${item.method?'<h3>Approach</h3><p>'+h(item.method)+'</p>':''}
       ${item.result?`<h3>${item.current?'Next steps':'Findings'}</h3><p>${h(item.result)}</p>`:''}
-      ${item.link?external(item.link,'Open project '+icon('upRight'),'btn blue'):''}`;
+      ${projectActions(item)}`;
   } else if(kind==='skill'){
     const s=p.skills[index];
     const linked=p.projects.map((item,i)=>usesSkill(item,s)?`<button class="related" data-show="project" data-id="${i}">${h(item.title)}${icon('right')}</button>`:'').join('');
@@ -186,6 +239,7 @@ function show(kind,index,refresh=false){
   if(!dialog.open) dialog.showModal();
   if(!refresh)$('.close').focus({preventScroll:true});
   dialog.scrollTop=refresh?offset:0;
+  followRelease(refresh);
 }
 dialog.addEventListener('click',e=>{
   if(e.target.closest('.close'))return dialog.close();

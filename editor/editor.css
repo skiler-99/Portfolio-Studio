@@ -248,3 +248,14 @@ input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--blue)}
 @media(max-width:365px){
   .publish-actions .btn{font-size:12px;padding-inline:10px}
 }
+
+/* Project release settings */
+.project-release{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px 12px;padding:15px;background:#f7f9fd;border:1px solid #dfe7f2;border-radius:12px}
+.project-release[data-active=true]{background:#f1f6ff;border-color:#bbd2ff}
+.project-release .check{cursor:pointer;line-height:1.5}
+.project-release input{flex:none}
+.project-release small{grid-column:1/-1;font-size:13px;line-height:1.55;color:#475e7e;overflow-wrap:anywhere}
+.project-release button{font-size:13px;font-weight:700;border-radius:8px;color:#154fd5;background:white;border:1px solid #c2d4fa;padding:8px 11px}
+.project-release button:hover{border-color:var(--blue)}
+.project-release button:disabled{opacity:.65;cursor:wait}
+@media(max-width:500px){.project-release{grid-template-columns:minmax(0,1fr)}.project-release button{grid-row:3;justify-self:start}}
