@@ -46,7 +46,14 @@
 .identity-row button,#switch-account,#check-access{background:#fff;border:1px solid #c6d7f5;padding:9px 12px}
 #sign-in{background:#12213b;color:white;border:1px solid #12213b}
 .github-account button:hover,#check-access:hover{box-shadow:0 0 0 2px #8cb1ff}
-#forget-account{margin-top:9px}
+#forget-account{margin-top:10px;padding:5px 0}
+#account-picker{margin-top:16px;border-top:1px solid #d5e1f6;padding-top:14px}
+#account-picker label{font-weight:700;font-size:13px}
+#account-picker .identity-row{margin-top:6px}
+#account-picker input{background:#fff}
+#account-picker small{color:#405571}
+#account-label{color:#184eb1}
+#site-dialog #site-go[hidden]{display:none}
 #site-dialog #identity-status:empty{display:none}
 #site-dialog #identity-status{margin-top:9px;color:#146052;overflow-wrap:anywhere}
 #site-dialog #identity-status.error{color:#a42727}

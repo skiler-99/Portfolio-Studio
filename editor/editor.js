@@ -400,7 +400,7 @@ function setupPublishing(){
     let response,data;
     try{
       response=await fetch('/api/publish/'+action,{
-        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,account:portfolioStudio.account,target:portfolioStudio.key()})
+        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,...portfolioStudio.publishData()})
       });
       data=await response.json();
     }catch{

@@ -123,23 +123,21 @@
       <section class="github-account" aria-label="GitHub account">
         <div class="identity-line">
           <span class="account-symbol" aria-hidden="true">@</span>
-          <div><small>GitHub account</small><strong id="github-user">No account selected</strong></div>
+          <div><small>GitHub account</small><strong id="github-user">Signed out</strong></div>
           <button type="button" id="switch-account">Switch account</button>
         </div>
         <div id="account-picker">
-          <div id="saved-row" class="identity-row" hidden>
-            <select id="saved-accounts" aria-label="Saved GitHub accounts"></select>
-            <button type="button" id="use-account">Use account</button>
-          </div>
+          <label for="login-name">GitHub username</label>
           <div class="identity-row">
-            <input id="login-name" type="text" autocomplete="off" maxlength="40" placeholder="GitHub username" aria-label="GitHub username to sign in">
+            <input id="login-name" type="text" autocomplete="off" maxlength="40" placeholder="e.g. alex-data" spellcheck="false" autocapitalize="none" aria-label="GitHub username to sign in">
             <button type="button" id="sign-in">Sign in with GitHub</button>
           </div>
-          <small>Sign in through your browser. Use the account that owns your site in GitHub, Studio and Git in your terminal.</small>
-          <button type="button" id="forget-account" hidden>Clear selection in Studio</button>
+          <small>Use the same GitHub account in your browser and in Studio. Your saved Git accounts stay private.</small>
         </div>
+        <button type="button" id="forget-account" hidden>Sign out of Studio</button>
         <small id="identity-status" role="status"></small>
       </section>
+      <div id="repo-settings" hidden>
       <div id="current-connection" hidden>
         <a id="current-repo" target="_blank" rel="noopener"></a>
         <button id="disconnect" type="button">Disconnect</button>
@@ -154,6 +152,7 @@
       <label class="repo-choice"><input type="radio" name="intent" value="open"><span>Open existing site<small>Load portfolio.js and the media from a compatible site. Keep its design when publishing.</small></span></label>
       <label id="update-template" hidden><input type="checkbox" id="replace-template">Also update the site template on the next publish</label>
       <small class="git-help">Write access is checked before connecting and publishing. Never paste passwords or tokens here.</small>
+      </div>
     </div>
     <div id="folder-options">
       <label for="folder-path">Folder address</label>

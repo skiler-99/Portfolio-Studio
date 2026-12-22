@@ -11,12 +11,11 @@ async function manager(args,input=''){
   const interactive=args[1]==='login';
   return new Promise((resolve,reject)=>{
     const child=execFile(git,['credential-manager',...args],{
-      env:{...process.env,GIT_TERMINAL_PROMPT:'0',GCM_INTERACTIVE:interactive?'true':'false',GCM_TRACE:'0',GIT_TRACE:'0'},
+      env:{...process.env,GIT_TERMINAL_PROMPT:'0',GCM_INTERACTIVE:interactive?'true':'false',GCM_TRACE:'0',GCM_TRACE_SECRETS:'0',GIT_TRACE:'0',GIT_TRACE_CURL:'0'},
       windowsHide:true,timeout:interactive?150000:25000,maxBuffer:65536
-    },(err,out,info)=>{
-      // GCM can write its account list to the informational stream.
-      if(!err)return resolve(args[1]==='list'?out+'\n'+info:out);
-      if(args[1]==='list')return reject(new PublishError('Install Git and Git Credential Manager, then reopen the editor. You can still export locally.',503));
+    },(err,out,info='')=>{
+      if(!err)return resolve(out);
+      if(err.code==='ENOENT'||/credential-manager.*not a git command/i.test(info))return reject(new PublishError('Install Git and Git Credential Manager, then reopen the editor. You can still export locally.',503));
       reject(denied(interactive?'Sign-in was canceled or timed out. Try again and authorize Git Credential Manager in your browser.':'GitHub sign-in expired. Use Sign in with GitHub to reconnect.'));
     });
     child.stdin.on('error',()=>{});
@@ -24,13 +23,8 @@ async function manager(args,input=''){
   });
 }
 function createAccounts(run=manager,request=fetch){
-  async function list(){
-    const lines=(await run(['github','list','--no-ui'])).split(/\r?\n/).map(s=>s.trim()).filter(valid);
-    return [...new Set(lines)];
-  }
   async function verify(account,target){
     if(!valid(account))throw denied('Select a GitHub account in Connect GitHub before continuing.');
-    if(!(await list()).some(name=>same(name,account)))throw denied('No saved GitHub sign-in for @'+account+'. Sign in again in Portfolio Studio.');
     // The helper protocol and API host are fixed. Only the verified public login reaches the UI.
     const result=await run(['get'],'protocol=https\nhost=github.com\nusername='+account+'\n\n');
     const key=/^password=([^\r\n]+)$/m.exec(result)?.[1];
@@ -52,7 +46,7 @@ function createAccounts(run=manager,request=fetch){
       }
     }
     const user=await api('user');
-    if(!same(user.login,account)||!Number.isSafeInteger(user.id))throw denied('GitHub returned a different account. Sign in as @'+account+' in the browser and try again.');
+    if(!same(user.login,account)||!Number.isSafeInteger(user.id)||user.id<=0)throw denied('GitHub returned a different account. Sign in as @'+account+' in the browser and try again.');
     if(target){
       if(!/^[a-z0-9-]+\/[a-z0-9_.-]+$/i.test(target.slug))throw denied('Check the GitHub address.');
       const repo=await api('repos/'+target.slug);
@@ -62,11 +56,11 @@ function createAccounts(run=manager,request=fetch){
     }
     return {login:user.login,id:user.id};
   }
-  async function select(name,signIn){
+  async function signIn(name){
     if(!valid(name))throw new PublishError('Enter a GitHub username, without an email address or URL.');
-    if(signIn)await run(['github','login','--username',name,'--browser','--force']);
+    await run(['github','login','--username',name,'--browser','--force']);
     return verify(name);
   }
-  return {list,verify,select};
+  return {verify,signIn};
 }
 module.exports={createAccounts,valid,same};

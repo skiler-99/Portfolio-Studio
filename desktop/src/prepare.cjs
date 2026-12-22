@@ -19,8 +19,7 @@ for(const p of files){
   if(p==='editor.html')s=change(s,'File and GitHub tools save edits locally first. Review your changes before publishing.',
     'Desktop v'+version+' · Save on this computer. Review changes before publishing.');
   if(p==='editor/studio.js'){
-    s=change(s,'return {get target()', 'return {get working(){return busy},get target()');
-    s=change(s,'Loading saved GitHub accounts…','Loading GitHub accounts… First use downloads portable Git (53 MB).');
+    s=change(s,'Finish signing in through your browser.','First use downloads portable Git (53 MB). Finish signing in through your browser.');
   }
   if(p==='editor/editor.js')s=change(s,'Saved to portfolio.js.', 'Saved on this computer.');
   if(p==='server/accounts.cjs'){

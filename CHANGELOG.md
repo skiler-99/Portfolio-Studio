@@ -1,5 +1,12 @@
 # Portfolio Studio changelog
 
+## [v1.0.6](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.6)
+
+- Start signed out. The editor no longer lists locally saved accounts, restores old username selections or shows a previous destination before sign-in.
+- Sign in through GitHub, switch accounts or end the Studio session. Signing out cancels pending reviews and clears account information from the interface.
+- Restrict account access to the signed-in editor session. Add inactivity expiry and privacy checks for local requests.
+- Use sample identities for illustrations and an offline guide in the ZIP. [Read about sign-out on shared devices](docs/USER-MANUAL.md#privacy-on-shared-computers).
+
 ## [v1.0.5](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.5)
 
 - Sign in through GitHub in your browser or switch saved accounts from the editor. See the selected account on the draft and publish review.

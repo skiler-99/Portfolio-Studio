@@ -139,29 +139,35 @@ async function chooseFolder(){
   return {dir:stdout};
 }
 
-const {createAccounts,valid,same}=require('./accounts.cjs');
+const {createAccounts,same}=require('./accounts.cjs');
 function githubRemote(target,user){
   return 'https://'+user.login+'@github.com/'+target.slug+'.git';
 }
 function createStudio(root,validate,remoteFor=githubRemote,accounts=createAccounts()){
   const store=path.join(root,'.studio'),file=path.join(store,'connection.json');
   let busy=false,session,reviewer;
-  const selection=path.join(store,'github-account.json');
-  async function selected(){
-    const raw=await fs.readFile(selection,'utf8').catch(e=>{if(e.code!=='ENOENT')throw e});
-    const name=raw&&JSON.parse(raw);
-    return valid(name)?name:null;
+  // Never read an old account preference or enumerate the OS account store.
+  // A new login invalidates the previous tab's access and every pending review.
+  let login=null;
+  const timeout=30*60*1000;
+  const active=body=>login && login.key===body.sessionKey && login.expires>Date.now();
+  function requireLogin(body){
+    if(!active(body))throw new PublishError('Sign in to GitHub in this editor first. Your previous session may have ended.',401);
+    login.expires=Date.now()+timeout;
+    return login;
   }
   async function authorize(body,repo){
-    const name=await selected();
-    if(!same(name,body.account))throw new PublishError('Choose the GitHub account in Manage GitHub and retry. Your selection may have changed.',409);
-    return accounts.verify(name,repo);
+    const identity=requireLogin(body);
+    if(!same(identity.login,body.account))throw new PublishError('Your account changed. Sign in again.',409);
+    const user=await accounts.verify(identity.login,repo);
+    if(!same(user.login,identity.login)||user.id!==identity.id)throw new PublishError('GitHub identity changed. Sign in again.',403);
+    return user;
   }
   const current=async()=>{
     const raw=await fs.readFile(file,'utf8').catch(e=>{if(e.code!=='ENOENT')throw e});
     const config=raw&&JSON.parse(raw);
     if(!config)return null;
-    return {...destination(config.url,config.branch),contentOnly:!!config.contentOnly,head:config.head};
+    return {...destination(config.url,config.branch),contentOnly:!!config.contentOnly,head:config.head,publisherId:config.publisherId};
   };
   const remember=async target=>{
     await fs.mkdir(store,{recursive:true});
@@ -172,15 +178,24 @@ function createStudio(root,validate,remoteFor=githubRemote,accounts=createAccoun
     session=null;reviewer=null;
   };
   async function request(action,body){
-    const target=await current();
-    if(action==='status')return {target,account:await selected(),browse:process.platform==='win32'};
-    if(action==='accounts')return {accounts:await accounts.list(),account:await selected()};
-    if(['signin','select','forget'].includes(action)){
-      const user=action==='forget'?null:await accounts.select(body.account,action==='signin');
+    if(action==='signin'){
       await discard();
-      await fs.mkdir(store,{recursive:true});
-      await atomic(selection,JSON.stringify(user?.login||null));
-      return {account:user?.login||null};
+      login=null;
+      const user=await accounts.signIn(body.account);
+      login={...user,key:randomUUID(),expires:Date.now()+timeout};
+    }
+    if(action==='forget'){
+      if(active(body)){await discard();login=null}
+      return {account:null,target:null};
+    }
+    if(action==='accounts'||action==='select')throw new PublishError('Use browser sign-in.',404);
+    const signedIn=action==='signin'||active(body);
+    const saved=signedIn?await current():null;
+    const target=saved&&(same(saved.slug.split('/')[0],login.login)||saved.publisherId===login.id)?saved:null;
+    if(action==='status'||action==='signin'){
+      const data={target,account:signedIn?login.login:null,browse:process.platform==='win32'};
+      if(action==='signin')data.sessionKey=login.key;
+      return data;
     }
     if(action==='access'){
       const repo=destination(body.url,body.branch);
@@ -193,6 +208,8 @@ function createStudio(root,validate,remoteFor=githubRemote,accounts=createAccoun
       return snapshot(root,await folder(body.path),body.profile);
     }
     if(action==='disconnect'){
+      requireLogin(body);
+      if(!target)throw new PublishError('No active repository.',409);
       await discard();
       await remember(null);
       return {};
@@ -209,7 +226,7 @@ function createStudio(root,validate,remoteFor=githubRemote,accounts=createAccoun
         const user=await authorize(body,repo);
         const result=await inspect(remoteFor(repo,user),repo.branch,action==='open',validate);
         site=result.site;
-        next={...repo,head:result.head,contentOnly:!!site && !body.updateTemplate};
+        next={...repo,publisherId:same(repo.slug.split('/')[0],user.login)?undefined:user.id,head:result.head,contentOnly:!!site && !body.updateTemplate};
       }
       await discard();
       await checkSaved(root,body.profile);
@@ -224,6 +241,7 @@ function createStudio(root,validate,remoteFor=githubRemote,accounts=createAccoun
       await remember(next);
       return {target:next,backup:backup?.dir};
     }
+    requireLogin(body);
     if(!target||body.target!==target.url+'#'+target.branch)
       throw new PublishError('The destination has changed. Check your GitHub connection and try again.',409);
     if(action==='review'){

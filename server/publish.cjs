@@ -46,7 +46,7 @@ async function git(cwd,...args) {
       : [];
     const {stdout} = await run('git',['--literal-pathspecs', ...scope, ...args],{
       cwd,windowsHide:true,timeout:180000,
-      env:{...process.env,GIT_TERMINAL_PROMPT:'0'}
+      env:{...process.env,GIT_TERMINAL_PROMPT:'0',GIT_TRACE_CURL:'0',GIT_CURL_VERBOSE:'0',GCM_TRACE_SECRETS:'0'}
     });
     return stdout;
   } catch (error) {

@@ -37,6 +37,8 @@ $parameters=@('/nologo','/target:winexe','/platform:x64','/optimize+','/win32ico
 & $compiler $parameters '/out:out\Portfolio Studio.exe' 'build\Generated.cs'
 if($LASTEXITCODE){throw 'Application compilation failed'}
 if($Check){
+  & $compiler $parameters '/define:WINDOWCHECK' '/out:build\WindowTest.exe' 'build\Generated.cs'
+  if($LASTEXITCODE){throw 'Window test compilation failed'}
   & $compiler $parameters '/define:CHECK' '/r:System.Web.Extensions.dll' '/out:build\AppTest.exe' 'build\Generated.cs' 'tests\Exercise.cs'
   if($LASTEXITCODE){throw 'Test compilation failed'}
 }

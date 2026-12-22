@@ -18,15 +18,15 @@ public class InspectStudio {
    int p;GetWindowThreadProcessId(h,out p);if(p!=id)return true;
    var t=new StringBuilder(180);var cl=new StringBuilder(90);GetWindowText(h,t,180);GetClassName(h,cl,90);
    Console.WriteLine(h+" "+cl+" "+t);
-   if(cl.ToString().Contains("WindowsForms") && t.ToString()=="Portfolio Studio")result=h;
+   if(cl.ToString().Contains("WindowsForms") && t.ToString()=="Portfolio Studio - Window Test")result=h;
    return true;
   },IntPtr.Zero);
   return result;
  }
 }
 "@
-$exe=(Resolve-Path 'out/Portfolio Studio.exe').Path
-$prior=Get-Process -Name 'Portfolio Studio' -ErrorAction SilentlyContinue
+$exe=(Resolve-Path 'build/WindowTest.exe').Path
+$prior=Get-Process -Name 'WindowTest' -ErrorAction SilentlyContinue
 if($prior){throw 'Close the running instance before this test.'}
 $previous=$env:Path
 $env:Path="$env:SystemRoot\system32;$env:SystemRoot"
@@ -45,7 +45,7 @@ try{
  if(!$backend){throw 'Local backend not running'}
  $child=Get-Process -Id $backend.ProcessId
  $nodepath=$child.Path
- if($nodepath -notlike '*\Portfolio Studio Desktop\Runtime\*\node.exe'){throw 'Not the internal runtime'}
+ if($nodepath -notlike '*\WindowData\Runtime\*\node.exe'){throw 'Not the internal runtime'}
  $ps|Select-Object Name,ProcessId
  if($child.MainWindowHandle.ToInt64() -ne 0){throw 'Unexpected console'}
  $second=Start-Process -FilePath $exe -PassThru -WindowStyle Hidden

@@ -126,6 +126,9 @@ function createServer(root = __dirname, publisher = null) {
     res.setHeader('Cache-Control','no-store');
     res.setHeader('X-Content-Type-Options','nosniff');
     res.setHeader('X-Frame-Options','DENY');
+    res.setHeader('Referrer-Policy','no-referrer');
+    res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');
+    res.setHeader('Content-Security-Policy',"base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; connect-src 'self' https://api.github.com; frame-src 'self' about:");
     res.setHeader('Cross-Origin-Resource-Policy','same-origin');
     const host = req.headers.host;
     if (!['127.0.0.1','localhost'].some(name => host === name + ':' + req.socket.localPort)) return finish(403);
@@ -151,7 +154,7 @@ function createServer(root = __dirname, publisher = null) {
         } finally {scanning=false;}
       }
       const publishing=/^\/api\/publish\/(review|confirm|cancel)$/.exec(req.url);
-      const management=/^\/api\/studio\/(status|accounts|signin|select|forget|access|connect|open|disconnect|export|folder|browse)$/.exec(req.url);
+      const management=/^\/api\/studio\/(status|signin|forget|access|connect|open|disconnect|export|folder|browse)$/.exec(req.url);
       const importing=req.url==='/api/credential';
       if (management || importing || publishing || req.url === '/api/profile' || req.url === '/api/profile?uploads') {
         if (req.method !== 'POST') return finish(405);

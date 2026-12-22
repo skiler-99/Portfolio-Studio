@@ -15,6 +15,15 @@ const files=[
   'server.cjs','server/publish.cjs','server/accounts.cjs','server/studio.cjs','editor/studio.js','editor/studio.css',
   'tests/server.test.cjs','tests/credentials.test.cjs','tests/publish.test.cjs','tests/studio.test.cjs','tests/accounts.test.cjs','tests/distribution.test.cjs','tests/layout.test.cjs','tests/releases.test.cjs'
 ];
+// Offline packages carry filenames instead of links that identify the release account.
+function offlineDocs(text){
+  const links=/\[([^\]\n]+)\]\(https:\/\/github\.com\/[a-z\d-]+\/Portfolio-Studio\/releases\/(download|tag)\/([^\s)]+)\)/gi;
+  return text.replace(links,(_,label,kind,tail)=>{
+    const name=tail.split('/').pop();
+    if(kind==='tag'||label===name)return label;
+    return label+' ('+name+')';
+  });
+}
 function bundle(){
   const dist=path.join(__dirname,'dist');
   fs.mkdirSync(dist,{recursive:true});
@@ -24,9 +33,12 @@ function bundle(){
     if(!fs.lstatSync(src).isFile())throw Error('Expected a regular file: '+name);
     const target=path.join(dest,name);
     fs.mkdirSync(path.dirname(target),{recursive:true});
-    fs.copyFileSync(src,target,fs.constants.COPYFILE_EXCL);
+    if(name.endsWith('.md'))fs.writeFileSync(target,offlineDocs(fs.readFileSync(src,'utf8')),{flag:'wx'});
+    else fs.copyFileSync(src,target,fs.constants.COPYFILE_EXCL);
   }
-  console.log('Clean editor source saved to '+dest);
+  return dest;
 }
-if(require.main===module)bundle();
+if(require.main===module)console.log('Clean editor source saved to '+bundle());
+Object.defineProperty(files,'bundle',{value:bundle});
+Object.defineProperty(files,'offlineDocs',{value:offlineDocs});
 module.exports=files;

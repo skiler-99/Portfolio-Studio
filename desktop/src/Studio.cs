@@ -12,11 +12,15 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 [assembly:AssemblyTitle("Portfolio Studio")]
 [assembly:AssemblyProduct("Portfolio Studio Desktop")]
-[assembly:AssemblyVersion("1.0.5.0")]
+[assembly:AssemblyVersion("1.0.6.0")]
 
 internal static class Program {
     public static string Home,Runtime;
+#if WINDOWCHECK
+    public const string Title="Portfolio Studio - Window Test";
+#else
     public const string Title="Portfolio Studio";
+#endif
     [DllImport("kernel32",CharSet=CharSet.Unicode,SetLastError=true)]
     static extern IntPtr LoadLibrary(string path);
     [DllImport("user32")] static extern bool SetForegroundWindow(IntPtr hwnd);
@@ -28,7 +32,10 @@ internal static class Program {
         Application.SetCompatibleTextRenderingDefault(false);
         Home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Portfolio Studio Desktop");
         string mutexName=@"Local\PortfolioStudio.Desktop."+System.Security.Principal.WindowsIdentity.GetCurrent().User.Value;
-#if CHECK
+#if WINDOWCHECK
+        Home=Path.Combine(Path.GetDirectoryName(Application.ExecutablePath),"WindowData");
+        mutexName+=".WindowTest";
+#elif CHECK
         Home=Path.Combine(Path.GetDirectoryName(Application.ExecutablePath),"TestData");
         mutexName+=".Test";
 #endif

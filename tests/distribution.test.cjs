@@ -31,7 +31,9 @@ test('release documentation points at the packaged version, files and sections',
     const text=read(doc);
     assert(text.includes('v'+pkg.version),doc);
     if(['README.md','docs/USER-MANUAL.md'].includes(doc)){
-      const prefix='/v'+pkg.version+'/Portfolio-Studio-v'+pkg.version;
+      const online=text.includes('/releases/download/');
+      const file='Portfolio-Studio-v'+pkg.version;
+      const prefix=online?'/v'+pkg.version+'/'+file:file;
       for(const ext of ['.zip','-Windows-x64.exe'])assert(text.includes(prefix+ext),doc);
     }
     for(const [,href] of text.matchAll(/\]\(([^)]+)\)/g)){

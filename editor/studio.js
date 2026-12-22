@@ -4,80 +4,105 @@ const portfolioStudio=(()=>{
   const go=el('site-go'),cancel=el('site-cancel'),result=el('site-result');
   const repo=el('repo-url'),branch=el('repo-branch'),folder=el('folder-path');
   let target=null,mode='',busy=false,canBrowse=false;
-  let account=null;
-  const picker=el('account-picker'),choice=el('saved-accounts'),username=el('login-name');
+  let account=null,sessionKey=null,expiry;
+  const picker=el('account-picker'),username=el('login-name');
   const identity=el('identity-status'),check=el('check-access');
-  function accountLabel(name){
-    account=name||null;
-    el('github-user').textContent=account?'@'+account:'No account selected';
-    el('account-label').textContent=account?'GitHub · @'+account:'';
-    el('account-label').hidden=!account;
-    el('publish-account').textContent=account?'Publishing as @'+account:'';
-    el('forget-account').hidden=!account;
-    el('switch-account').hidden=!account;
-    picker.hidden=!!account;
-    el('switch-account').textContent='Switch account';
-    check.disabled=!account;
-  }
   function inform(text,error=false){
     identity.textContent=text;
     identity.classList.toggle('error',error);
   }
-  function showSaved(names){
-    choice.replaceChildren(...names.map(name=>new Option('@'+name,name)));
-    el('saved-row').hidden=!names.length;
-    if(names.includes(account))choice.value=account;
+  function touch(){
+    clearTimeout(expiry);
+    if(sessionKey)expiry=setTimeout(()=>endSession('Session ended. Sign in again to publish.'),30*60*1000);
+  }
+  function accountLabel(name){
+    account=name||null;
+    el('github-user').textContent=account?'@'+account:'Signed out';
+    el('account-label').textContent=account?'GitHub · @'+account:'';
+    el('account-label').hidden=!account;
+    el('publish-account').textContent=account?'Publishing as @'+account:'';
+    el('forget-account').hidden=el('switch-account').hidden=!account;
+    el('repo-settings').hidden=!account;
+    picker.hidden=!!account;
+    username.value='';
+    check.disabled=!account;
+    if(mode==='git'){
+      repo.disabled=branch.disabled=!account;
+      go.hidden=!account;
+      el('current-connection').hidden=!target;
+      cancel.textContent=account?'Done':'Close';
+    }
+  }
+  function clearIdentity(){
+    sessionKey=null;
+    clearTimeout(expiry);
+    update(null);
+    accountLabel(null);
+    repo.value='';branch.value='main';
+    options.elements.intent.value='connect';
+    el('replace-template').checked=false;
+    el('current-repo').textContent='';
+    document.querySelector('.publish-target a').textContent='';
+    document.querySelector('.publish-target code').textContent='';
+    for(const link of document.querySelectorAll('#publish-dialog a,#current-repo'))link.removeAttribute('href');
+    el('publish-commit').textContent='';
+    el('publish-confirm').textContent='Publish';
+    if(!publishing){
+      el('publish-dialog').close();
+      el('publish-files').replaceChildren();
+      el('publish-message').textContent='';
+    }
+    report('');
+    if(mode==='git'){intent();el('site-title').textContent='Connect GitHub'}
+  }
+  async function endSession(message){
+    const previous=sessionKey;
+    clearIdentity();
+    inform(message);
+    if(previous)await fetch('/api/studio/forget',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({sessionKey:previous}),keepalive:true}).catch(()=>{});
   }
   async function identityAction(action,name){
     if(busy)return;
     if(action==='signin'&&!name){inform('Enter your GitHub username first.',true);username.focus();return}
     if(action==='access'&&(!repo.reportValidity()||!branch.reportValidity()))return;
     lock(true);report('');
-    inform(action==='accounts'?'Loading saved GitHub accounts…':action==='signin'?'Finish signing in as @'+name+' in your browser.':action==='access'?'Checking repository permissions…':'Updating account…');
+    inform(action==='signin'?'Finish signing in through your browser.':'Checking repository permissions…');
     try{
       const data=await send(action,{account:name,url:repo.value,branch:branch.value.trim()});
       if(action==='access'){
         inform('@'+data.account+' has write access to '+data.slug+'. Branch rules still apply.');
         return;
       }
-      if(action==='accounts'){
-        showSaved(data.accounts);
-        accountLabel(data.account);
-        if(account&&!data.accounts.some(n=>n.toLowerCase()===account.toLowerCase())){
-          picker.hidden=false;
-          inform('This account is no longer saved in Git. Sign in again.',true);
-        }else inform(account&&target?'Check access before publishing. Switching accounts keeps your current draft.':'');
-        return;
-      }
+      sessionKey=data.sessionKey;
+      touch();
+      update(data.target);
       accountLabel(data.account);
-      username.value='';
-      if(account){
-        showSaved([...new Set([account,...Array.from(choice.options,o=>o.value)])]);
-        inform('Signed in as @'+account+'. '+(target?'Check access, then close this window to publish your saved draft.':'Enter your repository below.'));
-        if(!repo.value)repo.value='https://github.com/'+account+'/'+account+'.github.io';
-        cancel.textContent=target?'Done':'Cancel';
-        intent();
-      }else inform('Selection cleared. Git still remembers saved accounts on this computer.');
+      repo.value=target?.url||'https://github.com/'+account+'/'+account+'.github.io';
+      branch.value=target?.branch||'main';
+      intent();
+      inform(target?'Check access before publishing your saved draft.':'Confirm your repository and check write access.');
     }catch(error){inform(error.message,true)}
     finally{lock(false)}
   }
-  el('switch-account').onclick=()=>{
-    picker.hidden=!picker.hidden;
-    el('switch-account').textContent=picker.hidden?'Switch account':'Close picker';
-    if(!picker.hidden)(choice.options.length?choice:username).focus();
+  el('switch-account').onclick=async()=>{
+    await endSession('Use the other GitHub account in your browser, then sign in here.');
+    username.focus();
   };
   el('sign-in').onclick=()=>identityAction('signin',username.value.trim().replace(/^@/,''));
   username.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();el('sign-in').click()}};
-  el('use-account').onclick=()=>identityAction('select',choice.value);
-  el('forget-account').onclick=()=>identityAction('forget');
+  el('forget-account').onclick=()=>endSession('Signed out of Studio. Your browser and Git may still be signed in.');
   check.onclick=()=>identityAction('access',account);
+  window.addEventListener('pagehide',()=>{if(sessionKey)endSession('')});
   const keepDraft=()=>mode==='git'&&target&&target.url.toLowerCase()===repo.value.trim().toLowerCase()&&target.branch===branch.value.trim();
   repo.oninput=branch.oninput=()=>{inform('');report('');intent()};
   const key=()=>target?target.url+'#'+target.branch:'';
   async function send(action,data={}){
     if(!localServer)throw new Error('Launch Start Editor.cmd first to use these features.');
-    const response=await fetch('/api/studio/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    const response=await fetch('/api/studio/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,sessionKey})});
     const result=await response.json().catch(()=>null);
+    if(response.status===401)clearIdentity();
+    if(response.ok&&sessionKey)touch();
     if(!response.ok || !result)throw new Error(result?.error||'Restart the editor and retry. Make sure this page is up to date.');
     return result;
   }
@@ -148,13 +173,14 @@ const portfolioStudio=(()=>{
     options.elements.intent.value='connect';
     el('replace-template').checked=false;
     el('site-title').textContent=git?(target?'Manage GitHub':'Connect GitHub'):mode==='folder'?'Open a portfolio':'Export website files';
-    el('site-help').textContent=git?'Choose the account that owns your portfolio. Publishing uses the root of the selected branch.':mode==='folder'?'Select the folder containing a Portfolio Studio website. Opening a local copy disconnects GitHub.':'Choose where to create a new folder containing the complete static website. Existing files will stay untouched.';
+    el('site-help').textContent=git?'Sign in to publish your site. Editing and exporting work without a GitHub account.':mode==='folder'?'Select the folder containing a Portfolio Studio website. Opening a local copy disconnects GitHub.':'Choose where to create a new folder containing the complete static website. Existing files will stay untouched.';
     el('folder-hint').textContent=mode==='folder'?'Select the folder that contains portfolio.js and assets.':'Upload the contents of the new folder to any static host. The editor and private settings stay here.';
     intent();
     dialog.showModal();
-    if(git){await identityAction('accounts');(account?repo:choice.options.length?choice:username).focus()}
+    if(git){accountLabel(account);lock(false);(account?repo:username).focus()}
     else folder.focus();
   }
+  dialog.addEventListener('close',()=>{username.value='';inform('');report('')});
   options.onchange=intent;
   el('connect-site').onclick=()=>open('git');
   el('open-site').onclick=()=>open('folder');
@@ -182,7 +208,7 @@ const portfolioStudio=(()=>{
       try{
         const data=await send('access',{account,url:repo.value,branch:branch.value.trim()});
         dialog.close();
-        statusMessage('Write access verified for @'+data.account+'. Your draft is unchanged.','success');
+        statusMessage('Write access verified. Your draft is unchanged.','success');
       }catch(error){inform(error.message,true)}
       finally{lock(false)}
       return;
@@ -198,7 +224,7 @@ const portfolioStudio=(()=>{
         cancel.textContent='Done';
       }else if(data.backup){
         history.scrollRestoration='manual';
-        sessionStorage.setItem('studio-import','Portfolio opened. Previous draft saved in '+data.backup);
+        sessionStorage.setItem('studio-import','Portfolio opened. Your previous draft was backed up locally. Sign in again to publish.');
         location.reload();
       }else{
         update(data.target);dialog.close();
@@ -209,5 +235,6 @@ const portfolioStudio=(()=>{
   };
   const previous=sessionStorage.getItem('studio-import');
   if(previous){window.scrollTo({top:0,behavior:'instant'});notice.textContent=previous;sessionStorage.removeItem('studio-import')}
-  return {get target(){return target},get account(){return account},key,ready,open};
+  function publishData(){touch();return {account,sessionKey,target:key()}}
+  return {publishData,get working(){return busy},get target(){return target},get account(){return account},key,ready,open};
 })();
