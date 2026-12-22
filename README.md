@@ -1,20 +1,31 @@
 # Portfolio Studio
 
-**[Download v1.0.2 (ZIP)](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.2/Portfolio-Studio-v1.0.2.zip)** · [User manual](docs/USER-MANUAL.md) · [Release notes](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.2)
+Build your portfolio, check the desktop and mobile layouts, then publish to GitHub Pages or export a website for another host.
 
-Build a responsive portfolio on your computer, preview it at desktop and phone sizes, then publish it to your own GitHub Pages repository or export a folder for any static host.
+| Download v1.0.3 | Choose this if… |
+| --- | --- |
+| **[Windows desktop app (.exe)](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.3/Portfolio-Studio-v1.0.3-Windows-x64.exe)** | You use Windows 10 or 11 on an x64 PC and want to double-click to start. No separate Node.js installation or terminal. |
+| **[Original browser editor (.zip)](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.3/Portfolio-Studio-v1.0.3.zip)** | You use macOS, Linux or Windows and prefer to run the editor from a folder with Node.js. |
 
-[Start editing](#start-editing) · [Track releases](#track-project-releases) · [Publish on GitHub Pages](#publish-on-github-pages) · [Project structure](#project-structure) · [Development](#development)
+[User manual](docs/USER-MANUAL.md) · [Move your existing portfolio](docs/USER-MANUAL.md#upgrade-an-existing-installation) · [Release notes and checksums](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.3)
 
-![Portfolio Studio demo showing a theme change, the mobile preview and a GitHub publishing review](docs/portfolio-studio.gif)
+![Portfolio Studio v1.0.3 showing the desktop app, previewing a mobile layout and reviewing a GitHub update](docs/portfolio-studio.gif)
 
-[View the still screenshot](docs/editor.png)
+[Windows desktop screenshot](docs/desktop.png) · [Browser editor screenshot](docs/editor.png)
 
 ## Start editing
 
-**Upgrading from v1.0.0 or v1.0.1?** [Back up your draft and install in a new folder](docs/USER-MANUAL.md#upgrade-an-existing-installation). Existing projects keep their links until you enable tracking.
+### Windows desktop app
 
-1. [Download Portfolio Studio (ZIP)](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.2/Portfolio-Studio-v1.0.2.zip), extract it and open the folder containing `server.cjs`. Keep it in a writable location.
+1. [Download the Windows x64 EXE](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.3/Portfolio-Studio-v1.0.3-Windows-x64.exe) and double-click it. The first launch unpacks the built-in runtime. The app is unsigned, so Windows may show an unknown publisher warning. Use the official release and verify its checksum before opening.
+2. Replace the sample profile or use **Open folder** to import an exported website. Choose **Save changes** to keep your draft on this computer.
+3. Close the window to stop the local editor. Reopen the EXE to resume. All copies of the desktop app under the same Windows account share one workspace.
+
+The window uses [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/), normally present on modern Windows. The first GitHub connection downloads and verifies portable Git automatically. Local editing and export work offline.
+
+### Original ZIP editor
+
+1. [Download Portfolio Studio (ZIP)](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.3/Portfolio-Studio-v1.0.3.zip), extract it and open the folder containing `server.cjs`. Keep it in a writable location.
 2. Install [Node.js LTS](https://nodejs.org/en/download) if needed. There are no packages to install.
 3. On Windows, double-click **Start Editor.cmd**. On macOS or Linux, run `node server.cjs` from the extracted folder. Open [the local editor](http://127.0.0.1:4180/editor.html) and keep the terminal open.
 4. Replace Alex Morgan's sample details, projects and photo. Use **Save changes** to save on this computer. Open [the saved site](http://127.0.0.1:4180/) or check the live preview. Stop the editor with Ctrl+C.
@@ -50,7 +61,7 @@ Select **Export files**. On Windows use **Browse** or paste an existing folder a
 
 ### Publish on GitHub Pages
 
-Install [Git](https://git-scm.com/install/) and configure your Git author name and email. Use your own GitHub account with write access. A Git sign-in prompt may appear. Never include passwords or tokens in the repository field.
+The EXE downloads portable Git on first use (about 53 MB). For the ZIP, install [Git](https://git-scm.com/install/) and configure your Git author name and email. Use your own GitHub account with write access. A Git sign-in prompt may appear. Never include passwords or tokens in the repository field.
 
 1. Create a separate website repository on GitHub, for example `YOUR-NAME.github.io`. For a project site use a repository such as `my-portfolio`.
 2. Select **Connect GitHub**. Paste the HTTPS repository URL, such as `https://github.com/YOUR-NAME/YOUR-NAME.github.io`, or its standard `https://YOUR-NAME.github.io/` Pages address. Project URLs like `https://YOUR-NAME.github.io/my-portfolio/` also work. Choose the branch. The default is `main`.
@@ -80,7 +91,7 @@ The editor expects the JSON data assignment in `portfolio.js` used by this templ
 
 Release tracking is optional. The editor and visitors’ browsers contact GitHub’s public API for enabled repositories without sending a token. Each browser can store the last successful version and asset name per repository. GitHub access limits or outages can delay a refresh. [See the release lookup details](docs/USER-MANUAL.md#what-visitors-receive).
 
-Each extracted copy has one active draft. Use separate copies for separate people. Keep the editor on your own computer. Do not expose the local server to the internet. Public profiles include hidden section data and referenced files. Inspect documents and remove private information before sharing. Certificate lookups contact the selected provider. Git operations use the computer's Git settings.
+Each ZIP folder has its own draft. The Windows app saves under `%LOCALAPPDATA%\Portfolio Studio Desktop\Workspace`. Use separate Windows accounts for separate desktop users. Keep the editor on your own computer. Do not expose the local server to the internet. Public profiles include hidden section data and referenced files. Inspect documents and remove private information before sharing. Certificate lookups contact the selected provider. Git operations use the computer's Git settings.
 
 The local draft, media uploads and `.studio/` settings and backups are ignored by Git. **Never share a working folder as a ZIP.** Run `node bundle.cjs` to create a new clean source folder inside `dist/` with sample data and no saved connections. Use that folder for distributing the editor. Use **Export files** for distributing the website. The tool and the published website belong in separate repositories.
 
@@ -95,6 +106,7 @@ Portfolio-Studio/
 ├── assets/             Sample portrait, logo, font and font license
 ├── data/
 │   └── starter.json    Sample profile for a new installation
+├── desktop/            Windows host, build scripts and desktop tests
 ├── docs/               User manual and screenshots
 ├── editor/             Forms, release controls, uploads, preview and publishing
 ├── server/             Git, import, export and certificate recognition
@@ -126,6 +138,8 @@ Portfolio-Studio/
 To change the portfolio design, start with [site/styles.css](site/styles.css) and [site/site.js](site/site.js). For the editing interface, see [editor/editor.js](editor/editor.js) and [editor/preview.js](editor/preview.js). The [publishing module](server/publish.cjs) controls which files reach the website.
 
 ## Development
+
+[Build and test the Windows desktop app](desktop/README.md). The desktop build uses the same editor source as the ZIP.
 
 [Changelog](CHANGELOG.md) · [Release lookup](site/releases.js) · [Project controls](editor/releases.js)
 

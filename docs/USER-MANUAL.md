@@ -1,12 +1,27 @@
 # Portfolio Studio user manual
 
-**Version 1.0.2** · [Overview](../README.md) · [Changelog](../CHANGELOG.md) · [Download the ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.2/Portfolio-Studio-v1.0.2.zip)
+**Version 1.0.3** · [Overview](../README.md) · [Changelog](../CHANGELOG.md) · [Release files](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.3)
 
-Portfolio Studio runs on your computer. You can build a portfolio, preview it and export a website without a GitHub account. Install Git if you want to open or publish a GitHub site.
+Choose **[Windows EXE](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.3/Portfolio-Studio-v1.0.3-Windows-x64.exe)** for a desktop window or **[Original ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.3/Portfolio-Studio-v1.0.3.zip)** for a browser session on Windows, macOS or Linux. Both use the same portfolio format. You can edit and export without a GitHub account.
 
 [Start](#start-the-editor) · [Upgrade](#upgrade-an-existing-installation) · [Edit](#edit-your-portfolio) · [Track releases](#track-github-releases) · [Check your work](#check-your-work) · [Export](#export-a-website) · [Publish](#publish-on-github-pages) · [Troubleshooting](#troubleshooting)
 
 ## Start the editor
+
+### Windows desktop app
+
+1. Save **[Portfolio-Studio-v1.0.3-Windows-x64.exe](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.3/Portfolio-Studio-v1.0.3-Windows-x64.exe)** on a Windows 10 or 11 x64 PC. This build is unsigned. If Windows shows an unknown publisher warning, check the file against **SHA256SUMS.txt** on the [release page](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.3). Follow your device’s security policy.
+2. Double-click the EXE. Allow a few seconds on first launch. The app opens its own editor window and starts a private local server. No separate Node.js installation, terminal or fixed port is needed.
+3. On a fresh account, replace Alex Morgan’s sample details or [import your existing work](#upgrade-an-existing-installation). Choose **Save changes**. Select **View saved portfolio** to open a separate preview window.
+4. Close the main window with **X** or **Alt+F4**. Choose **Yes** to save pending edits, **No** to discard them or **Cancel** to keep editing. Let any active operation finish. Closing the main window stops the server.
+
+![Windows desktop editor with the starter profile, section controls and live preview](desktop.png)
+
+**Where your files live.** Paste `%LOCALAPPDATA%\Portfolio Studio Desktop\Workspace` into File Explorer. This folder holds the saved profile, uploads, private connection settings and import backups. All copies of the EXE under one account share it. Close the app before copying this folder for a private backup. Use **Export files** for hosting.
+
+### Browser editor from the ZIP
+
+[Download the original ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.3/Portfolio-Studio-v1.0.3.zip). This version keeps its own draft in the extracted folder.
 
 1. Extract the entire ZIP into a folder you can write to. Open the folder containing `server.cjs`. Keep the subfolders together.
 2. Install [Node.js LTS](https://nodejs.org/en/download) if needed. You can skip package installation.
@@ -20,10 +35,12 @@ Use one editor tab per folder. Save before you close the tab. Press Ctrl+C in th
 
 ## Upgrade an existing installation
 
-If you use v1.0.0 or v1.0.1, your existing website exports remain compatible. Tracking starts off for existing projects.
+**Updating the EXE on the same account?** Export a backup, close the app and launch the new EXE. It reuses the saved desktop workspace. You can move the executable without moving your draft.
+
+**Switching between the ZIP and EXE, upgrading an older ZIP or moving computers?** Your draft does not transfer automatically. Use an export to move it.
 
 1. In the old editor, save your work and choose **Export files**. Keep the resulting `portfolio-site-…` folder outside both installations.
-2. Stop the old server. Extract v1.0.2 into a new folder and launch it. Keep the old installation until you have checked the new one.
+2. Close the old editor. Open the desktop EXE, or extract the new ZIP into a fresh folder and start the browser editor. Keep the old installation until you have checked the new one.
 3. Click **Open folder**, select the exported folder that contains `portfolio.js` and `assets/`, and choose **Open portfolio**.
 4. Check your photo, résumé, project galleries and certificates. The new editor uses a local copy. The original export stays unchanged.
 5. If the latest version is already on GitHub, use **Connect GitHub → Open existing site** in a fresh copy to resume from that version. Opening a remote site replaces the active draft. Keep your export and reapply any unpublished edits before publishing.
@@ -118,7 +135,11 @@ Keep each file at or below 10 MiB and each save at or below 30 MiB of new upload
 
 ## Publish on GitHub Pages
 
-Install [Git](https://git-scm.com/install/) and configure your Git author name and email. Use an account with write access to the destination. Keep the editor repository separate from the website repository.
+**Windows EXE.** The first connection downloads portable Git for Windows (about 53 MB) from the official GitHub release. The app verifies the archive before unpacking it into its private Tools folder. Wait for the sign-in window. Your configured Git identity is used when available. Missing author fields default to Portfolio Studio and `portfolio-studio@localhost` in the temporary publishing repository only.
+
+**ZIP editor.** Install [Git](https://git-scm.com/install/) and configure your Git author name and email.
+
+Use an account with write access to the destination. Keep the editor repository separate from the website repository.
 
 ![GitHub setup with repository URL, branch and two connection choices](github.png)
 
@@ -145,14 +166,17 @@ If you enable tracking on an older site, see [the one-time upgrade review](#upgr
 3. For a new site, go to your website repository’s **Settings → Pages**. Choose **Deploy from a branch**, select your branch and **/(root)**, then save. See [GitHub’s Pages setup guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
 4. Check **Actions** for the deployment. Open the public address in a private browser window and test your links again.
 
-For later updates, launch the same editor folder, check the connected destination, save and publish. **Manage GitHub → Disconnect** keeps your local files. Removing a link from the editor does not delete old uploads or Git history.
+For later updates, reopen the desktop app or the same ZIP folder, check the connected destination, save and publish. **Manage GitHub → Disconnect** keeps your local files. Removing a link from the editor does not delete old uploads or Git history.
 
 ## Troubleshooting
 
 | Symptom | What to do |
 | --- | --- |
-| The local page will not open. | Check that the server is running. Use the address printed in the terminal. Close an older server using the same port. |
-| Export or GitHub controls are unavailable. | Start the server and open the editor through the local address. Opening the HTML file directly limits these features. |
+| The desktop window does not open. | Check that you are on Windows x64, have free space and have the [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). If your PC blocks unsigned apps, ask your administrator or use the ZIP. |
+| The app shows the sample instead of your old profile. | Import your previous website export with **Open folder**. The desktop app and each ZIP folder save independently. |
+| The portable Git download fails. | Check that you can reach GitHub and have free space, then retry. You can still save and export locally. |
+| The ZIP editor’s local page will not open. | Check that the server is running. Use the address printed in the terminal. Close an older server using the same port. |
+| Export or GitHub controls are unavailable in the ZIP. | Start the server and open the editor through the local address. Opening the HTML file directly limits these features. |
 | A save is rejected. | Check required fields, file types and sizes. If another tab saved first, copy your unsaved text before reloading. |
 | The project has no download. | Confirm tracking is enabled, the repository is public and the project has a stable GitHub release. Choose **Check now**. On an older site, install the updated template. |
 | A certificate badge is missing. | Confirm the link opens without signing in. Try **Detect** again or enter the details manually. |
@@ -160,4 +184,4 @@ For later updates, launch the same editor folder, check the connected destinatio
 | The live site still looks old. | Check the selected branch, Pages source and deployment status. Reload the public site after deployment completes. |
 | You imported the wrong site. | Choose **Open folder** and select the previous snapshot inside `.studio/backups/`. Reconnect GitHub separately. |
 
-Keep a separate export before replacing or deleting an editor installation. To share the editing tool with someone else, send the [public release](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.2) so they start with a clean profile.
+Keep a separate export before replacing or deleting an editor installation. To share the editing tool with someone else, send the [public release](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.3) so they start with a clean profile.

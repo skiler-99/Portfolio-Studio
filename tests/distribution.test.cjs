@@ -30,7 +30,10 @@ test('release documentation points at the packaged version, files and sections',
     assert(files.includes(doc));
     const text=read(doc);
     assert(text.includes('v'+pkg.version),doc);
-    if(doc!=='CHANGELOG.md')assert(text.includes('/v'+pkg.version+'/Portfolio-Studio-v'+pkg.version+'.zip'),doc);
+    if(doc!=='CHANGELOG.md'){
+      const prefix='/v'+pkg.version+'/Portfolio-Studio-v'+pkg.version;
+      for(const ext of ['.zip','-Windows-x64.exe'])assert(text.includes(prefix+ext),doc);
+    }
     for(const [,href] of text.matchAll(/\]\(([^)]+)\)/g)){
       if(/^https?:/.test(href))continue;
       const [file,anchor]=href.split('#');

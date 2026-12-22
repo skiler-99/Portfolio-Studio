@@ -1,5 +1,14 @@
 # Portfolio Studio changelog
 
+## [v1.0.3](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.3)
+
+![Portfolio Studio for Windows](docs/v1.0.3.png)
+
+- Open Portfolio Studio in a Windows x64 desktop window. The EXE includes Node.js and stops its private server on exit.
+- Save drafts per Windows account and confirm unsaved changes before closing. GitHub connections prepare a verified portable Git download on first use.
+- Keep using the original ZIP editor on Windows, macOS and Linux. Both editions can open a compatible website export.
+- See the [illustrated setup and migration guide](docs/USER-MANUAL.md#start-the-editor).
+
 ## [v1.0.2](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.2)
 
 ### Project releases

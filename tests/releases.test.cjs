@@ -65,6 +65,7 @@ test('requests coalesce per repository, recheck after five minutes and keep rele
 test('prefer a matching package, then a sole ZIP, otherwise name the source archive',async()=>{
   const f=fixture();
   for(const [assets,chosen] of [
+    [[asset('Charts-v1.3.2-Windows-x64.exe'),asset(zip),asset('SHA256SUMS.txt')],zip],
     [[asset('other.zip'),asset(zip)],zip],[[asset('portable.zip')],'portable.zip'],
     [[asset('a.zip'),asset('b.zip')],null],[[],null],[[asset('guide.pdf')],null],
     [[{...asset(zip),state:'starter'}],null]

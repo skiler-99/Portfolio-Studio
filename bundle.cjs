@@ -3,7 +3,11 @@ const fs=require('node:fs');
 const path=require('node:path');
 const files=[
   '.gitignore','README.md','CHANGELOG.md','package.json','bundle.cjs','Start Editor.cmd','data/starter.json',
-  'docs/USER-MANUAL.md','docs/editor.png','docs/github.png','docs/releases.png',
+  'docs/USER-MANUAL.md','docs/desktop.png','docs/v1.0.3.png','docs/portfolio-studio.gif',
+  'desktop/README.md','desktop/Build.ps1','desktop/Dependencies.ps1','desktop/.gitignore',
+  'desktop/src/prepare.cjs','desktop/src/desktop.cjs','desktop/src/portable-git.cjs','desktop/src/Studio.cs','desktop/src/Studio.ico','desktop/src/app.manifest',
+  'desktop/tests/Exercise.cs','desktop/tests/Git.cjs','desktop/tests/Smoke.ps1','desktop/tests/Window.ps1',
+  'docs/editor.png','docs/github.png','docs/releases.png',
   'assets/mark.svg','assets/portrait.png','assets/jakarta.woff2','assets/jakarta-LICENSE.txt',
   'site/appearance.js','site/art.js','site/dashboards.js','site/sections.js','site/releases.js','site/site.js','site/styles.css','index.html',
   'editor.html','editor/editor.css','editor/releases.js','editor/editor.js','editor/section-editor.js','editor/crop-editor.js','shared/profile-file.js',
