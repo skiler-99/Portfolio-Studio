@@ -164,8 +164,7 @@ The sample profile and dashboards are illustrative. The sample portrait is AI-ge
 
 ## Troubleshooting
 
-<details>
-<summary><strong>“Windows protected your PC” — Show the visual guide</strong></summary>
+### Windows protected your PC
 
 This EXE is unsigned. [Verify the download](docs/USER-MANUAL.md#windows-protected-your-pc) before opening it. If you trust the source, the checksum matches and your device allows it, select **More info**, check the file name, then choose **Run anyway**.
 
@@ -174,5 +173,3 @@ This EXE is unsigned. [Verify the download](docs/USER-MANUAL.md#windows-protecte
 [View the mobile guide](docs/windows-guide-mobile.png) · [Check the EXE’s SHA-256 hash](docs/USER-MANUAL.md#windows-protected-your-pc)
 
 If **Run anyway** is missing or you’re unsure, choose **Don’t run**. Keep SmartScreen enabled. Portfolio Studio runs without administrator access.
-
-</details>

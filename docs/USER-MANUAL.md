@@ -174,9 +174,6 @@ For later updates, reopen the desktop app or the same ZIP folder, check the conn
 
 ## Troubleshooting
 
-<details>
-<summary><strong>Common problems with the editor, downloads and publishing</strong></summary>
-
 | Symptom | What to do |
 | --- | --- |
 | Windows shows **Windows protected your PC**. | [View the SmartScreen guide and verify the EXE](#windows-protected-your-pc) before opening it. |
@@ -196,12 +193,7 @@ For later updates, reopen the desktop app or the same ZIP folder, check the conn
 
 Keep a separate export before replacing or deleting an editor installation. To share the editing tool with someone else, send the [public release](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.4) so they start with a clean profile.
 
-</details>
-
 ### Windows protected your PC
-
-<details>
-<summary><strong>Show the SmartScreen visual guide and file checks</strong></summary>
 
 #### SmartScreen troubleshooting guide
 
@@ -227,5 +219,3 @@ Get-FileHash -LiteralPath '.\Portfolio-Studio-v1.0.4-Windows-x64.exe' -Algorithm
 5. If the hash differs, the source is unclear or you see a malware alert, **do not run the file**. If your device blocks unsigned software, contact your administrator. You can also use the [browser editor ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.4/Portfolio-Studio-v1.0.4.zip) with Node.js where permitted. Verify the ZIP against its own checksum before extracting it.
 
 6. Only if you trust the source, the hash matches, the scan is clear and your device allows it, reopen the EXE. Choose **More info** and confirm the name is `Portfolio-Studio-v1.0.4-Windows-x64.exe`. This unsigned build shows **Unknown publisher**. Choose **Run anyway** to open the editor. If that option is missing or you’re unsure, select **Don’t run**.
-
-</details>
