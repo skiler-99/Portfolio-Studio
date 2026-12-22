@@ -15,11 +15,23 @@ Choose **[Windows EXE](https://github.com/skiler-99/Portfolio-Studio/releases/do
 3. On a fresh account, replace Alex Morgan’s sample details or [import your existing work](#upgrade-an-existing-installation). Choose **Save changes**. Select **View saved portfolio** to open a separate preview window.
 4. Close the main window with **X** or **Alt+F4**. Choose **Yes** to save pending edits, **No** to discard them or **Cancel** to keep editing. Let any active operation finish. Closing the main window stops the server.
 
+#### SmartScreen troubleshooting guide
+
+If Windows shows **Windows protected your PC**, [verify the file](#windows-protected-your-pc) before proceeding. The app runs without administrator access.
+
+![Windows SmartScreen for Portfolio Studio v1.0.4. Select More info to check the file name and publisher before deciding whether to run the EXE.](windows-guide.png)
+
+[View the mobile guide](windows-guide-mobile.png) · [Troubleshooting](#troubleshooting)
+
+#### Desktop workspace
+
 ![Windows desktop editor with the starter profile, section controls and live preview](desktop.png)
 
 **Where your files live.** Paste `%LOCALAPPDATA%\Portfolio Studio Desktop\Workspace` into File Explorer. This folder holds the saved profile, uploads, private connection settings and import backups. All copies of the EXE under one account share it. Close the app before copying this folder for a private backup. Use **Export files** for hosting.
 
 ### Windows protected your PC
+
+[See the two-step visual guide](#smartscreen-troubleshooting-guide) · [Open the mobile image](windows-guide-mobile.png)
 
 Microsoft Defender SmartScreen can show **Windows protected your PC** when an app is unfamiliar. Portfolio Studio v1.0.4 is unsigned, so Windows cannot confirm its publisher. [How SmartScreen checks app reputation](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation).
 
@@ -33,6 +45,8 @@ Get-FileHash -LiteralPath '.\Portfolio-Studio-v1.0.4-Windows-x64.exe' -Algorithm
 
 4. Compare all 64 characters with the EXE entry. Letter case does not matter. A match confirms the file matches the release. It cannot verify the publisher or guarantee safety. Scan the file with Microsoft Defender.
 5. If the hash differs, the source is unclear or you see a malware alert, **do not run the file**. If your device blocks unsigned software, contact your administrator. You can also use the [browser editor ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.4/Portfolio-Studio-v1.0.4.zip) with Node.js where permitted. Verify the ZIP against its own checksum before extracting it.
+
+6. Only if you trust the source, the hash matches, the scan is clear and your device allows it, reopen the EXE. Choose **More info** and confirm the name is `Portfolio-Studio-v1.0.4-Windows-x64.exe`. This unsigned build shows **Unknown publisher**. Choose **Run anyway** to open the editor. If that option is missing or you’re unsure, select **Don’t run**.
 
 ### Browser editor from the ZIP
 
@@ -191,7 +205,8 @@ For later updates, reopen the desktop app or the same ZIP folder, check the conn
 
 | Symptom | What to do |
 | --- | --- |
-| Windows protected your PC. | [Check SmartScreen and verify the downloaded file](#windows-protected-your-pc). |
+| Windows shows **Windows protected your PC**. | [View the SmartScreen guide](#smartscreen-troubleshooting-guide) and [verify the EXE](#windows-protected-your-pc) before opening it. |
+| **More info** does not show **Run anyway**. | Choose **Don’t run**. Keep SmartScreen enabled. If your device is managed, ask your administrator. |
 | The desktop window does not open. | Check that you are on Windows x64, have free space and have the [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). If your PC blocks unsigned apps, ask your administrator or use the ZIP. |
 | The app shows the sample instead of your old profile. | Import your previous website export with **Open folder**. The desktop app and each ZIP folder save independently. |
 | The portable Git download fails. | Check that you can reach GitHub and have free space, then retry. You can still save and export locally. |
