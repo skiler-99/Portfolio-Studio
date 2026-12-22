@@ -63,3 +63,23 @@
 #site-dialog #site-go:disabled{cursor:not-allowed}
 #publish-account{font-size:13px;color:#425c81;overflow-wrap:anywhere;margin-top:6px}
 @media(max-width:460px){.identity-row button{flex:auto}.identity-row input,.identity-row select{flex-basis:100%}}
+
+#open-backups{margin-left:auto;display:inline-flex;align-items:center;gap:5px;color:#174bad;font-weight:700;font-size:13px;padding:6px 4px}
+#open-backups svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#open-backups:hover{text-decoration:underline}
+#backup-dialog{background:white;color:#101c34;padding:clamp(18px,4vw,30px)}
+#backup-dialog h2{font-size:25px;margin:6px 0}
+#backup-dialog h3{font-size:15px;margin-bottom:10px}
+#backup-dialog p{font-size:14px;line-height:1.5;margin-top:7px}
+#backup-dialog [hidden]{display:none}
+#backup-dialog button:disabled{opacity:.6;cursor:wait}
+#make-backup{margin-top:14px;font-size:14px;min-height:42px;padding:10px 16px}
+#backup-list{max-height:29dvh;overflow:auto;overscroll-behavior:contain}
+#backup-list button{width:100%;display:flex;gap:10px;align-items:center;justify-content:space-between;text-align:left;border-top:1px solid #dee6f4;padding:12px 8px;font-size:14px;font-weight:700}
+#backup-list button:after{content:"Restore…";color:#174bad;font-size:13px}
+#backup-list button:hover,#backup-list button:focus-visible{background:#f1f6ff;outline-offset:-2px}
+#backup-list small{display:block;color:#516582;font-weight:500;font-size:12px;margin-top:3px}
+#backup-feedback:empty{display:none}
+#backup-dialog #backup-feedback{color:#126655}
+#backup-dialog #backup-feedback.error{color:#a42727}
+#restore-check{background:#fff8e7;padding:14px;border-radius:10px;color:#70510c;margin-top:14px;font-size:14px}

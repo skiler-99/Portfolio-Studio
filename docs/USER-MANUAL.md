@@ -1,8 +1,8 @@
 # Portfolio Studio user manual
 
-**Portfolio Studio v1.0.6** · [Overview](../README.md) · [Changelog](../CHANGELOG.md) · [Release files](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.6)
+**Portfolio Studio v1.0.7** · [Overview](../README.md) · [Changelog](../CHANGELOG.md) · [Release files](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.7)
 
-Choose **[Windows EXE](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.6/Portfolio-Studio-v1.0.6-Windows-x64.exe)** for a desktop window or **[Browser ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.6/Portfolio-Studio-v1.0.6.zip)** for a browser session on Windows, macOS or Linux. Both use the same portfolio format. You can edit and export without a GitHub account.
+Choose **[Windows EXE](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.7/Portfolio-Studio-v1.0.7-Windows-x64.exe)** for a desktop window or **[Browser ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.7/Portfolio-Studio-v1.0.7.zip)** for a browser session on Windows, macOS or Linux. Both use the same portfolio format. You can edit and export without a GitHub account.
 
 [Start](#start-the-editor) · [Upgrade](#upgrade-an-existing-installation) · [Edit](#edit-your-portfolio) · [Track releases](#track-github-releases) · [Check your work](#check-your-work) · [Export](#export-a-website) · [GitHub sign-in](#sign-in-and-switch-accounts) · [Publish](#publish-on-github-pages) · [Troubleshooting](#troubleshooting)
 
@@ -10,18 +10,18 @@ Choose **[Windows EXE](https://github.com/skiler-99/Portfolio-Studio/releases/do
 
 ### Windows desktop app
 
-1. Save **[Portfolio-Studio-v1.0.6-Windows-x64.exe](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.6/Portfolio-Studio-v1.0.6-Windows-x64.exe)** on a Windows 10 or 11 x64 PC. [Verify the download](#windows-protected-your-pc) before opening it. Only continue if you trust the source and your device allows it.
+1. Save **[Portfolio-Studio-v1.0.7-Windows-x64.exe](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.7/Portfolio-Studio-v1.0.7-Windows-x64.exe)** on a Windows 10 or 11 x64 PC. [Verify the download](#windows-protected-your-pc) before opening it. Only continue if you trust the source and your device allows it.
 2. Double-click the EXE. Allow a few seconds on first launch. The app opens its own editor window and starts a private local server. No separate Node.js installation, terminal or fixed port is needed.
 3. On a fresh account, replace Alex Morgan’s sample details or [import your existing work](#upgrade-an-existing-installation). Choose **Save changes**. Select **View saved portfolio** to open a separate preview window.
 4. Close the main window with **X** or **Alt+F4**. Choose **Yes** to save pending edits, **No** to discard them or **Cancel** to keep editing. Let any active operation finish. Closing the main window stops the server.
 
 ![Windows desktop editor with the starter profile, section controls and live preview](desktop.png)
 
-**Where your files live.** Paste `%LOCALAPPDATA%\Portfolio Studio Desktop\Workspace` into File Explorer. This folder holds the saved profile, uploads, private connection settings and import backups. All copies of the EXE under one account share it. Close the app before copying this folder for a private backup. Use **Export files** for hosting.
+**Where your files live.** Paste `%LOCALAPPDATA%\Portfolio Studio Desktop\Workspace` into File Explorer. This folder holds the saved profile, uploads, private connection settings and local backups. All copies of the EXE under one account share it. Close the app before copying this folder for a private backup. Use **Export files** for hosting.
 
 ### Browser editor from the ZIP
 
-[Download the browser ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.6/Portfolio-Studio-v1.0.6.zip). This version keeps its own draft in the extracted folder.
+[Download the browser ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.7/Portfolio-Studio-v1.0.7.zip). This version keeps its own draft in the extracted folder.
 
 1. Extract the entire ZIP into a folder you can write to. Open the folder containing `server.cjs`. Keep the subfolders together.
 2. Install [Node.js LTS](https://nodejs.org/en/download) if needed. You can skip package installation.
@@ -130,6 +130,18 @@ Keep each file at or below 10 MiB and each save at or below 30 MiB of new upload
 | **Export files** | Creates a separate website folder for hosting or backup. |
 | **Publish to GitHub** | Shows the destination and changed files for review. Confirm to update the branch. |
 
+## Back up and restore a draft
+
+1. Save with **Ctrl+S** (Windows or Linux), **Cmd+S** (macOS) or **Save changes**. Opening **Backups** also saves valid pending edits. Finish any required fields first.
+2. Choose **Backups → Create backup** before making major changes. The list shows the portfolio name and local time, newest first. Ordinary saves update the working draft without creating a new backup each time.
+3. To roll back, choose **Restore…** beside a copy, check the name and date, then choose **Confirm restore**. **Cancel** keeps the current version. Studio checks the selected profile and its local media and saves your current draft as another backup before switching.
+4. The editor reopens signed out and disconnected. Check your restored portfolio in the preview. To undo the restore, open **Backups** and select the copy made just before the switch.
+5. To publish to an existing Studio site, sign in, check the repository and branch, and select **Reconnect local draft**. Studio verifies the remote portfolio and keeps your local version. Compare the live site first. A confirmed publish replaces the remote profile and can overwrite newer content. **Open existing site** imports the remote version instead.
+
+![Dated copies in the Backups panel with sample names](backups.png)
+
+Backups include the saved profile, referenced local media and site files. External links stay links. Anyone using the same workspace can see these copies, including older personal details. Studio keeps them in `.studio/backups/` until you remove them. A copy on the same drive cannot protect against loss of the device. Use **Export files** to keep an independent copy on another drive.
+
 ## Export a website
 
 1. Choose **Export files**. On Windows, use **Browse** or paste an existing local folder path. On macOS or Linux, paste the full path.
@@ -213,14 +225,14 @@ For later updates, reopen the desktop app or the same ZIP folder, check the conn
 | The ZIP editor’s local page will not open. | Check that the server is running. Use the address printed in the terminal. Close an older server using the same port. |
 | Export or GitHub controls are unavailable in the ZIP. | Start the server and open the editor through the local address. Opening the HTML file directly limits these features. |
 | A save is rejected. | Check required fields, file types and sizes. If another tab saved first, copy your unsaved text before reloading. |
-| The Windows download is missing. | Update the site template with v1.0.6, upload a matching Windows EXE to the latest stable release and review the [file naming guide](DOWNLOADS.md). |
+| The Windows download is missing. | Update the site template with v1.0.7, upload a matching Windows EXE to the latest stable release and review the [file naming guide](DOWNLOADS.md). |
 | The project has no download. | Confirm tracking is enabled, the repository is public and the project has a stable GitHub release. Choose **Check now**. On an older site, install the updated template. |
 | A certificate badge is missing. | Confirm the link opens without signing in. Try **Detect** again or enter the details manually. |
 | The branch changed or the review expired. | For an expired review, start a new review. For a changed branch, export your draft, reopen the latest site and reconcile your edits before publishing. |
 | The live site still looks old. | Check the selected branch, Pages source and deployment status. Reload the public site after deployment completes. |
-| You imported the wrong site. | Choose **Open folder** and select the previous snapshot inside `.studio/backups/`. Reconnect GitHub separately. |
+| You imported the wrong site. | Choose **Backups**, restore the earlier copy and use **Reconnect local draft** to link it to an existing Studio site. |
 
-Keep a separate export before replacing or deleting an editor installation. To share the editing tool with someone else, send the [public release](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.6) so they start with a clean profile.
+Keep a separate export before replacing or deleting an editor installation. To share the editing tool with someone else, send the [public release](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.7) so they start with a clean profile.
 
 ### Windows protected your PC
 
@@ -228,23 +240,23 @@ Keep a separate export before replacing or deleting an editor installation. To s
 
 Portfolio Studio runs without administrator access. Keep SmartScreen enabled.
 
-![Windows SmartScreen for Portfolio Studio v1.0.6. Select More info to check the file name and publisher before deciding whether to run the EXE.](windows-guide.png)
+![Windows SmartScreen for Portfolio Studio v1.0.7. Select More info to check the file name and publisher before deciding whether to run the EXE.](windows-guide.png)
 
 [View the mobile guide](windows-guide-mobile.png)
 
 #### Verify the EXE before opening it
 
-Microsoft Defender SmartScreen can show **Windows protected your PC** when an app is unfamiliar. Portfolio Studio v1.0.6 is unsigned, so Windows cannot confirm its publisher. [How SmartScreen checks app reputation](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation).
+Microsoft Defender SmartScreen can show **Windows protected your PC** when an app is unfamiliar. Portfolio Studio v1.0.7 is unsigned, so Windows cannot confirm its publisher. [How SmartScreen checks app reputation](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation).
 
 1. Select **More info** to review the file name and publisher. Choose **Don’t run** to close the prompt while you check the download. Leave SmartScreen enabled.
-2. Visit the [official v1.0.6 release](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.6). Confirm you are on the official Portfolio Studio release page. Open [SHA256SUMS.txt](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.6/SHA256SUMS.txt) and find the line for the Windows EXE.
+2. Visit the [official v1.0.7 release](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.7). Confirm you are on the official Portfolio Studio release page. Open [SHA256SUMS.txt](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.7/SHA256SUMS.txt) and find the line for the Windows EXE.
 3. In File Explorer, open the folder containing the EXE. Type `powershell` in the address bar and press Enter. Run this read-only check.
 
 ```powershell
-Get-FileHash -LiteralPath '.\Portfolio-Studio-v1.0.6-Windows-x64.exe' -Algorithm SHA256 | Format-List Hash
+Get-FileHash -LiteralPath '.\Portfolio-Studio-v1.0.7-Windows-x64.exe' -Algorithm SHA256 | Format-List Hash
 ```
 
 4. Compare all 64 characters with the EXE entry. Letter case does not matter. A match confirms the file matches the release. It cannot verify the publisher or guarantee safety. Scan the file with Microsoft Defender.
-5. If the hash differs, the source is unclear or you see a malware alert, **do not run the file**. If your device blocks unsigned software, contact your administrator. You can also use the [browser editor ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.6/Portfolio-Studio-v1.0.6.zip) with Node.js where permitted. Verify the ZIP against its own checksum before extracting it.
+5. If the hash differs, the source is unclear or you see a malware alert, **do not run the file**. If your device blocks unsigned software, contact your administrator. You can also use the [browser editor ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.7/Portfolio-Studio-v1.0.7.zip) with Node.js where permitted. Verify the ZIP against its own checksum before extracting it.
 
-6. Only if you trust the source, the hash matches, the scan is clear and your device allows it, reopen the EXE. Choose **More info** and confirm the name is `Portfolio-Studio-v1.0.6-Windows-x64.exe`. This unsigned build shows **Unknown publisher**. Choose **Run anyway** to open the editor. If that option is missing or you’re unsure, select **Don’t run**.
+6. Only if you trust the source, the hash matches, the scan is clear and your device allows it, reopen the EXE. Choose **More info** and confirm the name is `Portfolio-Studio-v1.0.7-Windows-x64.exe`. This unsigned build shows **Unknown publisher**. Choose **Run anyway** to open the editor. If that option is missing or you’re unsure, select **Don’t run**.

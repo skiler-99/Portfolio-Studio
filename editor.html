@@ -44,7 +44,9 @@
     <h1>Edit your portfolio</h1>
     <p id="instructions">File and GitHub tools save edits locally first. Review your changes before publishing.</p>
     <section class="site-tools" aria-label="Portfolio files and hosting">
-      <div class="project-label"><span id="site-state">Local draft</span><span id="site-destination"></span><span id="account-label" hidden></span></div>
+      <div class="project-label"><span id="site-state">Local draft</span><span id="site-destination"></span><span id="account-label" hidden></span>
+        <button type="button" id="open-backups" aria-haspopup="dialog" aria-controls="backup-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8M12 7v5l3 2"/></svg>Backups</button>
+      </div>
       <div class="file-actions">
         <button id="open-site" type="button"><svg viewBox="0 0 24 24"><path d="M3 18V6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v2M3 19h16l3-8H6z"/></svg>Open folder</button>
         <button id="export-site" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>Export files</button>
@@ -114,6 +116,23 @@
     <p id="preview-error" role="alert" hidden>Preview unavailable. Reload the editor after saving your changes.</p>
   </section>
 </main>
+<dialog id="backup-dialog" aria-labelledby="backup-title">
+  <div class="studio-kicker">On this computer</div>
+  <h2 id="backup-title">Portfolio backups</h2>
+  <p>Create a local copy of your saved profile and media. To keep a copy on another device, use <strong>Export files</strong>.</p>
+  <button class="btn blue" id="make-backup" type="button">Create backup</button>
+  <h3>Saved copies</h3>
+  <div id="backup-list"></div>
+  <p id="backup-feedback" role="status"></p>
+  <div id="restore-check" hidden>
+    <strong id="restore-name"></strong>
+    <p>Studio will back up your current draft first, then replace it with this copy and disconnect GitHub. Your live site stays unchanged.</p>
+  </div>
+  <div class="publish-actions">
+    <button type="button" id="backup-close" class="btn outline">Close</button>
+    <button type="button" id="restore-now" class="btn blue" hidden>Confirm restore</button>
+  </div>
+</dialog>
 <dialog id="site-dialog" aria-labelledby="site-title">
   <div class="studio-kicker">Portfolio Studio</div>
   <h2 id="site-title">Website files</h2>
@@ -150,6 +169,7 @@
       <button type="button" id="check-access">Check write access</button>
       <label class="repo-choice"><input type="radio" name="intent" value="connect" checked><span>Connect this draft<small>Use an empty repository or one with no website. Review files before the first push.</small></span></label>
       <label class="repo-choice"><input type="radio" name="intent" value="open"><span>Open existing site<small>Load portfolio.js and the media from a compatible site. Keep its design when publishing.</small></span></label>
+      <label class="repo-choice"><input type="radio" name="intent" value="reconnect"><span>Reconnect local draft<small>Keep your restored draft and link an existing Studio site. Publishing replaces its profile after review.</small></span></label>
       <label id="update-template" hidden><input type="checkbox" id="replace-template">Also update the site template on the next publish</label>
       <small class="git-help">Write access is checked before connecting and publishing. Never paste passwords or tokens here.</small>
       </div>

@@ -1,5 +1,12 @@
 # Portfolio Studio changelog
 
+## [v1.0.7](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.7)
+
+- Create and restore [dated local backups](docs/USER-MANUAL.md#back-up-and-restore-a-draft) from the editor, including copies saved before older imports.
+- Verify local media before restoring, keep a return copy of the current draft, and disconnect GitHub before replacing the draft.
+- Reconnect a local draft to a compatible GitHub site without importing over it. Publishing still requires a separate file review and confirmation.
+- Save locally with **Ctrl+S** or **Cmd+S**.
+
 ## [v1.0.6](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.6)
 
 - Start signed out. The editor no longer lists locally saved accounts, restores old username selections or shows a previous destination before sign-in.

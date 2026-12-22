@@ -314,6 +314,12 @@ async function saveToServer(data,files){
   }
 }
 
+window.addEventListener('keydown',event=>{
+  if(!(event.ctrlKey||event.metaKey)||event.altKey||event.shiftKey||event.key.toLowerCase()!=='s')return;
+  event.preventDefault();
+  if(event.repeat||event.isComposing||publishing||saveButton.disabled||document.querySelector('dialog[open]'))return;
+  form.requestSubmit(saveButton);
+});
 form.onsubmit=event=>{
   event.preventDefault();
   saveChanges();

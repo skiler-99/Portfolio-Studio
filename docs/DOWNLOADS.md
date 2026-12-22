@@ -2,7 +2,7 @@
 
 [User manual](USER-MANUAL.md#track-github-releases)
 
-[Download Portfolio Studio v1.0.6](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.6) · [Verify the Windows app](USER-MANUAL.md#windows-protected-your-pc)
+[Download Portfolio Studio v1.0.7](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.7) · [Verify the Windows app](USER-MANUAL.md#windows-protected-your-pc)
 
 Both editions can add the following download buttons to your own projects. They track GitHub releases for visitors. Updating the installed editor is a [separate step](USER-MANUAL.md#upgrade-an-existing-installation).
 

@@ -1,8 +1,10 @@
 # Windows desktop build
 
-[Get the v1.0.6 desktop app](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.6/Portfolio-Studio-v1.0.6-Windows-x64.exe) · [User guide](../docs/USER-MANUAL.md#start-the-editor)
+[Get the v1.0.7 desktop app](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.7/Portfolio-Studio-v1.0.7-Windows-x64.exe) · [User guide](../docs/USER-MANUAL.md#start-the-editor)
 
-## Windows v1.0.6
+## Windows v1.0.7
+
+Use **Ctrl+S** to save. [Backups](../docs/USER-MANUAL.md#back-up-and-restore-a-draft) lists copies in the desktop workspace, including older import backups. Restore locally, then choose **Reconnect local draft** to link your site.
 
 The Windows app and browser ZIP share the same editor and [project download controls](../docs/DOWNLOADS.md). This release is unsigned. Read the [SmartScreen and checksum guide](../docs/USER-MANUAL.md#windows-protected-your-pc) before opening the EXE. Keep Windows security protections enabled.
 

@@ -6,17 +6,19 @@
 
 Build a portfolio on your computer, preview it on desktop and mobile, then publish to GitHub Pages or export a site for any static host.
 
-## [Download Portfolio Studio v1.0.6 for Windows x64 (.exe)](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.6/Portfolio-Studio-v1.0.6-Windows-x64.exe)
+## [Download Portfolio Studio v1.0.7 for Windows x64 (.exe)](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.7/Portfolio-Studio-v1.0.7-Windows-x64.exe)
 
 Windows 10 or 11 · No installer, separate Node.js setup or terminal · Your drafts stay on your computer.
 
 ### Other downloads and resources
 
-[Browser editor ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.6/Portfolio-Studio-v1.0.6.zip) for Windows, macOS or Linux with Node.js · [Release notes](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.6) · [SHA256SUMS.txt](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.6/SHA256SUMS.txt)
+[Browser editor ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.7/Portfolio-Studio-v1.0.7.zip) for Windows, macOS or Linux with Node.js · [Release notes](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.7) · [SHA256SUMS.txt](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.7/SHA256SUMS.txt)
 
 [User manual](docs/USER-MANUAL.md) · [Upgrade an existing installation](docs/USER-MANUAL.md#upgrade-an-existing-installation)
 
-![Portfolio Studio v1.0.6 tour with the Windows editor, mobile preview, private sign-in and GitHub access check](docs/portfolio-studio.gif)
+![Portfolio Studio v1.0.7 tour with the Windows editor, mobile preview, private sign-in and GitHub access check](docs/portfolio-studio.gif)
+
+**New in v1.0.7** · [Create and restore backups](docs/USER-MANUAL.md#back-up-and-restore-a-draft) in the editor. Use **Ctrl+S** or **Cmd+S** to save locally.
 
 [Windows desktop screenshot](docs/desktop.png) · [Browser editor screenshot](docs/editor.png)
 
@@ -32,7 +34,7 @@ The window uses [Microsoft Edge WebView2](https://developer.microsoft.com/micros
 
 ### Browser editor ZIP
 
-1. [Download Portfolio Studio (ZIP)](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.6/Portfolio-Studio-v1.0.6.zip), extract it and open the folder containing `server.cjs`. Keep it in a writable location.
+1. [Download Portfolio Studio (ZIP)](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.7/Portfolio-Studio-v1.0.7.zip), extract it and open the folder containing `server.cjs`. Keep it in a writable location.
 2. Install [Node.js LTS](https://nodejs.org/en/download) if needed. There are no packages to install.
 3. On Windows, double-click **Start Editor.cmd**. On macOS or Linux, run `node server.cjs` from the extracted folder. Open [the local editor](http://127.0.0.1:4180/editor.html) and keep the terminal open.
 4. Replace Alex Morgan's sample details, projects and photo. Use **Save changes** to save on this computer. Open [the saved site](http://127.0.0.1:4180/) or check the live preview. Stop the editor with Ctrl+C.
@@ -59,6 +61,8 @@ For a predictable download, attach a ZIP named after the repository and tag, suc
 | --- | --- |
 | Get the files for a hosting service | **Export files** |
 | Continue from a previous export | **Open folder** |
+| Recover an earlier draft | **Backups → Restore…** |
+| Link a restored draft to an existing Studio site | **Connect GitHub → Reconnect local draft** |
 | Publish a new site to your own account | **Connect GitHub → Connect this draft** |
 | Edit a compatible GitHub Pages site | **Connect GitHub → Open existing site** |
 
@@ -112,7 +116,7 @@ Each ZIP folder has its own draft. The Windows app saves under `%LOCALAPPDATA%\P
 
 The local draft, media uploads and `.studio/` settings and backups are ignored by Git. **Never share a working folder as a ZIP.** Run `node bundle.cjs` to create a new clean source folder inside `dist/` with sample data and no saved connections. Use that folder for distributing the editor. Use **Export files** for distributing the website. The tool and the published website belong in separate repositories.
 
-To recover an earlier draft after importing another site, choose **Open folder** and select a snapshot under `.studio/backups/`. Reconnect GitHub separately. Use **Export files** to keep an independent copy before removing the app.
+Choose **Backups** to create a local copy or restore a dated one. Restoring first backs up your current work and disconnects GitHub. Choose **Reconnect local draft** to link an existing Studio site without downloading over your edits. Only a confirmed publish changes the live site. Use **Export files** to keep an independent copy before removing the app.
 
 ## Project structure
 
@@ -148,7 +152,7 @@ Portfolio-Studio/
 | --- | --- |
 | Start a fresh copy | Creates `portfolio.js` from [the sample profile](data/starter.json). |
 | Save changes | Updates `portfolio.js` and stores new uploads in `assets/`. |
-| Connect GitHub or import a site | Keeps connection settings and import backups in the private `.studio/` folder. |
+| Connect GitHub, back up or import a site | Keeps connection settings and local copies in the private `.studio/` folder. |
 | Export files | Creates a website folder in your chosen destination. Scripts and styles sit beside `index.html` so existing hosting paths keep working. |
 | Run `node bundle.cjs` | Creates a clean editor copy in `dist/` with sample data. |
 
@@ -182,7 +186,7 @@ Check the **@username** in **Manage GitHub**. Choose **Switch account** if neede
 
 This EXE is unsigned. [Verify the download](docs/USER-MANUAL.md#windows-protected-your-pc) before opening it. If you trust the source, the checksum matches and your device allows it, select **More info**, check the file name, then choose **Run anyway**.
 
-![SmartScreen shows More info first. The expanded prompt shows the v1.0.6 EXE name, Unknown publisher and Run anyway.](docs/windows-guide.png)
+![SmartScreen shows More info first. The expanded prompt shows the v1.0.7 EXE name, Unknown publisher and Run anyway.](docs/windows-guide.png)
 
 [View the mobile guide](docs/windows-guide-mobile.png) · [Check the EXE’s SHA-256 hash](docs/USER-MANUAL.md#windows-protected-your-pc)
 

@@ -154,7 +154,7 @@ function createServer(root = __dirname, publisher = null) {
         } finally {scanning=false;}
       }
       const publishing=/^\/api\/publish\/(review|confirm|cancel)$/.exec(req.url);
-      const management=/^\/api\/studio\/(status|signin|forget|access|connect|open|disconnect|export|folder|browse)$/.exec(req.url);
+      const management=/^\/api\/studio\/(status|signin|forget|access|connect|reconnect|open|disconnect|export|folder|browse|backups|backup|restore)$/.exec(req.url);
       const importing=req.url==='/api/credential';
       if (management || importing || publishing || req.url === '/api/profile' || req.url === '/api/profile?uploads') {
         if (req.method !== 'POST') return finish(405);
@@ -190,7 +190,7 @@ function createServer(root = __dirname, publisher = null) {
           let body;
           try { body=JSON.parse(text); } catch { return finish(400); }
           const action=(publishing||management)[1];
-          if(!body || (['connect','open','folder','export','review'].includes(action)&&!validProfile(body.profile)))return finish(400);
+          if(!body || (['connect','reconnect','open','folder','export','review','backup','restore'].includes(action)&&!validProfile(body.profile)))return finish(400);
           if(['cancel','confirm'].includes(action)&&typeof body.id!=='string')return finish(400);
           try {
             return finish(200,JSON.stringify(await (publishing && publisher?publisher.publish(action,body):studio.run(action,body))));

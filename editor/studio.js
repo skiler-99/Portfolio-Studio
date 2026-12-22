@@ -138,6 +138,7 @@ const portfolioStudio=(()=>{
     el('site-warning').hidden=mode!=='folder'&&!(mode==='git'&&opening);
     el('update-template').hidden=!opening;
     const sameSite=keepDraft();
+    if(mode==='git'&&options.elements.intent.value==='reconnect'){go.textContent='Reconnect local draft';return}
     if(sameSite&&!opening){go.textContent='Verify & keep draft';return}
     go.textContent=mode==='git'?(opening?'Open & connect':'Connect repository'):mode==='folder'?'Open portfolio':'Export website';
   }
@@ -182,6 +183,65 @@ const portfolioStudio=(()=>{
   }
   dialog.addEventListener('close',()=>{username.value='';inform('');report('')});
   options.onchange=intent;
+  const backups=el('backup-dialog'),list=el('backup-list'),feedback=el('backup-feedback');
+  const make=el('make-backup'),close=el('backup-close'),restore=el('restore-now');
+  let chosen=null;
+  function choose(copy){
+    chosen=copy;
+    el('restore-check').hidden=restore.hidden=!copy;
+    el('restore-name').textContent=copy?'Restore '+copy.name+' from '+new Date(copy.time).toLocaleString()+'?':'';
+    close.textContent=copy?'Cancel':'Close';
+    if(copy)close.focus();
+  }
+  function backupMessage(message,error=false){
+    feedback.classList.toggle('error',error);
+    feedback.textContent=message;
+  }
+  async function backupAction(action){
+    if(busy)return;
+    busy=true;
+    make.disabled=close.disabled=restore.disabled=list.inert=true;
+    backupMessage(action==='restore'?'Backing up and restoring…':action==='backup'?'Creating backup…':'Loading copies…');
+    try{
+      if(action==='restore'){
+        await send('restore',{id:chosen.id,profile:saved});
+        try{sessionStorage.setItem('studio-import','Backup restored. Your previous draft is in Backups. Reconnect GitHub to publish.')}catch{}
+        location.reload();
+        return;
+      }
+      choose(null);
+      if(action==='backup')await send('backup',{profile:saved});
+      const {items}=await send('backups');
+      list.replaceChildren();
+      for(const item of items){
+        const button=document.createElement('button'),label=document.createElement('span'),date=document.createElement('small');
+        button.type='button';
+        label.textContent=item.name;
+        date.textContent=new Date(item.time).toLocaleString();
+        label.append(date);
+        button.append(label);
+        button.setAttribute('aria-label','Restore '+item.name+' from '+date.textContent);
+        button.onclick=()=>{backupMessage('');choose(item)};
+        list.append(button);
+      }
+      list.scrollTop=0;
+      backupMessage(action==='backup'?'Backup created on this computer.':items.length?'':'No backups yet. Create one before making major changes.');
+    }catch(error){backupMessage(error.message,true)}
+    finally{make.disabled=close.disabled=restore.disabled=list.inert=busy=false}
+  }
+  el('open-backups').onclick=async()=>{
+    if(busy||publishing||saveButton.disabled||pendingSelections)return statusMessage('Wait for the current operation to finish.','pending');
+    if(!await ready)return statusMessage('Restart the editor to use backups.','error');
+    if(dirty&&(!form.reportValidity()||!await saveChanges()))return;
+    if(busy||backups.open)return;
+    backups.showModal();
+    await backupAction('backups');
+  };
+  make.onclick=()=>backupAction('backup');
+  close.onclick=()=>{if(chosen)choose(null);else backups.close()};
+  restore.onclick=()=>{if(chosen)backupAction('restore')};
+  backups.oncancel=e=>{if(busy)e.preventDefault()};
+  backups.onclose=()=>{choose(null);list.replaceChildren();backupMessage('')};
   el('connect-site').onclick=()=>open('git');
   el('open-site').onclick=()=>open('folder');
   el('export-site').onclick=()=>open('export');
@@ -228,7 +288,7 @@ const portfolioStudio=(()=>{
         location.reload();
       }else{
         update(data.target);dialog.close();
-        statusMessage('Connected. Review changes with Publish to GitHub.','success');
+        statusMessage(action==='reconnect'?'Local draft kept. Review the destination and files before publishing.':'Connected. Review changes with Publish to GitHub.','success');
       }
     }catch(error){report(error.message,true)}
     finally{lock(false)}

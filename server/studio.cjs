@@ -115,12 +115,12 @@ async function inspect(remote,branch,load,validate){
     const head=await openBranch(dir,remote,branch);
     const names=head?(await git(dir,'ls-tree','-z','--name-only','HEAD')).split('\0'):[];
     if(load){
-      if(!names.includes('portfolio.js'))throw new PublishError('No compatible portfolio.js at the branch root. Use a new repository for a new site.');
+      if(!names.includes('portfolio.js'))throw new PublishError('No compatible portfolio.js at the branch root. Use Connect this draft for a new site.');
       const site=await parseSite((name,max)=>gitFile(dir,name,max),validate);
       return {head,site};
     }
     if(names.some(n=>['index.html','index.htm','index.md','portfolio.js','editor.html','assets','styles.css','site.js'].includes(n.toLowerCase())))
-      throw new PublishError('This repository already contains site files. Choose Open existing site to load a compatible portfolio, or use a new repository.');
+      throw new PublishError('This repository already contains site files. Choose Open existing site to import it or Reconnect local draft to keep your edits.');
     return {head};
   }finally{await fs.rm(dir,{recursive:true,force:true,maxRetries:3})}
 }
@@ -145,6 +145,38 @@ function githubRemote(target,user){
 }
 function createStudio(root,validate,remoteFor=githubRemote,accounts=createAccounts()){
   const store=path.join(root,'.studio'),file=path.join(store,'connection.json');
+  // Only address directories created by snapshot(). Never take a path from the backup dialog.
+  const backups=path.join(store,'backups');
+  const backupId=/^portfolio-site-[a-zA-Z0-9_-]{6}$/;
+  async function backupRoot(){
+    for(const dir of [store,backups]){
+      await fs.mkdir(dir,{mode:0o700}).catch(e=>{if(e.code!=='EEXIST')throw e});
+      if(!(await fs.lstat(dir)).isDirectory())throw new PublishError('Use a local backup folder without links.');
+    }
+    return backups;
+  }
+  async function backupDir(id){
+    if(typeof id!=='string'||!backupId.test(id))throw new PublishError('Choose a backup from the list.');
+    const dir=path.join(await backupRoot(),id);
+    if(!(await fs.lstat(dir).catch(()=>null))?.isDirectory())
+      throw new PublishError('This backup is unavailable. Reopen Backups to refresh the list.',404);
+    return dir;
+  }
+  async function history(){
+    const items=[];
+    for(const entry of await fs.readdir(await backupRoot(),{withFileTypes:true})){
+      if(!entry.isDirectory()||!backupId.test(entry.name))continue;
+      try{
+        const dir=await backupDir(entry.name);
+        const source=await localFile(dir,'portfolio.js',2*1024*1024);
+        const profile=profileFile.parse(source.toString('utf8'));
+        if(!validate(profile))continue;
+        const {mtimeMs}=await fs.lstat(path.join(dir,'portfolio.js'));
+        items.push({id:entry.name,name:profile.name.slice(0,100),time:mtimeMs});
+      }catch{/* A missing or incomplete copy must not block other backups. */}
+    }
+    return items.sort((a,b)=>b.time-a.time);
+  }
   let busy=false,session,reviewer;
   // Never read an old account preference or enumerate the OS account store.
   // A new login invalidates the previous tab's access and every pending review.
@@ -203,6 +235,19 @@ function createStudio(root,validate,remoteFor=githubRemote,accounts=createAccoun
       return {account:user.login,slug:repo.slug};
     }
     if(action==='browse')return chooseFolder();
+    if(action==='backups')return {items:await history()};
+    if(action==='backup'){
+      await checkSaved(root,body.profile);
+      const copy=await snapshot(root,await backupRoot(),body.profile);
+      try{
+        // Do not report success for a copy that cannot be opened.
+        await parseSite((name,max)=>localFile(copy.dir,name,max),validate);
+      }catch(error){
+        await fs.rm(copy.dir,{recursive:true,force:true});
+        throw error;
+      }
+      return {id:path.basename(copy.dir)};
+    }
     if(action==='export'){
       await checkSaved(root,body.profile);
       return snapshot(root,await folder(body.path),body.profile);
@@ -214,31 +259,39 @@ function createStudio(root,validate,remoteFor=githubRemote,accounts=createAccoun
       await remember(null);
       return {};
     }
-    if(['connect','open','folder'].includes(action)){
+    if(['connect','reconnect','open','folder','restore'].includes(action)){
       await checkSaved(root,body.profile);
       let next=null,site,backup;
-      if(action==='folder'){
-        const dir=await folder(body.path);
+      if(action==='folder'||action==='restore'){
+        const dir=action==='restore'?await backupDir(body.id):await folder(body.path);
         if(dir===root)throw new PublishError('Select an exported site folder, not this editor.');
         site=await parseSite((name,max)=>localFile(dir,name,max),validate);
       }else{
         const repo=destination(body.url,body.branch);
         const user=await authorize(body,repo);
-        const result=await inspect(remoteFor(repo,user),repo.branch,action==='open',validate);
-        site=result.site;
-        next={...repo,publisherId:same(repo.slug.split('/')[0],user.login)?undefined:user.id,head:result.head,contentOnly:!!site && !body.updateTemplate};
+        const reconnect=action==='reconnect';
+        const result=await inspect(remoteFor(repo,user),repo.branch,action==='open'||reconnect,validate);
+        // Reconnecting checks the remote site but never installs it or stages a push.
+        if(!reconnect)site=result.site;
+        next={...repo,publisherId:same(repo.slug.split('/')[0],user.login)?undefined:user.id,head:result.head,contentOnly:reconnect||!!site && !body.updateTemplate};
       }
       await discard();
       await checkSaved(root,body.profile);
       if(site){
-        const backups=path.join(store,'backups');
-        await fs.mkdir(backups,{recursive:true});
-        backup=await snapshot(root,backups,body.profile);
+        backup=await snapshot(root,await backupRoot(),body.profile);
+        if(action==='restore'){
+          // Confirm the return path before replacing the active draft.
+          await parseSite((name,max)=>localFile(backup.dir,name,max),validate);
+        }
         // Disconnect before changing identity, including if installation fails.
         await remember(null);
         await install(root,site);
       }
       await remember(next);
+      if(action==='restore'){
+        login=null;
+        return {restored:true};
+      }
       return {target:next,backup:backup?.dir};
     }
     requireLogin(body);
