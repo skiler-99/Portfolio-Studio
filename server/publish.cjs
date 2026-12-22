@@ -40,7 +40,11 @@ function publicFiles(profile) {
 
 async function git(cwd,...args) {
   try {
-    const {stdout} = await run('git',['--literal-pathspecs', ...args],{
+    // Use only the account from the verified remote. Do not silently prompt for a different identity.
+    const scope=['ls-remote','fetch','push'].includes(args[0])
+      ? ['-c','credential.helper=','-c','credential.helper=manager','-c','credential.interactive=false','-c','http.extraHeader=']
+      : [];
+    const {stdout} = await run('git',['--literal-pathspecs', ...scope, ...args],{
       cwd,windowsHide:true,timeout:180000,
       env:{...process.env,GIT_TERMINAL_PROMPT:'0'}
     });
@@ -176,6 +180,11 @@ function createPublisher(root,remote,branch='main',options={}) {
         if (action!=='confirm') throw new PublishError('Unknown action.',400);
         const {dir,profile}=review;
         await checkSaved(root,profile);
+        if(options.reviewer){
+          const {login,id}=options.reviewer;
+          await git(dir,'config','--local','user.name',login);
+          await git(dir,'config','--local','user.email',id+'+'+login+'@users.noreply.github.com');
+        }
         await git(dir,'commit','--quiet','-m','Update analyst portfolio from local editor');
         const commit=(await git(dir,'rev-parse','HEAD')).trim();
         await git(dir,'push','--no-follow-tags','origin','HEAD:refs/heads/'+branch);

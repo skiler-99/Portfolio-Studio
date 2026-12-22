@@ -44,7 +44,7 @@
     <h1>Edit your portfolio</h1>
     <p id="instructions">File and GitHub tools save edits locally first. Review your changes before publishing.</p>
     <section class="site-tools" aria-label="Portfolio files and hosting">
-      <div class="project-label"><span id="site-state">Local draft</span><span id="site-destination"></span></div>
+      <div class="project-label"><span id="site-state">Local draft</span><span id="site-destination"></span><span id="account-label" hidden></span></div>
       <div class="file-actions">
         <button id="open-site" type="button"><svg viewBox="0 0 24 24"><path d="M3 18V6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v2M3 19h16l3-8H6z"/></svg>Open folder</button>
         <button id="export-site" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>Export files</button>
@@ -120,6 +120,26 @@
   <p id="site-help"></p>
   <form id="site-form">
     <div id="git-options">
+      <section class="github-account" aria-label="GitHub account">
+        <div class="identity-line">
+          <span class="account-symbol" aria-hidden="true">@</span>
+          <div><small>GitHub account</small><strong id="github-user">No account selected</strong></div>
+          <button type="button" id="switch-account">Switch account</button>
+        </div>
+        <div id="account-picker">
+          <div id="saved-row" class="identity-row" hidden>
+            <select id="saved-accounts" aria-label="Saved GitHub accounts"></select>
+            <button type="button" id="use-account">Use account</button>
+          </div>
+          <div class="identity-row">
+            <input id="login-name" type="text" autocomplete="off" maxlength="40" placeholder="GitHub username" aria-label="GitHub username to sign in">
+            <button type="button" id="sign-in">Sign in with GitHub</button>
+          </div>
+          <small>Sign in through your browser. Use the account that owns your site in GitHub, Studio and Git in your terminal.</small>
+          <button type="button" id="forget-account" hidden>Clear selection in Studio</button>
+        </div>
+        <small id="identity-status" role="status"></small>
+      </section>
       <div id="current-connection" hidden>
         <a id="current-repo" target="_blank" rel="noopener"></a>
         <button id="disconnect" type="button">Disconnect</button>
@@ -129,10 +149,11 @@
         <label>Branch<input id="repo-branch" value="main" maxlength="90" autocomplete="off" list="branches"></label>
         <datalist id="branches"><option value="main"><option value="master"><option value="gh-pages"></datalist>
       </div>
+      <button type="button" id="check-access">Check write access</button>
       <label class="repo-choice"><input type="radio" name="intent" value="connect" checked><span>Connect this draft<small>Use an empty repository or one with no website. Review files before the first push.</small></span></label>
       <label class="repo-choice"><input type="radio" name="intent" value="open"><span>Open existing site<small>Load portfolio.js and the media from a compatible site. Keep its design when publishing.</small></span></label>
       <label id="update-template" hidden><input type="checkbox" id="replace-template">Also update the site template on the next publish</label>
-      <small class="git-help">Use your own GitHub sign-in when Git prompts you. Never paste a token here.</small>
+      <small class="git-help">Write access is checked before connecting and publishing. Never paste passwords or tokens here.</small>
     </div>
     <div id="folder-options">
       <label for="folder-path">Folder address</label>
@@ -149,6 +170,7 @@
 </dialog>
 <dialog id="publish-dialog" aria-labelledby="publish-title" aria-describedby="publish-message">
   <div class="publish-target"><a target="_blank" rel="noopener"></a><code></code></div>
+  <div id="publish-account"></div>
   <h2 id="publish-title">Review changes</h2>
   <p id="publish-message" role="status"></p>
   <ul id="publish-files" aria-label="Files to publish" hidden></ul>

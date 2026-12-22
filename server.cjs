@@ -151,7 +151,7 @@ function createServer(root = __dirname, publisher = null) {
         } finally {scanning=false;}
       }
       const publishing=/^\/api\/publish\/(review|confirm|cancel)$/.exec(req.url);
-      const management=/^\/api\/studio\/(status|connect|open|disconnect|export|folder|browse)$/.exec(req.url);
+      const management=/^\/api\/studio\/(status|accounts|signin|select|forget|access|connect|open|disconnect|export|folder|browse)$/.exec(req.url);
       const importing=req.url==='/api/credential';
       if (management || importing || publishing || req.url === '/api/profile' || req.url === '/api/profile?uploads') {
         if (req.method !== 'POST') return finish(405);

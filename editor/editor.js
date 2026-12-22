@@ -400,7 +400,7 @@ function setupPublishing(){
     let response,data;
     try{
       response=await fetch('/api/publish/'+action,{
-        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,target:portfolioStudio.key()})
+        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,account:portfolioStudio.account,target:portfolioStudio.key()})
       });
       data=await response.json();
     }catch{
@@ -425,7 +425,7 @@ function setupPublishing(){
       show('Open the local editor','Double-click Start Editor.cmd in your portfolio folder to enable GitHub publishing.');
       return dialog.showModal();
     }
-    if(!await portfolioStudio.ready || !portfolioStudio.target)return portfolioStudio.open('git');
+    if(!await portfolioStudio.ready || !portfolioStudio.target || !portfolioStudio.account)return portfolioStudio.open('git');
     if(pendingSelections)return statusMessage('Wait for your files to load, then publish.','pending');
     if(!form.reportValidity())return;
     if(dirty && !await saveChanges())return;
@@ -457,7 +457,7 @@ function setupPublishing(){
     const id=reviewId;
     reviewId=null;
     publishing=true;
-    show('Publishing to GitHub…','Keep this window open. If Git asks you to sign in, complete the GitHub sign-in window.');
+    show('Publishing to GitHub…','Checking your account again before pushing. Keep this window open.');
     try{
       const result=await request('confirm',{id});
       done(result.commit,true);

@@ -20,9 +20,13 @@ for(const p of files){
     'Desktop v'+version+' · Save on this computer. Review changes before publishing.');
   if(p==='editor/studio.js'){
     s=change(s,'return {get target()', 'return {get working(){return busy},get target()');
-    s=change(s,'Checking GitHub… Complete the Git sign-in prompt if it appears.', 'Connecting to GitHub… First use downloads portable Git (53 MB). Sign in when prompted.');
+    s=change(s,'Loading saved GitHub accounts…','Loading GitHub accounts… First use downloads portable Git (53 MB).');
   }
   if(p==='editor/editor.js')s=change(s,'Saved to portfolio.js.', 'Saved on this computer.');
+  if(p==='server/accounts.cjs'){
+    s=change(s,"const git='git';","const git=await require('./portable-git.cjs')().catch(()=>{throw new PublishError('Could not prepare portable Git. Check your network and try again.')});");
+    s=change(s,'Install Git and Git Credential Manager, then reopen the editor.', 'Could not start the built-in Git account manager. Reopen Portfolio Studio and retry.');
+  }
   if(p==='server/publish.cjs'){
     const useGit = "await require('./portable-git.cjs')().catch(()=>{throw new PublishError('Could not prepare portable Git. Check your connection and free space, then retry or choose Export files.')})";
     s=change(s,"await run('git',['--literal-pathspecs'", "await run("+useGit+",['--literal-pathspecs'");

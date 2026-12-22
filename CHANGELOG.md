@@ -1,5 +1,12 @@
 # Portfolio Studio changelog
 
+## [v1.0.5](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.5)
+
+- Sign in through GitHub in your browser or switch saved accounts from the editor. See the selected account on the draft and publish review.
+- Check repository write access before connecting or importing, and again before reviewing and pushing. Switching clears old reviews without replacing your work.
+- [Match your browser, editor and terminal accounts](docs/USER-MANUAL.md#sign-in-and-switch-accounts). On an existing connection, choose **Verify & keep draft** after selecting the correct account.
+- The Windows build prepares portable Git automatically. The ZIP requires Git and Git Credential Manager for publishing. Export and local editing remain available without signing in.
+
 ## [v1.0.4](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.4)
 
 ![Windows editor and live preview](docs/cover.png)

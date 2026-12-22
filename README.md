@@ -1,23 +1,22 @@
-# Notify:
-### This project has no official developer registration and complimentary sign but it's a totally local running tool so you don't need to warry while downloading if you got any trouble while running the .exe file click on this blue button below:
+**Windows download notice** · The EXE is unsigned. Editing runs locally. Signing in, publishing and other online features contact external services. Verify the download before opening it.
 
-## Window Protection Troubleshoot Instructions: [![Windows launch help — jump to troubleshooting](docs/windows-launch-help.svg)](#troubleshooting)
+[![Windows launch help — jump to troubleshooting](docs/windows-launch-help.svg)](#troubleshooting)
 
 # Portfolio Studio
 
 Build a portfolio on your computer, preview it on desktop and mobile, then publish to GitHub Pages or export a site for any static host.
 
-## [Download Portfolio Studio v1.0.4 for Windows x64 (.exe)](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.4/Portfolio-Studio-v1.0.4-Windows-x64.exe)
+## [Download Portfolio Studio v1.0.5 for Windows x64 (.exe)](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.5/Portfolio-Studio-v1.0.5-Windows-x64.exe)
 
 Windows 10 or 11 · No installer, separate Node.js setup or terminal · Your drafts stay on your computer.
 
 ### Other downloads and resources
 
-[Browser editor ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.4/Portfolio-Studio-v1.0.4.zip) for Windows, macOS or Linux with Node.js · [Release notes](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.4) · [SHA256SUMS.txt](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.4/SHA256SUMS.txt)
+[Browser editor ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.5/Portfolio-Studio-v1.0.5.zip) for Windows, macOS or Linux with Node.js · [Release notes](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.5) · [SHA256SUMS.txt](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.5/SHA256SUMS.txt)
 
 [User manual](docs/USER-MANUAL.md) · [Upgrade an existing installation](docs/USER-MANUAL.md#upgrade-an-existing-installation) · [Live download example](https://skiler-99.github.io/#project/portfolio-studio)
 
-![Portfolio Studio v1.0.4 tour with the Windows editor, mobile preview, GitHub publishing and both project downloads](docs/portfolio-studio.gif)
+![Portfolio Studio v1.0.5 tour with the Windows editor, mobile preview, account switcher and GitHub access check](docs/portfolio-studio.gif)
 
 [Windows desktop screenshot](docs/desktop.png) · [Browser editor screenshot](docs/editor.png)
 
@@ -29,11 +28,11 @@ Windows 10 or 11 · No installer, separate Node.js setup or terminal · Your dra
 2. Replace the sample profile or use **Open folder** to import an exported website. Choose **Save changes** to keep your draft on this computer.
 3. Close the window to stop the local editor. Reopen the EXE to resume. All copies of the desktop app under the same Windows account share one workspace.
 
-The window uses [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/), normally present on modern Windows. The first GitHub connection downloads and verifies portable Git automatically. Local editing and export work offline.
+The window uses [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/), normally present on modern Windows. Opening GitHub controls for the first time downloads and verifies portable Git automatically. Local editing and export work offline.
 
 ### Browser editor ZIP
 
-1. [Download Portfolio Studio (ZIP)](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.4/Portfolio-Studio-v1.0.4.zip), extract it and open the folder containing `server.cjs`. Keep it in a writable location.
+1. [Download Portfolio Studio (ZIP)](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.5/Portfolio-Studio-v1.0.5.zip), extract it and open the folder containing `server.cjs`. Keep it in a writable location.
 2. Install [Node.js LTS](https://nodejs.org/en/download) if needed. There are no packages to install.
 3. On Windows, double-click **Start Editor.cmd**. On macOS or Linux, run `node server.cjs` from the extracted folder. Open [the local editor](http://127.0.0.1:4180/editor.html) and keep the terminal open.
 4. Replace Alex Morgan's sample details, projects and photo. Use **Save changes** to save on this computer. Open [the saved site](http://127.0.0.1:4180/) or check the live preview. Stop the editor with Ctrl+C.
@@ -50,7 +49,7 @@ Under **Projects**, paste a public repository URL in **Project URL or GitHub rep
 
 Open the project in the preview to check its version badge and downloads. Save and publish or export the website once. Future stable releases update the project details automatically. Each project can use a different repository. Ordinary project links keep working with tracking off.
 
-[View the v1.0.4 download panel](docs/downloads.png) · [How saved downloads work when GitHub is unavailable](docs/DOWNLOADS.md#refresh-and-recovery)
+[View the example download panel](docs/downloads.png) · [How saved downloads work when GitHub is unavailable](docs/DOWNLOADS.md#refresh-and-recovery)
 
 For a predictable download, attach a ZIP named after the repository and tag, such as `my-tool-v1.2.0.zip`. Without a clear ZIP match, the button offers the source archive. See [release selection and troubleshooting](docs/USER-MANUAL.md#track-github-releases) and [upgrading an older hosted site](docs/USER-MANUAL.md#upgrade-an-older-hosted-website).
 
@@ -71,13 +70,19 @@ Select **Export files**. On Windows use **Browse** or paste an existing folder a
 
 ### Publish on GitHub Pages
 
-The EXE downloads portable Git on first use (about 53 MB). For the ZIP, install [Git](https://git-scm.com/install/) and configure your Git author name and email. Use your own GitHub account with write access. A Git sign-in prompt may appear. Never include passwords or tokens in the repository field.
+The Windows app downloads and verifies portable Git with Git Credential Manager on first use (about 53 MB). For the browser ZIP, install [Git](https://git-scm.com/install/) and [Git Credential Manager](https://github.com/git-ecosystem/git-credential-manager/blob/main/docs/install.md) to publish. Editing and exporting work without either.
 
-1. Create a separate website repository on GitHub, for example `YOUR-NAME.github.io`. For a project site use a repository such as `my-portfolio`.
-2. Select **Connect GitHub**. Paste the HTTPS repository URL, such as `https://github.com/YOUR-NAME/YOUR-NAME.github.io`, or its standard `https://YOUR-NAME.github.io/` Pages address. Project URLs like `https://YOUR-NAME.github.io/my-portfolio/` also work. Choose the branch. The default is `main`.
-3. Choose **Connect this draft** for an empty repository or one with only supporting files such as a README. Connecting alone does not publish anything.
-4. Click **Publish to GitHub**, check the repository, branch and filenames, then confirm. A review expires after ten minutes. A branch update during review will stop the push.
-5. In the website repository, open **Settings → Pages**. Select **Deploy from a branch**, the same branch and **/(root)**, then save. See [GitHub's publishing instructions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). Follow the deployment from **Actions**.
+**Use the same GitHub account in your browser, in Portfolio Studio and in Git if you also push from a terminal.** For `YOUR-NAME.github.io`, choose the account that owns that repository. You never need to add Portfolio Studio’s developer as a collaborator.
+
+1. Create your website repository on GitHub, or use one you own. Keep it separate from the editor source.
+2. Open **Connect GitHub** or **Manage GitHub**. Select a saved username and **Use account**, or enter your GitHub username and choose **Sign in with GitHub**. Complete authorization in your browser.
+3. Confirm the displayed **@username**, paste `https://github.com/YOUR-NAME/YOUR-NAME.github.io` or your Pages address, and select the branch. Choose **Check write access**. If the account is wrong, use **Switch account**.
+4. For a new site choose **Connect this draft**. For an already connected draft use **Verify & keep draft**. Use **Open existing site** only when you want to import the remote version. Opening a site replaces the draft after a backup.
+5. Choose **Publish to GitHub**. Review the account, destination, branch and files before confirming. Studio checks access before connecting, at review and before pushing. Repository rules can still prevent a direct push.
+
+[Switching accounts and terminal Git](docs/USER-MANUAL.md#sign-in-and-switch-accounts) · [Troubleshooting](docs/USER-MANUAL.md#troubleshooting)
+
+**Enable hosting.** In the website repository, open **Settings → Pages**. Select **Deploy from a branch**, the same branch and **/(root)**, then save. See [GitHub's publishing instructions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). Follow the deployment from **Actions**.
 
 ![Connecting a repository or reopening a site](docs/github.png)
 
@@ -101,7 +106,7 @@ The editor expects the JSON data assignment in `portfolio.js` used by this templ
 
 Release tracking is optional. The editor and visitors’ browsers contact GitHub’s public API for enabled repositories without sending a token. Each browser can store the last successful version and asset name per repository. GitHub access limits or outages can delay a refresh. [See the release lookup details](docs/USER-MANUAL.md#what-visitors-receive).
 
-Each ZIP folder has its own draft. The Windows app saves under `%LOCALAPPDATA%\Portfolio Studio Desktop\Workspace`. Use separate Windows accounts for separate desktop users. Keep the editor on your own computer. Do not expose the local server to the internet. Public profiles include hidden section data and referenced files. Inspect documents and remove private information before sharing. Certificate lookups contact the selected provider. Git operations use the computer's Git settings.
+Each ZIP folder has its own draft. The Windows app saves under `%LOCALAPPDATA%\Portfolio Studio Desktop\Workspace`. Use separate Windows accounts for separate desktop users. Keep the editor on your own computer. Do not expose the local server to the internet. Public profiles include hidden section data and referenced files. Inspect documents and remove private information before sharing. Certificate lookups contact the selected provider. Git Credential Manager handles sign-in. Only the selected username and connection metadata are kept in the private workspace for publishing.
 
 The local draft, media uploads and `.studio/` settings and backups are ignored by Git. **Never share a working folder as a ZIP.** Run `node bundle.cjs` to create a new clean source folder inside `dist/` with sample data and no saved connections. Use that folder for distributing the editor. Use **Export files** for distributing the website. The tool and the published website belong in separate repositories.
 
@@ -167,11 +172,15 @@ The sample profile and dashboards are illustrative. The sample portrait is AI-ge
 
 ## Troubleshooting
 
+### GitHub account or access error
+
+Check the **@username** in **Manage GitHub**. Choose **Switch account** if needed and select **Check write access**. [Sign-in and terminal instructions](docs/USER-MANUAL.md#sign-in-and-switch-accounts).
+
 ### Windows protected your PC
 
 This EXE is unsigned. [Verify the download](docs/USER-MANUAL.md#windows-protected-your-pc) before opening it. If you trust the source, the checksum matches and your device allows it, select **More info**, check the file name, then choose **Run anyway**.
 
-![SmartScreen shows More info first. The expanded prompt shows the v1.0.4 EXE name, Unknown publisher and Run anyway.](docs/windows-guide.png)
+![SmartScreen shows More info first. The expanded prompt shows the v1.0.5 EXE name, Unknown publisher and Run anyway.](docs/windows-guide.png)
 
 [View the mobile guide](docs/windows-guide-mobile.png) · [Check the EXE’s SHA-256 hash](docs/USER-MANUAL.md#windows-protected-your-pc)
 

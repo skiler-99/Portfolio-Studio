@@ -139,9 +139,24 @@ async function chooseFolder(){
   return {dir:stdout};
 }
 
-function createStudio(root,validate,remoteFor=target=>target.url+'.git'){
+const {createAccounts,valid,same}=require('./accounts.cjs');
+function githubRemote(target,user){
+  return 'https://'+user.login+'@github.com/'+target.slug+'.git';
+}
+function createStudio(root,validate,remoteFor=githubRemote,accounts=createAccounts()){
   const store=path.join(root,'.studio'),file=path.join(store,'connection.json');
-  let busy=false,session;
+  let busy=false,session,reviewer;
+  const selection=path.join(store,'github-account.json');
+  async function selected(){
+    const raw=await fs.readFile(selection,'utf8').catch(e=>{if(e.code!=='ENOENT')throw e});
+    const name=raw&&JSON.parse(raw);
+    return valid(name)?name:null;
+  }
+  async function authorize(body,repo){
+    const name=await selected();
+    if(!same(name,body.account))throw new PublishError('Choose the GitHub account in Manage GitHub and retry. Your selection may have changed.',409);
+    return accounts.verify(name,repo);
+  }
   const current=async()=>{
     const raw=await fs.readFile(file,'utf8').catch(e=>{if(e.code!=='ENOENT')throw e});
     const config=raw&&JSON.parse(raw);
@@ -154,11 +169,24 @@ function createStudio(root,validate,remoteFor=target=>target.url+'.git'){
   };
   const discard=async()=>{
     await session?.discard();
-    session=null;
+    session=null;reviewer=null;
   };
   async function request(action,body){
     const target=await current();
-    if(action==='status')return {target,browse:process.platform==='win32'};
+    if(action==='status')return {target,account:await selected(),browse:process.platform==='win32'};
+    if(action==='accounts')return {accounts:await accounts.list(),account:await selected()};
+    if(['signin','select','forget'].includes(action)){
+      const user=action==='forget'?null:await accounts.select(body.account,action==='signin');
+      await discard();
+      await fs.mkdir(store,{recursive:true});
+      await atomic(selection,JSON.stringify(user?.login||null));
+      return {account:user?.login||null};
+    }
+    if(action==='access'){
+      const repo=destination(body.url,body.branch);
+      const user=await authorize(body,repo);
+      return {account:user.login,slug:repo.slug};
+    }
     if(action==='browse')return chooseFolder();
     if(action==='export'){
       await checkSaved(root,body.profile);
@@ -178,7 +206,8 @@ function createStudio(root,validate,remoteFor=target=>target.url+'.git'){
         site=await parseSite((name,max)=>localFile(dir,name,max),validate);
       }else{
         const repo=destination(body.url,body.branch);
-        const result=await inspect(remoteFor(repo),repo.branch,action==='open',validate);
+        const user=await authorize(body,repo);
+        const result=await inspect(remoteFor(repo,user),repo.branch,action==='open',validate);
         site=result.site;
         next={...repo,head:result.head,contentOnly:!!site && !body.updateTemplate};
       }
@@ -201,9 +230,17 @@ function createStudio(root,validate,remoteFor=target=>target.url+'.git'){
       await discard();
       // Opt in for this review only. Future edits still preserve the remote template.
       const options=body.includeTemplate===true ? {...target,contentOnly:false} : target;
-      session=createPublisher(root,remoteFor(target),target.branch,options);
+      reviewer=await authorize(body,target);
+      session=createPublisher(root,remoteFor(target,reviewer),target.branch,{...options,reviewer});
     }
     if(!session)throw new PublishError('Review the changes again.',409);
+    if(action==='confirm'){
+      const user=await authorize(body,target);
+      if(!same(user.login,reviewer?.login)||user.id!==reviewer.id){
+        await discard();
+        throw new PublishError('The GitHub account changed. Review again before publishing.',409);
+      }
+    }
     const result=await session.publish(action,body);
     if(result.commit)await remember({...target,head:result.commit});
     return result;
@@ -219,4 +256,4 @@ function createStudio(root,validate,remoteFor=target=>target.url+'.git'){
     }
   };
 }
-module.exports={destination,createStudio,parseSite,snapshot,inspect};
+module.exports={githubRemote,destination,createStudio,parseSite,snapshot,inspect};

@@ -1,6 +1,6 @@
 {
   "name": "portfolio-studio-local",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "private": true,
   "description": "Local portfolio editor and static website exporter",
   "engines": {
@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node server.cjs --open",
-    "test": "node --test tests/credentials.test.cjs tests/distribution.test.cjs tests/layout.test.cjs tests/publish.test.cjs tests/releases.test.cjs tests/server.test.cjs tests/studio.test.cjs",
+    "test": "node --test tests/credentials.test.cjs tests/distribution.test.cjs tests/layout.test.cjs tests/publish.test.cjs tests/releases.test.cjs tests/server.test.cjs tests/studio.test.cjs tests/accounts.test.cjs",
     "bundle": "node bundle.cjs"
   }
 }

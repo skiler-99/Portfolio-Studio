@@ -2,9 +2,11 @@
 
 [Open the live Portfolio Studio example](https://skiler-99.github.io/#project/portfolio-studio) · [User manual](USER-MANUAL.md#track-github-releases)
 
-[Download Portfolio Studio v1.0.4](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.4) · [Verify the Windows app](USER-MANUAL.md#windows-protected-your-pc)
+[Download Portfolio Studio v1.0.5](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.5) · [Verify the Windows app](USER-MANUAL.md#windows-protected-your-pc)
 
 Both editions can add the following download buttons to your own projects. They track GitHub releases for visitors. Updating the installed editor is a [separate step](USER-MANUAL.md#upgrade-an-existing-installation).
+
+Public release tracking works without authentication. [Sign in](USER-MANUAL.md#sign-in-and-switch-accounts) to publish the portfolio itself to a repository you can write to.
 
 ## Set up a project
 

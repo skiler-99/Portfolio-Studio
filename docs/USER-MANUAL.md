@@ -1,16 +1,16 @@
 # Portfolio Studio user manual
 
-**Portfolio Studio v1.0.4** · [Overview](../README.md) · [Changelog](../CHANGELOG.md) · [Release files](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.4)
+**Portfolio Studio v1.0.5** · [Overview](../README.md) · [Changelog](../CHANGELOG.md) · [Release files](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.5)
 
-Choose **[Windows EXE](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.4/Portfolio-Studio-v1.0.4-Windows-x64.exe)** for a desktop window or **[Browser ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.4/Portfolio-Studio-v1.0.4.zip)** for a browser session on Windows, macOS or Linux. Both use the same portfolio format. You can edit and export without a GitHub account.
+Choose **[Windows EXE](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.5/Portfolio-Studio-v1.0.5-Windows-x64.exe)** for a desktop window or **[Browser ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.5/Portfolio-Studio-v1.0.5.zip)** for a browser session on Windows, macOS or Linux. Both use the same portfolio format. You can edit and export without a GitHub account.
 
-[Start](#start-the-editor) · [Upgrade](#upgrade-an-existing-installation) · [Edit](#edit-your-portfolio) · [Track releases](#track-github-releases) · [Check your work](#check-your-work) · [Export](#export-a-website) · [Publish](#publish-on-github-pages) · [Troubleshooting](#troubleshooting)
+[Start](#start-the-editor) · [Upgrade](#upgrade-an-existing-installation) · [Edit](#edit-your-portfolio) · [Track releases](#track-github-releases) · [Check your work](#check-your-work) · [Export](#export-a-website) · [GitHub sign-in](#sign-in-and-switch-accounts) · [Publish](#publish-on-github-pages) · [Troubleshooting](#troubleshooting)
 
 ## Start the editor
 
 ### Windows desktop app
 
-1. Save **[Portfolio-Studio-v1.0.4-Windows-x64.exe](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.4/Portfolio-Studio-v1.0.4-Windows-x64.exe)** on a Windows 10 or 11 x64 PC. [Verify the download](#windows-protected-your-pc) before opening it. Only continue if you trust the source and your device allows it.
+1. Save **[Portfolio-Studio-v1.0.5-Windows-x64.exe](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.5/Portfolio-Studio-v1.0.5-Windows-x64.exe)** on a Windows 10 or 11 x64 PC. [Verify the download](#windows-protected-your-pc) before opening it. Only continue if you trust the source and your device allows it.
 2. Double-click the EXE. Allow a few seconds on first launch. The app opens its own editor window and starts a private local server. No separate Node.js installation, terminal or fixed port is needed.
 3. On a fresh account, replace Alex Morgan’s sample details or [import your existing work](#upgrade-an-existing-installation). Choose **Save changes**. Select **View saved portfolio** to open a separate preview window.
 4. Close the main window with **X** or **Alt+F4**. Choose **Yes** to save pending edits, **No** to discard them or **Cancel** to keep editing. Let any active operation finish. Closing the main window stops the server.
@@ -21,7 +21,7 @@ Choose **[Windows EXE](https://github.com/skiler-99/Portfolio-Studio/releases/do
 
 ### Browser editor from the ZIP
 
-[Download the browser ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.4/Portfolio-Studio-v1.0.4.zip). This version keeps its own draft in the extracted folder.
+[Download the browser ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.5/Portfolio-Studio-v1.0.5.zip). This version keeps its own draft in the extracted folder.
 
 1. Extract the entire ZIP into a folder you can write to. Open the folder containing `server.cjs`. Keep the subfolders together.
 2. Install [Node.js LTS](https://nodejs.org/en/download) if needed. You can skip package installation.
@@ -74,7 +74,7 @@ Use this option for software, datasets and other projects that publish versions 
 4. Choose **Save changes**. Publish the portfolio or export and upload it once. For an older website, follow the template instructions below. Future stable releases on the project repository need no portfolio edits.
 5. To stop tracking, uncheck the option, save and publish or export again. The normal project link remains.
 
-![Project details with the v1.0.4 badge, release notes and separate EXE and ZIP buttons](downloads.png)
+![Project details with an example release badge, release notes and separate EXE and ZIP buttons](downloads.png)
 
 The screenshot shows the saved preview. [Open the live project](https://skiler-99.github.io/#project/portfolio-studio) to see the current sizes from GitHub.
 
@@ -139,13 +139,31 @@ Keep each file at or below 10 MiB and each save at or below 30 MiB of new upload
 
 ## Publish on GitHub Pages
 
-**Windows EXE.** The first connection downloads portable Git for Windows (about 53 MB) from the official GitHub release. The app verifies the archive before unpacking it into its private Tools folder. Wait for the sign-in window. Your configured Git identity is used when available. Missing author fields default to Portfolio Studio and `portfolio-studio@localhost` in the temporary publishing repository only.
+**Windows EXE.** Opening the GitHub controls for the first time downloads and verifies portable Git with Git Credential Manager (about 53 MB). No separate Git installation or terminal sign-in is required.
 
-**ZIP editor.** Install [Git](https://git-scm.com/install/) and configure your Git author name and email.
+**Browser ZIP.** For publishing, install [Git](https://git-scm.com/install/) and [Git Credential Manager](https://github.com/git-ecosystem/git-credential-manager/blob/main/docs/install.md). Git for Windows normally includes it. Use a secure credential store supported by your operating system. You can edit and export offline without signing in.
 
-Use an account with write access to the destination. Keep the editor repository separate from the website repository.
+### Sign in and switch accounts
 
-![GitHub setup with repository URL, branch and two connection choices](github.png)
+**Use the same GitHub username in your browser, Portfolio Studio and any Git terminal you use to push to your portfolio.** For example, the owner of `alex-data.github.io` would select **@alex-data** for `https://github.com/alex-data/alex-data.github.io`. The developer of Portfolio Studio needs no access to your repository.
+
+1. Sign into the website owner’s GitHub account in your default browser. In Portfolio Studio choose **Connect GitHub** or **Manage GitHub**.
+2. Pick an existing Git account and choose **Use account**. To add or refresh a login, enter the username and choose **Sign in with GitHub**. Approve Git Credential Manager in your browser. Never enter a password or token into the editor.
+3. Check the displayed username. Paste the repository link or Pages URL and choose **Check write access**. Public read access alone cannot publish changes. Studio checks the signed-in identity and write permission before it connects, imports, reviews or pushes.
+4. To change accounts, choose **Switch account**, then select a different saved login or sign in again. Check the destination separately. Switching keeps the current draft and cancels pending publish reviews. For an existing connection select **Verify & keep draft** to keep unpublished edits. Do not reopen the remote site just to switch accounts.
+5. **Clear selection in Studio** removes the selected username from this workspace. It leaves accounts saved in Git Credential Manager. **Disconnect** clears the repository connection separately. Use separate OS accounts on shared computers.
+
+![Sign in with GitHub or choose an existing account](github-signin.png)
+
+### Git in a terminal
+
+If you also work in a terminal, check the saved GitHub usernames with `git credential-manager github list`. If your username is missing, run `git credential-manager github login --username YOUR-NAME --browser` with your own username. Select that same account if Git asks which login to use. For a separate Git client such as GitHub CLI, check its active account too if you publish with it.
+
+Your browser, Git and GitHub CLI can have different sessions. A separate terminal login is optional when publishing through Studio. Git’s `user.name` and `user.email` describe commit authorship and do not grant permission. Studio requests the selected account for its temporary Git repository without changing your global settings. See [Git Credential Manager’s multiple-account guide](https://github.com/git-ecosystem/git-credential-manager/blob/main/docs/multiple-users.md).
+
+**Privacy.** The editor saves the username in `.studio/github-account.json`. Git Credential Manager manages authentication on your computer. The local server uses the credential in memory for GitHub checks. Tokens are never sent to the browser editor, embedded in repository URLs or included in exports. Commits use the selected GitHub username and its GitHub noreply address. GitHub may show that public identity in repository history.
+
+![Example write check for a sample GitHub account and Pages repository](github.png)
 
 ### Choose the right connection
 
@@ -165,7 +183,7 @@ If you enable tracking on an older site, see [the one-time upgrade review](#upgr
 
 ### Review and publish
 
-1. Confirm the owner, repository and branch shown beside **Connected**. Sign in through Git if prompted. Never paste a password or token into the repository field.
+1. Confirm the owner, repository and branch shown beside **Connected**. Check the publishing username matches your intended account. Never paste a password or token into the repository field.
 2. Click **Publish to GitHub**, inspect the file list and confirm **Publish to main** or the equivalent for your branch. A review expires after ten minutes.
 3. For a new site, go to your website repository’s **Settings → Pages**. Choose **Deploy from a branch**, select your branch and **/(root)**, then save. See [GitHub’s Pages setup guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
 4. Check **Actions** for the deployment. Open the public address in a private browser window and test your links again.
@@ -176,6 +194,10 @@ For later updates, reopen the desktop app or the same ZIP folder, check the conn
 
 | Symptom | What to do |
 | --- | --- |
+| A public repository opens but I cannot publish. | [Check the account](#sign-in-and-switch-accounts). Confirm the repository owner, switch to the correct GitHub account and choose **Check write access**. Branch rules and organization restrictions can still block direct pushes. |
+| GitHub used a different browser account. | Choose the correct account on GitHub in your default browser, then choose **Switch account** and sign in again. |
+| I upgraded from v1.0.4 and have unpublished changes. | Use **Manage GitHub**, select your account and choose **Verify & keep draft**. The saved connection and draft remain local. |
+| The account list does not load. | The desktop app needs internet access to prepare Git on first use. For the ZIP, check Git Credential Manager is installed and available to Git. **Export files** remains available. |
 | Windows shows **Windows protected your PC**. | [View the SmartScreen guide and verify the EXE](#windows-protected-your-pc) before opening it. |
 | **More info** does not show **Run anyway**. | Choose **Don’t run**. Keep SmartScreen enabled. If your device is managed, ask your administrator. |
 | The desktop window does not open. | Check that you are on Windows x64, have free space and have the [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). If your PC blocks unsigned apps, ask your administrator or use the ZIP. |
@@ -184,14 +206,14 @@ For later updates, reopen the desktop app or the same ZIP folder, check the conn
 | The ZIP editor’s local page will not open. | Check that the server is running. Use the address printed in the terminal. Close an older server using the same port. |
 | Export or GitHub controls are unavailable in the ZIP. | Start the server and open the editor through the local address. Opening the HTML file directly limits these features. |
 | A save is rejected. | Check required fields, file types and sizes. If another tab saved first, copy your unsaved text before reloading. |
-| The Windows download is missing. | Update the site template with v1.0.4, upload a matching Windows EXE to the latest stable release and review the [file naming guide](DOWNLOADS.md). |
+| The Windows download is missing. | Update the site template with v1.0.5, upload a matching Windows EXE to the latest stable release and review the [file naming guide](DOWNLOADS.md). |
 | The project has no download. | Confirm tracking is enabled, the repository is public and the project has a stable GitHub release. Choose **Check now**. On an older site, install the updated template. |
 | A certificate badge is missing. | Confirm the link opens without signing in. Try **Detect** again or enter the details manually. |
 | The branch changed or the review expired. | For an expired review, start a new review. For a changed branch, export your draft, reopen the latest site and reconcile your edits before publishing. |
 | The live site still looks old. | Check the selected branch, Pages source and deployment status. Reload the public site after deployment completes. |
 | You imported the wrong site. | Choose **Open folder** and select the previous snapshot inside `.studio/backups/`. Reconnect GitHub separately. |
 
-Keep a separate export before replacing or deleting an editor installation. To share the editing tool with someone else, send the [public release](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.4) so they start with a clean profile.
+Keep a separate export before replacing or deleting an editor installation. To share the editing tool with someone else, send the [public release](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.5) so they start with a clean profile.
 
 ### Windows protected your PC
 
@@ -199,23 +221,23 @@ Keep a separate export before replacing or deleting an editor installation. To s
 
 Portfolio Studio runs without administrator access. Keep SmartScreen enabled.
 
-![Windows SmartScreen for Portfolio Studio v1.0.4. Select More info to check the file name and publisher before deciding whether to run the EXE.](windows-guide.png)
+![Windows SmartScreen for Portfolio Studio v1.0.5. Select More info to check the file name and publisher before deciding whether to run the EXE.](windows-guide.png)
 
 [View the mobile guide](windows-guide-mobile.png)
 
 #### Verify the EXE before opening it
 
-Microsoft Defender SmartScreen can show **Windows protected your PC** when an app is unfamiliar. Portfolio Studio v1.0.4 is unsigned, so Windows cannot confirm its publisher. [How SmartScreen checks app reputation](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation).
+Microsoft Defender SmartScreen can show **Windows protected your PC** when an app is unfamiliar. Portfolio Studio v1.0.5 is unsigned, so Windows cannot confirm its publisher. [How SmartScreen checks app reputation](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation).
 
 1. Select **More info** to review the file name and publisher. Choose **Don’t run** to close the prompt while you check the download. Leave SmartScreen enabled.
-2. Visit the [official v1.0.4 release](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.4). Check that the repository is `skiler-99/Portfolio-Studio`. Open [SHA256SUMS.txt](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.4/SHA256SUMS.txt) and find the line for the Windows EXE.
+2. Visit the [official v1.0.5 release](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.5). Check that the repository is `skiler-99/Portfolio-Studio`. Open [SHA256SUMS.txt](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.5/SHA256SUMS.txt) and find the line for the Windows EXE.
 3. In File Explorer, open the folder containing the EXE. Type `powershell` in the address bar and press Enter. Run this read-only check.
 
 ```powershell
-Get-FileHash -LiteralPath '.\Portfolio-Studio-v1.0.4-Windows-x64.exe' -Algorithm SHA256 | Format-List Hash
+Get-FileHash -LiteralPath '.\Portfolio-Studio-v1.0.5-Windows-x64.exe' -Algorithm SHA256 | Format-List Hash
 ```
 
 4. Compare all 64 characters with the EXE entry. Letter case does not matter. A match confirms the file matches the release. It cannot verify the publisher or guarantee safety. Scan the file with Microsoft Defender.
-5. If the hash differs, the source is unclear or you see a malware alert, **do not run the file**. If your device blocks unsigned software, contact your administrator. You can also use the [browser editor ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.4/Portfolio-Studio-v1.0.4.zip) with Node.js where permitted. Verify the ZIP against its own checksum before extracting it.
+5. If the hash differs, the source is unclear or you see a malware alert, **do not run the file**. If your device blocks unsigned software, contact your administrator. You can also use the [browser editor ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.5/Portfolio-Studio-v1.0.5.zip) with Node.js where permitted. Verify the ZIP against its own checksum before extracting it.
 
-6. Only if you trust the source, the hash matches, the scan is clear and your device allows it, reopen the EXE. Choose **More info** and confirm the name is `Portfolio-Studio-v1.0.4-Windows-x64.exe`. This unsigned build shows **Unknown publisher**. Choose **Run anyway** to open the editor. If that option is missing or you’re unsure, select **Don’t run**.
+6. Only if you trust the source, the hash matches, the scan is clear and your device allows it, reopen the EXE. Choose **More info** and confirm the name is `Portfolio-Studio-v1.0.5-Windows-x64.exe`. This unsigned build shows **Unknown publisher**. Choose **Run anyway** to open the editor. If that option is missing or you’re unsure, select **Don’t run**.
