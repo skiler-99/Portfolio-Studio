@@ -6,6 +6,8 @@ Build a portfolio on your computer, preview it on desktop and mobile, then publi
 
 Windows 10 or 11 · No installer, separate Node.js setup or terminal · Your drafts stay on your computer.
 
+[![Windows launch help — jump to troubleshooting](docs/windows-launch-help.svg)](#troubleshooting)
+
 ### Other downloads and resources
 
 [Browser editor ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.4/Portfolio-Studio-v1.0.4.zip) for Windows, macOS or Linux with Node.js · [Release notes](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.4) · [SHA256SUMS.txt](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.4/SHA256SUMS.txt)
@@ -15,6 +17,8 @@ Windows 10 or 11 · No installer, separate Node.js setup or terminal · Your dra
 ![Portfolio Studio v1.0.4 tour with the Windows editor, mobile preview, GitHub publishing and both project downloads](docs/portfolio-studio.gif)
 
 [Windows desktop screenshot](docs/desktop.png) · [Browser editor screenshot](docs/editor.png)
+
+## Start editing
 
 ### Windows desktop app
 
@@ -158,7 +162,10 @@ When adding a source file, include it in the bundle list if the distributed edit
 
 The sample profile and dashboards are illustrative. The sample portrait is AI-generated. Plus Jakarta Sans is distributed under the [SIL Open Font License](assets/jakarta-LICENSE.txt).
 
-### Troubleshooting “Windows protected your PC”
+## Troubleshooting
+
+<details>
+<summary><strong>“Windows protected your PC” — Show the visual guide</strong></summary>
 
 This EXE is unsigned. [Verify the download](docs/USER-MANUAL.md#windows-protected-your-pc) before opening it. If you trust the source, the checksum matches and your device allows it, select **More info**, check the file name, then choose **Run anyway**.
 
@@ -167,4 +174,5 @@ This EXE is unsigned. [Verify the download](docs/USER-MANUAL.md#windows-protecte
 [View the mobile guide](docs/windows-guide-mobile.png) · [Check the EXE’s SHA-256 hash](docs/USER-MANUAL.md#windows-protected-your-pc)
 
 If **Run anyway** is missing or you’re unsure, choose **Don’t run**. Keep SmartScreen enabled. Portfolio Studio runs without administrator access.
-## Start editing
+
+</details>

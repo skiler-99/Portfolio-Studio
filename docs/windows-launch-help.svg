@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="242" height="34" viewBox="0 0 242 34" role="img" aria-labelledby="title">
+  <title id="title">Windows launch help — jump to troubleshooting</title>
+  <rect width="242" height="34" rx="7" fill="#1855d1"/>
+  <g stroke="#fff" fill="none" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 8.5 27 11v5c0 4-3 7.5-7 9.5-4-2-7-5.5-7-9.5v-5z"/>
+    <path d="M20 13v4m0 3v.1"/>
+    <path d="M220 11v12m-5-5 5 5 5-5"/>
+  </g>
+  <text x="119" y="22" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="600" fill="#fff">Windows launch help</text>
+</svg>

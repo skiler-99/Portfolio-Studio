@@ -174,9 +174,12 @@ For later updates, reopen the desktop app or the same ZIP folder, check the conn
 
 ## Troubleshooting
 
+<details>
+<summary><strong>Common problems with the editor, downloads and publishing</strong></summary>
+
 | Symptom | What to do |
 | --- | --- |
-| Windows shows **Windows protected your PC**. | [View the SmartScreen guide](#smartscreen-troubleshooting-guide) and [verify the EXE](#windows-protected-your-pc) before opening it. |
+| Windows shows **Windows protected your PC**. | [View the SmartScreen guide and verify the EXE](#windows-protected-your-pc) before opening it. |
 | **More info** does not show **Run anyway**. | Choose **Don’t run**. Keep SmartScreen enabled. If your device is managed, ask your administrator. |
 | The desktop window does not open. | Check that you are on Windows x64, have free space and have the [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). If your PC blocks unsigned apps, ask your administrator or use the ZIP. |
 | The app shows the sample instead of your old profile. | Import your previous website export with **Open folder**. The desktop app and each ZIP folder save independently. |
@@ -193,7 +196,22 @@ For later updates, reopen the desktop app or the same ZIP folder, check the conn
 
 Keep a separate export before replacing or deleting an editor installation. To share the editing tool with someone else, send the [public release](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.4) so they start with a clean profile.
 
+</details>
+
 ### Windows protected your PC
+
+<details>
+<summary><strong>Show the SmartScreen visual guide and file checks</strong></summary>
+
+#### SmartScreen troubleshooting guide
+
+Portfolio Studio runs without administrator access. Keep SmartScreen enabled.
+
+![Windows SmartScreen for Portfolio Studio v1.0.4. Select More info to check the file name and publisher before deciding whether to run the EXE.](windows-guide.png)
+
+[View the mobile guide](windows-guide-mobile.png)
+
+#### Verify the EXE before opening it
 
 Microsoft Defender SmartScreen can show **Windows protected your PC** when an app is unfamiliar. Portfolio Studio v1.0.4 is unsigned, so Windows cannot confirm its publisher. [How SmartScreen checks app reputation](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation).
 
@@ -210,10 +228,4 @@ Get-FileHash -LiteralPath '.\Portfolio-Studio-v1.0.4-Windows-x64.exe' -Algorithm
 
 6. Only if you trust the source, the hash matches, the scan is clear and your device allows it, reopen the EXE. Choose **More info** and confirm the name is `Portfolio-Studio-v1.0.4-Windows-x64.exe`. This unsigned build shows **Unknown publisher**. Choose **Run anyway** to open the editor. If that option is missing or you’re unsure, select **Don’t run**.
 
-#### SmartScreen troubleshooting guide
-
-Portfolio Studio runs without administrator access. Keep SmartScreen enabled.
-
-![Windows SmartScreen for Portfolio Studio v1.0.4. Select More info to check the file name and publisher before deciding whether to run the EXE.](windows-guide.png)
-
-[View the mobile guide](windows-guide-mobile.png)
+</details>
