@@ -1,10 +1,10 @@
 # Windows desktop build
 
-[Get the v1.0.3 desktop app](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.3/Portfolio-Studio-v1.0.3-Windows-x64.exe) · [User guide](../docs/USER-MANUAL.md#start-the-editor)
+[Get the v1.0.4 desktop app](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.4/Portfolio-Studio-v1.0.4-Windows-x64.exe) · [User guide](../docs/USER-MANUAL.md#start-the-editor)
 
-## Current source
+## Windows v1.0.4
 
-The desktop host packages the same release controls and shared website renderer as the browser editor. A build from main includes [Windows and ZIP project downloads](../docs/DOWNLOADS.md). The original v1.0.3 download remains unchanged.
+The Windows app and browser ZIP share the same editor and [project download controls](../docs/DOWNLOADS.md). This release is unsigned. Read the [SmartScreen and checksum guide](../docs/USER-MANUAL.md#windows-protected-your-pc) before opening the EXE. Keep Windows security protections enabled.
 
 ## Build locally
 
@@ -14,7 +14,7 @@ On Windows x64 with a .NET Framework compiler, PowerShell and curl, open PowerSh
 - `src/desktop.cjs` starts a loopback-only server on a free port and checks a per-launch session header. The user workspace is separate from the runtime.
 - `src/prepare.cjs` takes editor files from the main distribution list. Keep browser-only setup instructions in the original sources. Desktop packaging adapts the affected labels and Git calls.
 - `src/portable-git.cjs` downloads [MinGit 2.56.1.2](https://github.com/git-for-windows/git/releases/tag/v2.56.1.windows.2) on first connection, verifies SHA-256 before extraction and keeps the tool in the private Tools folder. Users need network access to GitHub for this step. The EXE does not redistribute MinGit.
-- The EXE embeds [Node.js 24.24.0](https://nodejs.org/dist/v24.24.0/) and the [WebView2 SDK 1.0.3405.78](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3405.78) components and notices. Installed WebView2 supplies the browser engine.
+- The EXE embeds [Node.js 24.24.0](https://nodejs.org/dist/v24.24.0/) and the [WebView2 SDK 1.0.4405.78](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4405.78) components and notices. Installed WebView2 supplies the browser engine.
 
 ## Verify a build
 

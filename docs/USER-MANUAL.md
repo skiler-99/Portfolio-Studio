@@ -1,8 +1,8 @@
 # Portfolio Studio user manual
 
-**Stable downloads v1.0.3 · Guide includes main-branch features** · [Overview](../README.md) · [Changelog](../CHANGELOG.md) · [Release files](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.3)
+**Portfolio Studio v1.0.4** · [Overview](../README.md) · [Changelog](../CHANGELOG.md) · [Release files](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.4)
 
-Choose **[Windows EXE](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.3/Portfolio-Studio-v1.0.3-Windows-x64.exe)** for a desktop window or **[Original ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.3/Portfolio-Studio-v1.0.3.zip)** for a browser session on Windows, macOS or Linux. Both use the same portfolio format. You can edit and export without a GitHub account.
+Choose **[Windows EXE](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.4/Portfolio-Studio-v1.0.4-Windows-x64.exe)** for a desktop window or **[Browser ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.4/Portfolio-Studio-v1.0.4.zip)** for a browser session on Windows, macOS or Linux. Both use the same portfolio format. You can edit and export without a GitHub account.
 
 [Start](#start-the-editor) · [Upgrade](#upgrade-an-existing-installation) · [Edit](#edit-your-portfolio) · [Track releases](#track-github-releases) · [Check your work](#check-your-work) · [Export](#export-a-website) · [Publish](#publish-on-github-pages) · [Troubleshooting](#troubleshooting)
 
@@ -10,7 +10,7 @@ Choose **[Windows EXE](https://github.com/skiler-99/Portfolio-Studio/releases/do
 
 ### Windows desktop app
 
-1. Save **[Portfolio-Studio-v1.0.3-Windows-x64.exe](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.3/Portfolio-Studio-v1.0.3-Windows-x64.exe)** on a Windows 10 or 11 x64 PC. This build is unsigned. If Windows shows an unknown publisher warning, check the file against **SHA256SUMS.txt** on the [release page](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.3). Follow your device’s security policy.
+1. Save **[Portfolio-Studio-v1.0.4-Windows-x64.exe](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.4/Portfolio-Studio-v1.0.4-Windows-x64.exe)** on a Windows 10 or 11 x64 PC. [Verify the download](#windows-protected-your-pc) before opening it. Only continue if you trust the source and your device allows it.
 2. Double-click the EXE. Allow a few seconds on first launch. The app opens its own editor window and starts a private local server. No separate Node.js installation, terminal or fixed port is needed.
 3. On a fresh account, replace Alex Morgan’s sample details or [import your existing work](#upgrade-an-existing-installation). Choose **Save changes**. Select **View saved portfolio** to open a separate preview window.
 4. Close the main window with **X** or **Alt+F4**. Choose **Yes** to save pending edits, **No** to discard them or **Cancel** to keep editing. Let any active operation finish. Closing the main window stops the server.
@@ -19,9 +19,24 @@ Choose **[Windows EXE](https://github.com/skiler-99/Portfolio-Studio/releases/do
 
 **Where your files live.** Paste `%LOCALAPPDATA%\Portfolio Studio Desktop\Workspace` into File Explorer. This folder holds the saved profile, uploads, private connection settings and import backups. All copies of the EXE under one account share it. Close the app before copying this folder for a private backup. Use **Export files** for hosting.
 
+### Windows protected your PC
+
+Microsoft Defender SmartScreen can show **Windows protected your PC** when an app is unfamiliar. Portfolio Studio v1.0.4 is unsigned, so Windows cannot confirm its publisher. [How SmartScreen checks app reputation](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation).
+
+1. Select **More info** to review the file name and publisher. Choose **Don’t run** to close the prompt while you check the download. Leave SmartScreen enabled.
+2. Visit the [official v1.0.4 release](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.4). Check that the repository is `skiler-99/Portfolio-Studio`. Open [SHA256SUMS.txt](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.4/SHA256SUMS.txt) and find the line for the Windows EXE.
+3. In File Explorer, open the folder containing the EXE. Type `powershell` in the address bar and press Enter. Run this read-only check.
+
+```powershell
+Get-FileHash -LiteralPath '.\Portfolio-Studio-v1.0.4-Windows-x64.exe' -Algorithm SHA256 | Format-List Hash
+```
+
+4. Compare all 64 characters with the EXE entry. Letter case does not matter. A match confirms the file matches the release. It cannot verify the publisher or guarantee safety. Scan the file with Microsoft Defender.
+5. If the hash differs, the source is unclear or you see a malware alert, **do not run the file**. If your device blocks unsigned software, contact your administrator. You can also use the [browser editor ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.4/Portfolio-Studio-v1.0.4.zip) with Node.js where permitted. Verify the ZIP against its own checksum before extracting it.
+
 ### Browser editor from the ZIP
 
-[Download the original ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.3/Portfolio-Studio-v1.0.3.zip). This version keeps its own draft in the extracted folder.
+[Download the browser ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.4/Portfolio-Studio-v1.0.4.zip). This version keeps its own draft in the extracted folder.
 
 1. Extract the entire ZIP into a folder you can write to. Open the folder containing `server.cjs`. Keep the subfolders together.
 2. Install [Node.js LTS](https://nodejs.org/en/download) if needed. You can skip package installation.
@@ -64,30 +79,30 @@ Open **Profile & contact**. Replace the sample name, title, introduction and ema
 
 ### Track GitHub releases
 
-**Available on main** · [Dual download guide and example](DOWNLOADS.md). The main branch adds separate Windows and ZIP downloads, file sizes and a release notes link. The published v1.0.3 editor offers ZIP tracking only. Use the [development ZIP](https://github.com/skiler-99/Portfolio-Studio/archive/refs/heads/main.zip) to try these features in a separate folder.
+Both editions support separate Windows and ZIP downloads, file sizes and release notes. See [file naming and examples](DOWNLOADS.md).
 
 Use this option for software, datasets and other projects that publish versions through GitHub. It starts **off** for every project. The project repository supplies the download. **Connect GitHub** separately controls where your portfolio is published.
 
 1. In **Projects**, open the entry you want to update. In **Project URL or GitHub repository**, paste a public repository URL such as `https://github.com/skiler-99/Portfolio-Studio`. Use the repository address without a branch, release page, query string or credentials.
 2. Enable **Track latest GitHub release**. Wait for the tag and available download formats. Use **Check now** to retry or to refresh immediately after publishing a release.
-3. Click that project in the live preview. Confirm the tag, repository and download links. On main, save after the check succeeds to keep a fallback for first-time visitors. Each project can follow a different repository.
+3. Click that project in the live preview. Confirm the tag, repository and download links. Save after the check succeeds to keep a fallback for first-time visitors. Each project can follow a different repository.
 4. Choose **Save changes**. Publish the portfolio or export and upload it once. For an older website, follow the template instructions below. Future stable releases on the project repository need no portfolio edits.
 5. To stop tracking, uncheck the option, save and publish or export again. The normal project link remains.
 
-![Example project with release tracking selected and a version and ZIP button in the preview](releases.png)
+![Project details with the v1.0.4 badge, release notes and separate EXE and ZIP buttons](downloads.png)
 
-The screenshot uses an illustrative repository and version. You can try the real Portfolio Studio repository above before entering your own.
+The screenshot shows the saved preview. [Open the live project](https://skiler-99.github.io/#project/portfolio-studio) to see the current sizes from GitHub.
 
 #### What visitors receive
 
 | Result | What appears in project details |
 | --- | --- |
-| Matching Windows EXE on main | **Download EXE** and the file size alongside the ZIP |
-| No matching EXE on main | No Windows button for that version |
+| Matching Windows EXE | **Download EXE** and the file size alongside the ZIP |
+| No matching EXE | No Windows button for that version |
 | One uploaded ZIP, or a matching package among several | The version and **Download ZIP** |
 | No uploaded ZIP, or several without a clear match | The version and **Download source ZIP** for that tag |
 | No accessible stable release yet | The GitHub link. The version and download appear after a successful lookup. |
-| Temporary network or API error | The last successful result in that browser, if available. On main, a saved fallback can also supply links. Otherwise the GitHub link stays usable. |
+| Temporary network or API error | The last successful result in that browser, if available. A saved fallback can also supply links. Otherwise the GitHub link stays usable. |
 
 For a repository named `my-tool` and tag `v1.2.0`, attach **my-tool-v1.2.0.zip** to the release. With multiple ZIPs the editor looks for that name, then `my-tool-1.2.0.zip`, then `my-tool.zip`. A source archive contains the tagged repository files and may require a separate build. Test the download before sharing it.
 
@@ -121,7 +136,7 @@ Keep each file at or below 10 MiB and each save at or below 30 MiB of new upload
 ## Check your work
 
 1. Review **Desktop** and **Mobile**. On a narrow screen, choose **Preview** first. Check the photo crop, long project titles and navigation.
-2. Save and open **View saved portfolio**. On main, open a project with a unique title and copy its address to share that project directly. Test the résumé, contact links, project filters and certificate links.
+2. Save and open **View saved portfolio**. Open a project with a unique title and copy its address to share that project directly. Test the résumé, contact links, project filters and certificate links.
 3. Remove sample data and private details before sharing. **Hidden sections still exist in the public profile file.** Remove sensitive entries entirely and inspect attached documents.
 
 | Action | Result |
@@ -176,17 +191,18 @@ For later updates, reopen the desktop app or the same ZIP folder, check the conn
 
 | Symptom | What to do |
 | --- | --- |
+| Windows protected your PC. | [Check SmartScreen and verify the downloaded file](#windows-protected-your-pc). |
 | The desktop window does not open. | Check that you are on Windows x64, have free space and have the [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). If your PC blocks unsigned apps, ask your administrator or use the ZIP. |
 | The app shows the sample instead of your old profile. | Import your previous website export with **Open folder**. The desktop app and each ZIP folder save independently. |
 | The portable Git download fails. | Check that you can reach GitHub and have free space, then retry. You can still save and export locally. |
 | The ZIP editor’s local page will not open. | Check that the server is running. Use the address printed in the terminal. Close an older server using the same port. |
 | Export or GitHub controls are unavailable in the ZIP. | Start the server and open the editor through the local address. Opening the HTML file directly limits these features. |
 | A save is rejected. | Check required fields, file types and sizes. If another tab saved first, copy your unsaved text before reloading. |
-| The Windows download is missing. | Use the main-branch template, upload a matching Windows EXE to the latest stable release and review the [file naming guide](DOWNLOADS.md). |
+| The Windows download is missing. | Update the site template with v1.0.4, upload a matching Windows EXE to the latest stable release and review the [file naming guide](DOWNLOADS.md). |
 | The project has no download. | Confirm tracking is enabled, the repository is public and the project has a stable GitHub release. Choose **Check now**. On an older site, install the updated template. |
 | A certificate badge is missing. | Confirm the link opens without signing in. Try **Detect** again or enter the details manually. |
 | The branch changed or the review expired. | For an expired review, start a new review. For a changed branch, export your draft, reopen the latest site and reconcile your edits before publishing. |
 | The live site still looks old. | Check the selected branch, Pages source and deployment status. Reload the public site after deployment completes. |
 | You imported the wrong site. | Choose **Open folder** and select the previous snapshot inside `.studio/backups/`. Reconnect GitHub separately. |
 
-Keep a separate export before replacing or deleting an editor installation. To share the editing tool with someone else, send the [public release](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.3) so they start with a clean profile.
+Keep a separate export before replacing or deleting an editor installation. To share the editing tool with someone else, send the [public release](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.4) so they start with a clean profile.

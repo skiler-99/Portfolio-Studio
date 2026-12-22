@@ -1,14 +1,17 @@
 # Portfolio Studio changelog
 
-## Unreleased
+## [v1.0.4](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.4)
+
+![Windows editor and live preview](docs/cover.png)
+
+- [Get the Windows app](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.4/Portfolio-Studio-v1.0.4-Windows-x64.exe) or [download the browser ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.4/Portfolio-Studio-v1.0.4.zip). Both include the same project updates.
+- Refresh the walkthrough and add [SmartScreen and file verification instructions](docs/USER-MANUAL.md#windows-protected-your-pc).
 
 - Show separate Windows EXE and ZIP buttons with sizes and release notes. Both links follow the same stable GitHub release.
 - Keep a saved fallback for visitors when the first lookup fails. Open **Projects** and choose **Check now** to refresh the saved metadata.
 - Share a project directly using its title in the address. Review [the new download guide](docs/DOWNLOADS.md) before upgrading an existing template.
 
 ## [v1.0.3](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.3)
-
-![Portfolio Studio for Windows](docs/v1.0.3.png)
 
 - Open Portfolio Studio in a Windows x64 desktop window. The EXE includes Node.js and stops its private server on exit.
 - Save drafts per Windows account and confirm unsaved changes before closing. GitHub connections prepare a verified portable Git download on first use.

@@ -1,6 +1,6 @@
 {
   "name": "portfolio-studio-local",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "private": true,
   "description": "Local portfolio editor and static website exporter",
   "engines": {
