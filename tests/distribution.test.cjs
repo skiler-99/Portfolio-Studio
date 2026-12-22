@@ -26,11 +26,11 @@ test('distribution includes the complete source and excludes personal state', ()
 });
 
 test('release documentation points at the packaged version, files and sections', () => {
-  for(const doc of ['README.md','docs/USER-MANUAL.md','CHANGELOG.md']){
+  for(const doc of ['README.md','docs/USER-MANUAL.md','CHANGELOG.md','docs/DOWNLOADS.md','desktop/README.md']){
     assert(files.includes(doc));
     const text=read(doc);
     assert(text.includes('v'+pkg.version),doc);
-    if(doc!=='CHANGELOG.md'){
+    if(['README.md','docs/USER-MANUAL.md'].includes(doc)){
       const prefix='/v'+pkg.version+'/Portfolio-Studio-v'+pkg.version;
       for(const ext of ['.zip','-Windows-x64.exe'])assert(text.includes(prefix+ext),doc);
     }

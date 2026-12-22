@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const files=[
   '.gitignore','README.md','CHANGELOG.md','package.json','bundle.cjs','Start Editor.cmd','data/starter.json',
-  'docs/USER-MANUAL.md','docs/desktop.png','docs/v1.0.3.png','docs/portfolio-studio.gif',
+  'docs/USER-MANUAL.md','docs/DOWNLOADS.md','docs/downloads.png','docs/desktop.png','docs/v1.0.3.png','docs/portfolio-studio.gif',
   'desktop/README.md','desktop/Build.ps1','desktop/Dependencies.ps1','desktop/.gitignore',
   'desktop/src/prepare.cjs','desktop/src/desktop.cjs','desktop/src/portable-git.cjs','desktop/src/Studio.cs','desktop/src/Studio.ico','desktop/src/app.manifest',
   'desktop/tests/Exercise.cs','desktop/tests/Git.cjs','desktop/tests/Smoke.ps1','desktop/tests/Window.ps1',

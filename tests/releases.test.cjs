@@ -102,3 +102,52 @@ test('rate limiting, offline use and disabled storage do not break project detai
   c.localStorage.getItem=c.localStorage.setItem=()=>{throw new Error('blocked')};
   assert.equal((await c.refresh(slug)).release.tag,tag);
 });
+
+test('a new tag replaces both assets atomically, with portable offline defaults', async()=>{
+  const f=fixture();
+  const exe=asset('Charts-'+tag+'-Windows-x64.exe');
+  f.response={...data,assets:[asset('other.exe'),exe,asset(zip)]};
+  const result=(await f.refresh(slug)).release;
+  assert.equal(result.windows,exe.browser_download_url);
+  assert.equal(result.notes,url+'/releases/tag/'+tag);
+  assert.equal(result.exeBytes,123);
+  assert.equal(result.x64,true);
+  assert.equal(f.formatSize(38134272),'38.1 MB');
+  const saved=f.snapshot(slug);
+  assert.equal(f.fallback(slug,saved).windows,exe.browser_download_url);
+  assert.equal(f.fallback('other/project',saved),null);
+  assert.equal(f.fallback(slug,saved.replace(exe.name,'../unsafe.exe')),null);
+  const next='v4.5.6';
+  const pack=ext=>({state:'uploaded',name:'Charts-'+next+ext,size:200,
+    browser_download_url:url+'/releases/download/'+next+'/Charts-'+next+ext});
+  f.response={...data,tag_name:next,assets:[pack('.zip'),pack('-Windows-x64.exe')]};
+  const newer=(await f.refresh(slug,true)).release;
+  assert.equal(newer.tag,next);
+  assert.equal(newer.url,pack('.zip').browser_download_url);
+  assert.equal(newer.windows,pack('-Windows-x64.exe').browser_download_url);
+  f.response=data;
+  assert.equal((await f.refresh(slug,true)).release.windows,null);
+});
+
+test('ambiguous or missing EXEs never point to an earlier Windows version',async()=>{
+  const f=fixture();
+  const only=asset('Desktop.exe');
+  f.response={...data,assets:[only]};
+  const result=(await f.refresh(slug)).release;
+  assert.equal(result.windows,only.browser_download_url);
+  assert(result.source);
+  for(const assets of [[asset('first.exe'),asset('second.exe')],[{...only,state:'starter'}],[{...only,size:0}]]){
+    f.response={...data,assets:[asset(zip),...assets]};
+    const current=(await f.refresh(slug,true)).release;
+    assert.equal(current.windows,null);
+    assert.equal(current.url,asset(zip).browser_download_url);
+  }
+});
+
+test('untrusted links cannot be used for executable downloads',async()=>{
+  for(const link of ['https://example.com/a.exe',url+'/releases/download/other/Charts.exe']){
+    const f=fixture();
+    f.response={...data,assets:[{...asset('Charts.exe'),browser_download_url:link}]};
+    assert.equal((await f.refresh(slug)).release,null);
+  }
+});

@@ -1,6 +1,6 @@
 # Portfolio Studio user manual
 
-**Version 1.0.3** · [Overview](../README.md) · [Changelog](../CHANGELOG.md) · [Release files](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.3)
+**Stable downloads v1.0.3 · Guide includes main-branch features** · [Overview](../README.md) · [Changelog](../CHANGELOG.md) · [Release files](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.3)
 
 Choose **[Windows EXE](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.3/Portfolio-Studio-v1.0.3-Windows-x64.exe)** for a desktop window or **[Original ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.3/Portfolio-Studio-v1.0.3.zip)** for a browser session on Windows, macOS or Linux. Both use the same portfolio format. You can edit and export without a GitHub account.
 
@@ -64,11 +64,13 @@ Open **Profile & contact**. Replace the sample name, title, introduction and ema
 
 ### Track GitHub releases
 
+**Available on main** · [Dual download guide and example](DOWNLOADS.md). The main branch adds separate Windows and ZIP downloads, file sizes and a release notes link. The published v1.0.3 editor offers ZIP tracking only. Use the [development ZIP](https://github.com/skiler-99/Portfolio-Studio/archive/refs/heads/main.zip) to try these features in a separate folder.
+
 Use this option for software, datasets and other projects that publish versions through GitHub. It starts **off** for every project. The project repository supplies the download. **Connect GitHub** separately controls where your portfolio is published.
 
 1. In **Projects**, open the entry you want to update. In **Project URL or GitHub repository**, paste a public repository URL such as `https://github.com/skiler-99/Portfolio-Studio`. Use the repository address without a branch, release page, query string or credentials.
-2. Enable **Track latest GitHub release**. Wait for the tag and ZIP type. Use **Check now** to retry or to refresh immediately after publishing a release.
-3. Click that project in the live preview. Confirm the tag next to the title, the GitHub destination and the download. Each project can follow a different repository.
+2. Enable **Track latest GitHub release**. Wait for the tag and available download formats. Use **Check now** to retry or to refresh immediately after publishing a release.
+3. Click that project in the live preview. Confirm the tag, repository and download links. On main, save after the check succeeds to keep a fallback for first-time visitors. Each project can follow a different repository.
 4. Choose **Save changes**. Publish the portfolio or export and upload it once. For an older website, follow the template instructions below. Future stable releases on the project repository need no portfolio edits.
 5. To stop tracking, uncheck the option, save and publish or export again. The normal project link remains.
 
@@ -80,10 +82,12 @@ The screenshot uses an illustrative repository and version. You can try the real
 
 | Result | What appears in project details |
 | --- | --- |
+| Matching Windows EXE on main | **Download EXE** and the file size alongside the ZIP |
+| No matching EXE on main | No Windows button for that version |
 | One uploaded ZIP, or a matching package among several | The version and **Download ZIP** |
 | No uploaded ZIP, or several without a clear match | The version and **Download source ZIP** for that tag |
 | No accessible stable release yet | The GitHub link. The version and download appear after a successful lookup. |
-| Temporary network or API error | The last successful result in that browser, if available. Otherwise the GitHub link stays usable. |
+| Temporary network or API error | The last successful result in that browser, if available. On main, a saved fallback can also supply links. Otherwise the GitHub link stays usable. |
 
 For a repository named `my-tool` and tag `v1.2.0`, attach **my-tool-v1.2.0.zip** to the release. With multiple ZIPs the editor looks for that name, then `my-tool-1.2.0.zip`, then `my-tool.zip`. A source archive contains the tagged repository files and may require a separate build. Test the download before sharing it.
 
@@ -117,7 +121,7 @@ Keep each file at or below 10 MiB and each save at or below 30 MiB of new upload
 ## Check your work
 
 1. Review **Desktop** and **Mobile**. On a narrow screen, choose **Preview** first. Check the photo crop, long project titles and navigation.
-2. Save and open **View saved portfolio**. Test the résumé, contact links, project filters and certificate links.
+2. Save and open **View saved portfolio**. On main, open a project with a unique title and copy its address to share that project directly. Test the résumé, contact links, project filters and certificate links.
 3. Remove sample data and private details before sharing. **Hidden sections still exist in the public profile file.** Remove sensitive entries entirely and inspect attached documents.
 
 | Action | Result |
@@ -178,6 +182,7 @@ For later updates, reopen the desktop app or the same ZIP folder, check the conn
 | The ZIP editor’s local page will not open. | Check that the server is running. Use the address printed in the terminal. Close an older server using the same port. |
 | Export or GitHub controls are unavailable in the ZIP. | Start the server and open the editor through the local address. Opening the HTML file directly limits these features. |
 | A save is rejected. | Check required fields, file types and sizes. If another tab saved first, copy your unsaved text before reloading. |
+| The Windows download is missing. | Use the main-branch template, upload a matching Windows EXE to the latest stable release and review the [file naming guide](DOWNLOADS.md). |
 | The project has no download. | Confirm tracking is enabled, the repository is public and the project has a stable GitHub release. Choose **Check now**. On an older site, install the updated template. |
 | A certificate badge is missing. | Confirm the link opens without signing in. Try **Detect** again or enter the details manually. |
 | The branch changed or the review expired. | For an expired review, start a new review. For a changed branch, export your draft, reopen the latest site and reconcile your edits before publishing. |

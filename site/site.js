@@ -15,7 +15,7 @@ const mark=(item,issuer=false)=>issuer&&badgeFile(item)
   : `<span class="mark">${logo(issuer?item.issuer:item.name,issuer?'medal':'code',item.icon)}</span>`;
 const usesSkill=(item,skill)=>tools(item).some(t=>normalName(t)===normalName(skill.name));
 const tags=item=>`<span class="tags">${tools(item).map(t=>`<span>${h(t)}</span>`).join('')}</span>`;
-const cover=item=>item.image ? `<img src="${safePath(item.image)}" alt="">` : dashboard(item.cover);
+const cover=item=>item.image ? `<img class="${item.autoRelease?'release-cover':''}" src="${safePath(item.image)}" alt="">` : dashboard(item.cover);
 const badge='<span class="in-progress"><i></i>In progress</span>';
 const dialog=$('#detail');
 
@@ -169,15 +169,25 @@ function activeReleaseRepo(){
 }
 
 function paintRelease(release){
-  if (!release) return;
+  if(!release)return;
   const badge=dialog.querySelector('.release-version');
-  const download=dialog.querySelector('.project-download');
-  if(!badge || !download)return;
+  const zip=dialog.querySelector('.project-zip');
+  const exe=dialog.querySelector('.project-exe');
+  const notes=dialog.querySelector('.release-notes');
+  if(!badge || !zip || !exe || !notes)return;
   badge.textContent=release.tag;
   badge.hidden=false;
-  download.href=release.url;
-  download.querySelector('span').textContent=release.source ? 'Download source ZIP' : 'Download ZIP';
-  download.hidden=false;
+  notes.hidden=!release.notes;
+  if(release.notes)notes.href=release.notes;
+  function update(link,url,title,bytes,platform=''){
+    link.hidden=!url;
+    if(!url){link.removeAttribute('href');return;}
+    link.href=url;
+    link.querySelector('strong').textContent=title;
+    link.querySelector('small').textContent=[platform,releaseClient.formatSize?.(bytes)].filter(Boolean).join(' · ');
+  }
+  update(exe,release.windows,'Download EXE',release.exeBytes,release.x64?'Windows x64':'Windows');
+  update(zip,release.url,release.source?'Source ZIP':'Download ZIP',release.zipBytes);
 }
 
 async function syncProjectRelease(){
@@ -193,7 +203,8 @@ function followRelease(refresh){
   clearInterval(releaseTimer);
   const slug=activeReleaseRepo();
   if(!slug)return;
-  paintRelease(releaseClient.current(slug));
+  const item=p.projects[dialog.dataset.index];
+  paintRelease(releaseClient.current(slug) || releaseClient.fallback?.(slug,item.releaseSnapshot));
   if(!previewMode || !refresh)syncProjectRelease();
   releaseTimer=setInterval(syncProjectRelease,releaseClient.interval);
 }
@@ -203,10 +214,17 @@ window.addEventListener('online',syncProjectRelease);
 
 function projectActions(item){
   const slug=projectRepo(item);
-  if(!slug)return item.link?external(item.link,'Open project '+icon('upRight'),'btn blue'):'';
-  const github=external('https://github.com/'+slug,icon('github')+' GitHub','btn outline');
-  return '<div class="project-actions">'+github+
-    '<a class="btn blue project-download" hidden download>'+icon('download')+'<span></span></a></div>';
+  if(!slug){
+    const link=item.link?external(item.link,'Open project '+icon('upRight'),'btn blue'):'';
+    if(!/^https?:\/\//i.test(item.downloadUrl||''))return link;
+    return '<div class="project-actions">'+link+external(item.downloadUrl,icon('download')+' Download','btn outline')+'</div>';
+  }
+  const github=external('https://github.com/'+slug,icon('github')+' GitHub','project-repo');
+  const file=(kind,style)=>'<a class="btn project-download project-'+kind+' '+style+'" hidden download>'+
+    icon('download')+'<span><strong></strong><small></small></span></a>';
+  return '<div class="release-links">'+github+
+    '<a class="release-notes" hidden target="_blank" rel="noopener noreferrer">Release notes '+icon('upRight')+'</a></div>'+
+    '<div class="project-actions release-files">'+file('exe','blue')+file('zip','outline')+'</div>';
 }
 
 function show(kind,index,refresh=false){
@@ -220,10 +238,10 @@ function show(kind,index,refresh=false){
     const gallery=shots.length?`<div class="screenshots">${shots.map((src,i)=>
       external(src,`<img src="${safePath(src)}" alt="Open screenshot ${i+1} of ${shots.length} in full size">${icon('upRight')}`)).join('')}</div>`:'';
     body=`<div class="cover">${cover(item)}${item.current?badge:''}</div>${gallery}
-      <h2 id="detail-title">${h(item.title)}${projectRepo(item)?' <span class="release-version" hidden></span>':''}</h2>${tags(item)}<p>${h(item.summary)}</p>
+      <h2 id="detail-title">${h(item.title)}${projectRepo(item)?' <span class="release-version" hidden></span>':item.releaseVersion?' <span class="release-version">'+h(item.releaseVersion)+'</span>':''}</h2>${projectRepo(item)?projectActions(item):''}${tags(item)}<p>${h(item.summary)}</p>
       ${item.method?'<h3>Approach</h3><p>'+h(item.method)+'</p>':''}
       ${item.result?`<h3>${item.current?'Next steps':'Findings'}</h3><p>${h(item.result)}</p>`:''}
-      ${projectActions(item)}`;
+      ${projectRepo(item)?'':projectActions(item)}`;
   } else if(kind==='skill'){
     const s=p.skills[index];
     const linked=p.projects.map((item,i)=>usesSkill(item,s)?`<button class="related" data-show="project" data-id="${i}">${h(item.title)}${icon('right')}</button>`:'').join('');
@@ -239,6 +257,11 @@ function show(kind,index,refresh=false){
   if(!dialog.open) dialog.showModal();
   if(!refresh)$('.close').focus({preventScroll:true});
   dialog.scrollTop=refresh?offset:0;
+  if(!previewMode && kind==='project' && !refresh){
+    const hash=projectHash(p.projects[index]);
+    if(p.projects.filter(item=>projectHash(item)===hash).length===1 && location.hash!==hash)
+      history.replaceState(null,'',hash);
+  }
   followRelease(refresh);
 }
 dialog.addEventListener('click',e=>{
@@ -333,5 +356,23 @@ async function copyEmail(){
   catch{const range=document.createRange();range.selectNodeContents($('.contact-row a'));const selection=getSelection();selection.removeAllRanges();selection.addRange(range);status.textContent='Email selected'}
   setTimeout(()=>status.textContent='',2500);
 }
-if(!previewMode)renderPortfolio(window.portfolio);
+function projectHash(item){
+  const name=item.title.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  return '#project/'+(name || encodeURIComponent(item.title.trim()));
+}
+function openSharedProject(){
+  if(previewMode || !location.hash.startsWith('#project/') || !$('#projects'))return;
+  const index=p.projects.findIndex(item=>projectHash(item)===location.hash);
+  if(index<0)return;
+  $('#projects').scrollIntoView({behavior:'instant'});
+  show('project',index);
+}
+if(!previewMode){
+  renderPortfolio(window.portfolio);
+  window.addEventListener('hashchange',openSharedProject);
+  dialog.addEventListener('close',()=>{
+    if(!dialog.open && location.hash.startsWith('#project/'))history.replaceState(null,'','#projects');
+  });
+  openSharedProject();
+}
 

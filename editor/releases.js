@@ -1,5 +1,6 @@
 window.portfolioReleaseClient=portfolioReleases;
 function setupProjectRelease(row, item) {
+  row.releaseSnapshot=item.releaseSnapshot || '';
   const link = row.elements.namedItem('link');
   link.parentElement.classList.add('full');
   const box = create('div');
@@ -29,7 +30,7 @@ function setupProjectRelease(row, item) {
     button.hidden = !enabled.checked || !slug;
     button.disabled = false;
     if (!enabled.checked) {
-      hint.textContent = 'Show a version badge and ZIP download for a public GitHub repository.';
+      hint.textContent = 'Show a version badge, ZIP and available Windows EXE from the latest stable release.';
       return;
     }
     if (!slug) { hint.textContent = guide; return; }
@@ -40,8 +41,22 @@ function setupProjectRelease(row, item) {
       const {release,error} = await portfolioReleases.refresh(slug,force);
       if (revision !== id) return;
       button.disabled = false;
-      const summary = release ? release.tag + ' · ' + (release.source ? 'Source ZIP' : 'Release ZIP') : '';
-      hint.textContent = error ? error + (summary ? ' Last known version: '+summary : '') : summary+' · Open this project in the preview to test it.';
+      const files=[];
+      if(release){
+        if(release.windows)files.push([release.x64?'Windows EXE (x64)':'Windows EXE',portfolioReleases.formatSize(release.exeBytes)].filter(Boolean).join(' '));
+        files.push(release.source?'Source ZIP':'ZIP '+portfolioReleases.formatSize(release.zipBytes));
+      }
+      const summary=release?[release.tag,...files].join(' · '):'';
+      let message='Open this project in the preview to test the downloads.';
+      if(!error && release){
+        const next=portfolioReleases.snapshot(slug);
+        if(next && next!==row.releaseSnapshot){
+          row.releaseSnapshot=next;
+          if(force)changed();
+          message='Save changes to keep these links as a fallback.';
+        }
+      }
+      hint.textContent=error?error+(summary?' Last known version: '+summary:''):summary+' · '+message;
       // A manual refresh should also update an already open preview.
       const frame = document.getElementById('portfolio-preview');
       frame?.contentWindow?.syncProjectRelease?.();

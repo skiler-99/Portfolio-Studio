@@ -313,3 +313,19 @@ dialog .btn{margin-top:20px}
   .resume small{float:right}
   @page{margin:15mm}
 }
+
+/* Tracked releases share one version across both downloads. */
+.release-links{display:flex;align-items:center;flex-wrap:wrap;gap:10px 22px;margin:14px 0 10px}
+.release-links a{display:inline-flex;align-items:center;gap:6px;color:var(--blue);font-size:14px;font-weight:700}
+.release-links .icon{width:17px;height:17px}
+.release-links a:hover{text-decoration:underline}
+.release-links [hidden]{display:none}
+.project-actions.release-files{margin:0 0 18px;gap:10px}
+.release-files .btn{align-items:center;padding:12px 10px;min-height:58px}
+.release-files span{display:grid;gap:3px}
+.release-files small{color:inherit;font-size:12px;font-weight:600;opacity:.92}
+.release-files small:empty{display:none}
+.cover img.release-cover{object-fit:contain;background:#0a142b}
+@media(max-width:480px){.release-files .btn{flex-basis:100%}}
+
+@media(max-width:480px){.screenshots a{width:min(90px,calc((100% - 20px)/3));height:auto;aspect-ratio:3/2}}

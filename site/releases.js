@@ -12,47 +12,82 @@ const portfolioReleases = (() => {
     return match[1] + '/' + name;
   }
 
-  // Rebuild links locally so cached or remote data cannot redirect a download.
+  // Store only validated filenames. Never read a download URL from a project or cache.
   function resolve(slug, record) {
-    const {tag, file} = record || {};
+    const {tag,file,exe=null} = record || {};
     if (typeof tag !== 'string' || tag.length > 160 ||
         !/^[\w.-][\w.+/-]*$/.test(tag) || tag.split('/').some(s => !s || /^\.+$/.test(s))) return null;
+    if (file !== null && (typeof file !== 'string' || !/^[\w.-][\w.+-]*\.zip$/i.test(file))) return null;
+    if (exe !== null && (typeof exe !== 'string' || !/^[\w.-][\w.+-]*\.exe$/i.test(exe))) return null;
     const base = 'https://github.com/' + slug;
     const ref = tag.split('/').map(encodeURIComponent).join('/');
-    if (file === null) return {tag, source:true, url:base+'/archive/refs/tags/'+ref+'.zip'};
-    if (typeof file !== 'string' || !/^[\w.-][\w.+-]*\.zip$/i.test(file)) return null;
-    return {tag, source:false, url:base+'/releases/download/'+encodeURIComponent(tag)+'/'+encodeURIComponent(file)};
+    const download = name => base+'/releases/download/'+encodeURIComponent(tag)+'/'+encodeURIComponent(name);
+    const size = n => Number.isSafeInteger(n) && n>0 ? n : 0;
+    return {
+      tag, source:file===null, notes:base+'/releases/tag/'+ref,
+      url:file ? download(file) : base+'/archive/refs/tags/'+ref+'.zip',
+      windows:exe ? download(exe) : null,
+      zipBytes:file ? size(record.zipBytes) : 0, exeBytes:exe ? size(record.exeBytes) : 0,
+      x64:!!exe && /(?:^|[-_.])(?:x64|amd64|x86_64)(?:[-_.]|$)/i.test(exe)
+    };
   }
 
   function select(slug, data) {
     if (data?.draft !== false || data.prerelease !== false || !Array.isArray(data.assets)) return null;
     const tag = data.tag_name;
     if (!resolve(slug,{tag,file:null})) return null;
-    const zips = data.assets.filter(a => a?.state === 'uploaded' && a.size > 0 &&
-      typeof a.name === 'string' && /\.zip$/i.test(a.name));
+    const uploaded = data.assets.filter(a => a?.state==='uploaded' && Number.isSafeInteger(a.size)
+      && a.size>0 && typeof a.name==='string');
     const name = slug.split('/')[1].toLowerCase();
-    const names = [name+'-'+tag+'.zip',name+'-'+tag.replace(/^v/i,'')+'.zip',name+'.zip'];
-    const asset = names.map(n => zips.find(a => a.name.toLowerCase() === n.toLowerCase())).find(Boolean)
-      || (zips.length === 1 ? zips[0] : null);
-    if (!asset) return {tag,file:null};
-    const record = {tag,file:asset.name};
+    const stems = [name+'-'+tag.toLowerCase(),name+'-'+tag.replace(/^v/i,'').toLowerCase(),name];
+    function pick(ext, suffixes) {
+      const eligible = uploaded.filter(a => a.name.toLowerCase().endsWith(ext));
+      for (const suffix of suffixes) {
+        for (const stem of stems) {
+          const match = eligible.find(a => a.name.toLowerCase()===stem+suffix+ext);
+          if (match) return match;
+        }
+      }
+      return eligible.length===1 ? eligible[0] : null;
+    }
+    const zip = pick('.zip',['']);
+    const exe = pick('.exe',['-windows-x64','-win-x64','-x64','-windows','']);
+    const record = {tag,file:zip?.name??null,exe:exe?.name??null,
+      zipBytes:zip?.size||0,exeBytes:exe?.size||0};
     const safe = resolve(slug,record);
-    if (!safe) return {tag,file:null};
-    try {
-      const actual = new URL(asset.browser_download_url);
-      const expected = new URL(safe.url);
-      if (actual.origin !== expected.origin || actual.username || actual.password ||
-          decodeURIComponent(actual.pathname).toLowerCase() !== decodeURIComponent(expected.pathname).toLowerCase()) return null;
-    } catch { return null; }
+    if (!safe) return null;
+    for (const [asset,url] of [[zip,safe.url],[exe,safe.windows]]) {
+      if (!asset) continue;
+      try {
+        const actual = new URL(asset.browser_download_url);
+        const expected = new URL(url);
+        if (actual.origin!==expected.origin || actual.username || actual.password ||
+            actual.search || actual.hash ||
+            decodeURIComponent(actual.pathname).toLowerCase()!==decodeURIComponent(expected.pathname).toLowerCase()) return null;
+      } catch { return null; }
+    }
     return record;
   }
 
+  function formatSize(bytes) {
+    if (!bytes) return '';
+    return bytes>=1000000 ? (bytes/1000000).toFixed(1)+' MB' : Math.ceil(bytes/1000)+' KB';
+  }
+
+  function fallback(slug, value) {
+    if (!value || !slug) return null;
+    try {
+      const record=JSON.parse(value);
+      return record.repo===slug.toLowerCase() ? resolve(slug,record) : null;
+    } catch { return null; }
+  }
+
   function entry(slug) {
-    const key = 'portfolio-studio:release:' + slug.toLowerCase();
+    const key = 'portfolio-studio:downloads:' + slug.toLowerCase();
     if (!entries.has(key)) {
       let release = null;
       try { release = resolve(slug, JSON.parse(localStorage.getItem(key))); } catch {}
-      entries.set(key,{key,release,until:0,pending:null,error:''});
+      entries.set(key,{key,release,record:null,until:0,pending:null,error:''});
     }
     return entries.get(key);
   }
@@ -71,6 +106,7 @@ const portfolioReleases = (() => {
       if (!response.ok) throw new Error();
       const record = select(slug, await response.json());
       if (!record) throw new Error();
+      state.record = record;
       state.release = resolve(slug,record);
       state.error = '';
       try { localStorage.setItem(state.key, JSON.stringify(record)); } catch {}
@@ -91,6 +127,10 @@ const portfolioReleases = (() => {
     await state.pending;
     return {release:state.release, error:state.error};
   }
-  return {repository, refresh, current:slug=>entry(slug).release, interval};
+  function snapshot(slug) {
+    const record=entry(slug).record;
+    return record ? JSON.stringify({repo:slug.toLowerCase(),...record}) : '';
+  }
+  return {supportsWindowsDownloads:true, repository, refresh, current:slug=>entry(slug).release, interval, snapshot, fallback, formatSize};
 })();
 if (typeof module !== 'undefined') module.exports = portfolioReleases;

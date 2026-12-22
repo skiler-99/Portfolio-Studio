@@ -36,9 +36,13 @@ The first launch creates `portfolio.js` from `data/starter.json`. The editor wor
 
 ## Track project releases
 
+**New on main** · [See both downloads in a live example](https://skiler-99.github.io/#project/portfolio-studio) · [Configure EXE and ZIP buttons](docs/DOWNLOADS.md)
+
+The latest source adds a Windows EXE beside the ZIP when available, file sizes, release notes, a saved fallback and shareable project URLs. To use these in a new portfolio, [download the main branch](https://github.com/skiler-99/Portfolio-Studio/archive/refs/heads/main.zip) and follow the ZIP instructions. The published v1.0.3 packages still generate ZIP-only project links.
+
 Under **Projects**, paste a public repository URL in **Project URL or GitHub repository**, then enable **Track latest GitHub release**. Try `https://github.com/skiler-99/Portfolio-Studio` or enter your own repository. Choose **Check now** to refresh the result.
 
-Open the project in the preview to check its version badge and download. Save and publish or export the website once. Future stable releases update the project details automatically. Each project can use a different repository. Ordinary project links keep working with tracking off.
+Open the project in the preview to check its version badge and downloads. Save and publish or export the website once. Future stable releases update the project details automatically. Each project can use a different repository. Ordinary project links keep working with tracking off.
 
 ![Example showing the release option and the project download in the live preview](docs/releases.png)
 
@@ -107,7 +111,7 @@ Portfolio-Studio/
 ├── data/
 │   └── starter.json    Sample profile for a new installation
 ├── desktop/            Windows host, build scripts and desktop tests
-├── docs/               User manual and screenshots
+├── docs/               User manual, download guide and screenshots
 ├── editor/             Forms, release controls, uploads, preview and publishing
 ├── server/             Git, import, export and certificate recognition
 ├── shared/
@@ -141,7 +145,7 @@ To change the portfolio design, start with [site/styles.css](site/styles.css) an
 
 [Build and test the Windows desktop app](desktop/README.md). The desktop build uses the same editor source as the ZIP.
 
-[Changelog](CHANGELOG.md) · [Release lookup](site/releases.js) · [Project controls](editor/releases.js)
+[Changelog](CHANGELOG.md) · [Release lookup](site/releases.js) · [Project download rules](docs/DOWNLOADS.md) · [Project controls](editor/releases.js)
 
 [Download the development branch](https://github.com/skiler-99/Portfolio-Studio/archive/refs/heads/main.zip) for changes since the latest release. Run these commands from the folder containing `package.json`. Tests require Git and use temporary repositories.
 

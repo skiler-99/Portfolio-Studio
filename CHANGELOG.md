@@ -1,5 +1,11 @@
 # Portfolio Studio changelog
 
+## Unreleased
+
+- Show separate Windows EXE and ZIP buttons with sizes and release notes. Both links follow the same stable GitHub release.
+- Keep a saved fallback for visitors when the first lookup fails. Open **Projects** and choose **Check now** to refresh the saved metadata.
+- Share a project directly using its title in the address. Review [the new download guide](docs/DOWNLOADS.md) before upgrading an existing template.
+
 ## [v1.0.3](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.3)
 
 ![Portfolio Studio for Windows](docs/v1.0.3.png)

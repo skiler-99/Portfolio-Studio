@@ -150,7 +150,7 @@ function createPublisher(root,remote,branch='main',options={}) {
       // A content-only update cannot install release support on an older site.
       if(base && options.contentOnly && profile.projects.some(p=>p.autoRelease)){
         const scripts=await git(dir,'ls-tree','--name-only','HEAD','--','releases.js');
-        const compatible=scripts.trim() && (await gitFile(dir,'releases.js',256*1024)).includes('portfolioReleases');
+        const compatible=scripts.trim() && (await gitFile(dir,'releases.js',256*1024)).includes('supportsWindowsDownloads');
         if(!compatible)return {base,needsTemplate:true,changes:[]};
       }
       const changes=await stage(root,dir,profile,files,base);

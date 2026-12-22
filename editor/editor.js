@@ -256,6 +256,8 @@ function readProfile(){
       }
       if(key==='projects'){
         if(!record.autoRelease)delete record.autoRelease;
+        else if(portfolioReleases.fallback(portfolioReleases.repository(record.link),row.releaseSnapshot))
+          record.releaseSnapshot=row.releaseSnapshot;
         const extra=fileControls.get(row.elements.namedItem('image')).entries().slice(1);
         if(extra.length)record.screenshots=extra.map(entry=>entry.path);
       }
@@ -437,7 +439,7 @@ function setupPublishing(){
         return;
       }
       if(result.needsTemplate){
-        return show('This site needs release support','The existing site is missing the release script. Review a one-time template update to enable it. Publishing the template can replace custom styles and scripts. Close to keep your site unchanged.','upgrade');
+        return show('This site needs release support','The existing template needs the updated Windows and ZIP download controls. Review a one-time template update to enable it. Publishing the template can replace custom styles and scripts. Close to keep your site unchanged.','upgrade');
       }
       if(!result.changes.length)return done(result.base,false);
       reviewId=result.id;
