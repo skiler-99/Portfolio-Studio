@@ -16,18 +16,6 @@ Windows 10 or 11 · No installer, separate Node.js setup or terminal · Your dra
 
 [Windows desktop screenshot](docs/desktop.png) · [Browser editor screenshot](docs/editor.png)
 
-
-### Troubleshooting “Windows protected your PC”
-
-This EXE is unsigned. [Verify the download](docs/USER-MANUAL.md#windows-protected-your-pc) before opening it. If you trust the source, the checksum matches and your device allows it, select **More info**, check the file name, then choose **Run anyway**.
-
-![SmartScreen shows More info first. The expanded prompt shows the v1.0.4 EXE name, Unknown publisher and Run anyway.](docs/windows-guide.png)
-
-[View the mobile guide](docs/windows-guide-mobile.png) · [Check the EXE’s SHA-256 hash](docs/USER-MANUAL.md#windows-protected-your-pc)
-
-If **Run anyway** is missing or you’re unsure, choose **Don’t run**. Keep SmartScreen enabled. Portfolio Studio runs without administrator access.
-## Start editing
-
 ### Windows desktop app
 
 1. [Verify the EXE](docs/USER-MANUAL.md#windows-protected-your-pc), then double-click it if you trust the download. The first launch unpacks the built-in runtime.
@@ -169,3 +157,14 @@ Run these commands from the folder containing `package.json`. Tests require Git 
 When adding a source file, include it in the bundle list if the distributed editor needs it. Update the test command in [package.json](package.json) when adding a test file.
 
 The sample profile and dashboards are illustrative. The sample portrait is AI-generated. Plus Jakarta Sans is distributed under the [SIL Open Font License](assets/jakarta-LICENSE.txt).
+
+### Troubleshooting “Windows protected your PC”
+
+This EXE is unsigned. [Verify the download](docs/USER-MANUAL.md#windows-protected-your-pc) before opening it. If you trust the source, the checksum matches and your device allows it, select **More info**, check the file name, then choose **Run anyway**.
+
+![SmartScreen shows More info first. The expanded prompt shows the v1.0.4 EXE name, Unknown publisher and Run anyway.](docs/windows-guide.png)
+
+[View the mobile guide](docs/windows-guide-mobile.png) · [Check the EXE’s SHA-256 hash](docs/USER-MANUAL.md#windows-protected-your-pc)
+
+If **Run anyway** is missing or you’re unsure, choose **Don’t run**. Keep SmartScreen enabled. Portfolio Studio runs without administrator access.
+## Start editing
