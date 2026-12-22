@@ -6,16 +6,6 @@ Build a portfolio on your computer, preview it on desktop and mobile, then publi
 
 Windows 10 or 11 · No installer, separate Node.js setup or terminal · Your drafts stay on your computer.
 
-### Troubleshooting “Windows protected your PC”
-
-This EXE is unsigned. [Verify the download](docs/USER-MANUAL.md#windows-protected-your-pc) before opening it. If you trust the source, the checksum matches and your device allows it, select **More info**, check the file name, then choose **Run anyway**.
-
-![SmartScreen shows More info first. The expanded prompt shows the v1.0.4 EXE name, Unknown publisher and Run anyway.](docs/windows-guide.png)
-
-[View the mobile guide](docs/windows-guide-mobile.png) · [Check the EXE’s SHA-256 hash](docs/USER-MANUAL.md#windows-protected-your-pc)
-
-If **Run anyway** is missing or you’re unsure, choose **Don’t run**. Keep SmartScreen enabled. Portfolio Studio runs without administrator access.
-
 ### Other downloads and resources
 
 [Browser editor ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.4/Portfolio-Studio-v1.0.4.zip) for Windows, macOS or Linux with Node.js · [Release notes](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.4) · [SHA256SUMS.txt](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.4/SHA256SUMS.txt)
@@ -26,6 +16,16 @@ If **Run anyway** is missing or you’re unsure, choose **Don’t run**. Keep Sm
 
 [Windows desktop screenshot](docs/desktop.png) · [Browser editor screenshot](docs/editor.png)
 
+
+### Troubleshooting “Windows protected your PC”
+
+This EXE is unsigned. [Verify the download](docs/USER-MANUAL.md#windows-protected-your-pc) before opening it. If you trust the source, the checksum matches and your device allows it, select **More info**, check the file name, then choose **Run anyway**.
+
+![SmartScreen shows More info first. The expanded prompt shows the v1.0.4 EXE name, Unknown publisher and Run anyway.](docs/windows-guide.png)
+
+[View the mobile guide](docs/windows-guide-mobile.png) · [Check the EXE’s SHA-256 hash](docs/USER-MANUAL.md#windows-protected-your-pc)
+
+If **Run anyway** is missing or you’re unsure, choose **Don’t run**. Keep SmartScreen enabled. Portfolio Studio runs without administrator access.
 ## Start editing
 
 ### Windows desktop app
