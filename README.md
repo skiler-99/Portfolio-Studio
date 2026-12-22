@@ -1,3 +1,5 @@
+## Window Protection Troubleshoot Instructions: [![Windows launch help — jump to troubleshooting](docs/windows-launch-help.svg)](#troubleshooting)
+
 # Portfolio Studio
 
 Build a portfolio on your computer, preview it on desktop and mobile, then publish to GitHub Pages or export a site for any static host.
@@ -5,8 +7,6 @@ Build a portfolio on your computer, preview it on desktop and mobile, then publi
 ## [Download Portfolio Studio v1.0.4 for Windows x64 (.exe)](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.4/Portfolio-Studio-v1.0.4-Windows-x64.exe)
 
 Windows 10 or 11 · No installer, separate Node.js setup or terminal · Your drafts stay on your computer.
-
-[![Windows launch help — jump to troubleshooting](docs/windows-launch-help.svg)](#troubleshooting)
 
 ### Other downloads and resources
 
