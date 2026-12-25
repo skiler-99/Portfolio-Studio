@@ -53,3 +53,40 @@ test('an export is self-contained and keeps the original public filenames', asyn
     assert.equal(fs.existsSync(path.join(dir,name)),false,name);
   }
 });
+
+test('classic remains the default and only known layouts are accepted',()=>{
+  const a=require('../site/appearance.js');
+  const target={dataset:{},style:{setProperty(){}}};
+  a.apply(target,profile.appearance);
+  assert.equal(target.dataset.template,'classic');
+  for(const template of ['classic','editorial','spotlight']){
+    const appearance={...profile.appearance,template};
+    assert(require('../server.cjs').validProfile({...profile,appearance}));
+    a.apply(target,appearance);
+    assert.equal(target.dataset.template,template);
+  }
+  assert(!a.valid({...profile.appearance,template:'arbitrary'}));
+});
+test('resume uses plain ordered text and ignores hidden sections, media paths and empty lists',()=>{
+  const {resumeContent,resumeDefinition}=require('../editor/resume.js');
+  const sections=require('../site/sections.js').layout();
+  const draft={...profile,sections,projects:[{...profile.projects[0],result:'Reduced processing time by 20%'}]};
+  const text=()=>resumeDefinition(resumeContent(draft).rows).content.map(line=>line.text).join('\n');
+  assert(text().includes('20%'));
+  assert(text().includes(profile.email));
+  assert(!text().includes('assets/'));
+  assert(!text().includes('Education'));
+  for(const s of sections)if(['projects','contact','home'].includes(s.id))s.visible=false;
+  assert(!text().includes('20%')&&!text().includes(profile.email)&&!text().includes(profile.intro));
+  assert(text().includes(profile.name));
+});
+test('role and framework aliases match offline icons with manual overrides',()=>{
+  const vm=require('node:vm'),ctx={};
+  vm.runInNewContext(fs.readFileSync(path.join(root,'site/art.js'),'utf8'),ctx);
+  for(const [name,key] of Object.entries({'C++':'cplusplus','C#':'csharp','C':'c','React.js':'react','Node.js':'nodedotjs','NextJS':'nextdotjs','Figma':'figma','SQL Server':'mssql','Adobe Photoshop':'photoshop',SEO:'seo','Talent Acquisition':'recruiting'})){
+    assert.equal(ctx.iconKey(name),key);
+    assert(!ctx.logo(name).includes('undefined'));
+  }
+  assert.equal(ctx.iconKey('React',false,'python'),'python');
+  assert(vm.runInNewContext('Object.keys(iconNames).length',ctx)>250);
+});

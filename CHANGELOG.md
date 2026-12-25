@@ -1,5 +1,13 @@
 # Portfolio Studio changelog
 
+## [v1.1.0](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.1.0)
+
+- Show cached public GitHub star counts on project covers independently of release downloads.
+- Add Editorial and Spotlight alongside Classic, with live preview and saved layout selection.
+- [Create a PDF](docs/USER-MANUAL.md#create-a-pdf) locally from visible portfolio sections. Download privately or attach a copy for visitors.
+- Expand the offline icon catalogue to 283 choices and match common aliases across professional roles.
+- Test generated PDFs, offline star lookups, hidden sections and template compatibility.
+
 ## [v1.0.7](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.7)
 
 - Create and restore [dated local backups](docs/USER-MANUAL.md#back-up-and-restore-a-draft) from the editor, including copies saved before older imports.

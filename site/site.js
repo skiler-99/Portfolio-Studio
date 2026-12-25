@@ -19,6 +19,32 @@ const cover=item=>item.image ? `<img class="${item.autoRelease?'release-cover':'
 const badge='<span class="in-progress"><i></i>In progress</span>';
 const dialog=$('#detail');
 
+
+let starTimer;
+function updateCardStars(){
+  clearTimeout(starTimer);
+  if(typeof portfolioStars==='undefined')return;
+  // Wait for typing to pause in the editor before checking a repository.
+  starTimer=setTimeout(()=>{
+    document.querySelectorAll('.project[data-id]').forEach(async card=>{
+      const slug=portfolioReleases.repository(p.projects[card.dataset.id]?.link);
+      if(!slug)return;
+      const count=await portfolioStars.count(slug);
+      if(count===null||!card.isConnected||card.querySelector('.repo-stars'))return;
+      const tag=document.createElement('span');
+      tag.className='repo-stars';
+      tag.title=count.toLocaleString()+' GitHub star'+(count===1?'':'s');
+      tag.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 3 6.4 7 1-5 5 .99 7L12 18l-6.1 3.4 1.1-7-5-5 7-1Z"/></svg>';
+      tag.append(count.toLocaleString());
+      const label=document.createElement('span');
+      label.className='sr-only';
+      label.textContent=count===1?' GitHub star':' GitHub stars';
+      tag.append(label);
+      card.querySelector('.cover').append(tag);
+    });
+  },previewMode?650:0);
+}
+
 // The editor supplies its unsaved profile and temporary file URLs to this same renderer.
 function renderPortfolio(data,files){
   portfolioAppearance.apply(document.documentElement,data.appearance);
@@ -64,6 +90,7 @@ function renderPortfolio(data,files){
           <div class="actions">
             ${primary}
             ${p.resume?external(p.resume,icon('file')+(/\.docx$/i.test(p.resume)?' Download Resume':' View Resume'),'btn outline'):`<button class="btn outline" data-show="resume">${icon('file')} View Resume</button>`}
+            ${/^assets\/[^/]+\.pdf$/i.test(p.resume)?`<a class="btn outline resume-file" href="${safePath(p.resume)}" download="Resume.pdf">${icon('download')} Download PDF</a>`:''}
           </div>
           ${shown("contact")?`<div class="socials">${socialIcons}<a href="${emailLink}" aria-label="Email">${icon('mail')}</a>${p.location?`<span>${icon('pin')}${h(p.location)}</span>`:''}</div>`:''}
         </div>
@@ -124,6 +151,7 @@ function renderPortfolio(data,files){
   <main id="content">${shown('home')?'':`<h1 class="sr-only">${h(document.title)}</h1>`}${content.join('')}</main>
   <footer><div class="wrap">© ${new Date().getFullYear()} ${h(p.name)}<a href="#site">Back to top ${icon('up')}</a></div></footer>`;
 
+  updateCardStars();
   const portrait=files?.get(p.portrait)||p.portrait;
   if(shown('home')){
     if(previousVisual && previousPortrait===portrait){
@@ -375,4 +403,3 @@ if(!previewMode){
   });
   openSharedProject();
 }
-

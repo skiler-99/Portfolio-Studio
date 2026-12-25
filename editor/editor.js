@@ -74,7 +74,19 @@ function setupAppearance(){
     panel.querySelector('#contrast-note').hidden=readable(text,background)===text && readable(accent,background)===accent;
     for(const button of presets.children)button.setAttribute('aria-pressed',button.dataset.color===accent.toLowerCase());
   }
+  const layouts={classic:'Split introduction with floating charts and project cards.',editorial:'Framed portrait with a list of detailed case studies.',spotlight:'Centered introduction with a two-column project gallery.'};
+  for(const button of panel.querySelectorAll('[data-layout]')){
+    button.onclick=()=>{
+      draft.template=button.dataset.layout;
+      sync();
+      changed();
+      form.dispatchEvent(new CustomEvent('layoutchange',{detail:'home'}));
+    };
+  }
   function sync(){
+    const current=draft.template||'classic';
+    for(const button of panel.querySelectorAll('[data-layout]'))button.setAttribute('aria-pressed',button.dataset.layout===current);
+    panel.querySelector('#layout-description').textContent=layouts[current];
     form.elements.theme.value=draft.theme;
     for(const [key,{picker,hex}] of Object.entries(colors)){
       picker.value=draft[draft.theme][key];
@@ -152,8 +164,9 @@ function setupAppearance(){
   return ()=>structuredClone(draft);
 }
 const readAppearance=setupAppearance();
-for(const value of ['Python','SQL','MySQL','PostgreSQL','Excel','Power BI','Tableau','Pandas','NumPy','Matplotlib','Seaborn','Streamlit','Scikit-learn','Jupyter','Google Sheets','R','Git','GitHub','AWS','Statistics','Machine Learning','Data Visualization']){
-  document.querySelector('#skill-names').append(new Option(value,value));
+const suggestedSkills=new Set([...Object.values(iconNames),'Machine Learning','Data Visualization','Communication','Leadership','Data Analysis','Seaborn','SQL Server','React Native','PySpark','Google Cloud Platform','Amazon Web Services']);
+for(const name of [...suggestedSkills].sort((a,b)=>a.localeCompare(b))){
+  document.querySelector('#skill-names').append(new Option(name,name));
 }
 function addRecord(key,item,parent,before){
   const [,fields,singular]=groups[key];
@@ -445,7 +458,7 @@ function setupPublishing(){
         return;
       }
       if(result.needsTemplate){
-        return show('This site needs release support','The existing template needs the updated Windows and ZIP download controls. Review a one-time template update to enable it. Publishing the template can replace custom styles and scripts. Close to keep your site unchanged.','upgrade');
+        return show('Review a template update','The current site does not support the selected layout or release downloads. Review a one-time update to enable these features. Publishing the template can replace custom styles and scripts. Close to keep your site unchanged.','upgrade');
       }
       if(!result.changes.length)return done(result.base,false);
       reviewId=result.id;

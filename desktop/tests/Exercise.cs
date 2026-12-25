@@ -21,6 +21,11 @@ internal sealed partial class Studio {
             window.probe='pending';
             (async()=>{
                 if(!await portfolioStudio.ready)throw Error('No backend');
+                document.querySelector('#create-resume').click();
+                for(let i=0;i<100&&!document.querySelector('#resume-download').href;i++)await new Promise(resolve=>setTimeout(resolve,80));
+                const pdf=document.querySelector('#resume-download');
+                if(!pdf.href||!pdf.href.startsWith('blob:'))throw Error('PDF builder');
+                document.querySelector('#resume-close').click();
                 if(!await saveChanges()) throw Error(saveStatus.innerText);
                 if(!document.querySelector('#portfolio-preview').contentDocument.querySelector('#home'))throw Error('preview');
                 const r=await fetch('/api/studio/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({profile:saved,path:"+new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(Program.Home)+@"})});
@@ -36,7 +41,7 @@ internal sealed partial class Studio {
             if(result!="\"pending\"")break;
         }
         if(result!="\"pass\"")throw new Exception("Editor test "+result);
-        File.AppendAllText(log,"Save, preview and export passed\n");
+        File.AppendAllText(log,"PDF creation, save, preview and export passed\n");
         Close();
     }
 }

@@ -33,7 +33,7 @@ function uploadControl(input,field,title,item){
   box.append(header,hint);
   const cropEditor=field==='portrait'?createCropEditor(box,item):null;
   box.append(list,alert,manual);
-  if(field==='resume')box.append(create('small','Leave empty to generate a résumé from your profile.'));
+  if(field==='resume')box.append(create('small','Use Create PDF résumé above to build and attach a copy from your profile.'));
   let entries=[item[field],...(multiple?item.screenshots||[]:[])].filter(Boolean).map(path=>({path}));
   function release(entry){
     if(entry?.preview)URL.revokeObjectURL(entry.preview);
@@ -148,6 +148,13 @@ function uploadControl(input,field,title,item){
   fileControls.set(input,{
     cropEditor,
     entries:()=>entries,
+    attachPdf(file){
+      if(field!=='resume'||file.type!=='application/pdf'||file.size>profileFile.maxFile)return;
+      entries.forEach(release);
+      entries=[{file,path:'assets/resume-'+crypto.randomUUID()+'.pdf',preview:URL.createObjectURL(file)}];
+      manual.open=false;
+      sync();
+    },
     committed(){
       for(const entry of entries){
         release(entry);

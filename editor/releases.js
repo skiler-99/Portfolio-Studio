@@ -17,6 +17,9 @@ function setupProjectRelease(row, item) {
   const button = create('button','Check now');
   button.type = 'button';
   box.append(label,button,hint);
+  const stars=create('small','Public GitHub repository links show star counts automatically, even with release tracking off.');
+  stars.style.gridColumn='1 / -1';
+  box.append(stars);
   row.append(box);
   let timer, revision = 0;
   const guide = 'Enter a public repository URL above, such as https://github.com/owner/project.';

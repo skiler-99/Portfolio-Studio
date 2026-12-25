@@ -1,8 +1,8 @@
 # Portfolio Studio user manual
 
-**Portfolio Studio v1.0.7** · [Overview](../README.md) · [Changelog](../CHANGELOG.md) · [Release files](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.7)
+**Portfolio Studio v1.1.0** · [Overview](../README.md) · [Changelog](../CHANGELOG.md) · [Release files](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.1.0)
 
-Choose **[Windows EXE](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.7/Portfolio-Studio-v1.0.7-Windows-x64.exe)** for a desktop window or **[Browser ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.7/Portfolio-Studio-v1.0.7.zip)** for a browser session on Windows, macOS or Linux. Both use the same portfolio format. You can edit and export without a GitHub account.
+Choose **[Windows EXE](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.1.0/Portfolio-Studio-v1.1.0-Windows-x64.exe)** for a desktop window or **[Browser ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.1.0/Portfolio-Studio-v1.1.0.zip)** for a browser session on Windows, macOS or Linux. Both use the same portfolio format. You can edit and export without a GitHub account.
 
 [Start](#start-the-editor) · [Upgrade](#upgrade-an-existing-installation) · [Edit](#edit-your-portfolio) · [Track releases](#track-github-releases) · [Check your work](#check-your-work) · [Export](#export-a-website) · [GitHub sign-in](#sign-in-and-switch-accounts) · [Publish](#publish-on-github-pages) · [Troubleshooting](#troubleshooting)
 
@@ -10,7 +10,7 @@ Choose **[Windows EXE](https://github.com/skiler-99/Portfolio-Studio/releases/do
 
 ### Windows desktop app
 
-1. Save **[Portfolio-Studio-v1.0.7-Windows-x64.exe](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.7/Portfolio-Studio-v1.0.7-Windows-x64.exe)** on a Windows 10 or 11 x64 PC. [Verify the download](#windows-protected-your-pc) before opening it. Only continue if you trust the source and your device allows it.
+1. Save **[Portfolio-Studio-v1.1.0-Windows-x64.exe](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.1.0/Portfolio-Studio-v1.1.0-Windows-x64.exe)** on a Windows 10 or 11 x64 PC. [Verify the download](#windows-protected-your-pc) before opening it. Only continue if you trust the source and your device allows it.
 2. Double-click the EXE. Allow a few seconds on first launch. The app opens its own editor window and starts a private local server. No separate Node.js installation, terminal or fixed port is needed.
 3. On a fresh account, replace Alex Morgan’s sample details or [import your existing work](#upgrade-an-existing-installation). Choose **Save changes**. Select **View saved portfolio** to open a separate preview window.
 4. Close the main window with **X** or **Alt+F4**. Choose **Yes** to save pending edits, **No** to discard them or **Cancel** to keep editing. Let any active operation finish. Closing the main window stops the server.
@@ -21,7 +21,7 @@ Choose **[Windows EXE](https://github.com/skiler-99/Portfolio-Studio/releases/do
 
 ### Browser editor from the ZIP
 
-[Download the browser ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.7/Portfolio-Studio-v1.0.7.zip). This version keeps its own draft in the extracted folder.
+[Download the browser ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.1.0/Portfolio-Studio-v1.1.0.zip). This version keeps its own draft in the extracted folder.
 
 1. Extract the entire ZIP into a folder you can write to. Open the folder containing `server.cjs`. Keep the subfolders together.
 2. Install [Node.js LTS](https://nodejs.org/en/download) if needed. You can skip package installation.
@@ -54,6 +54,23 @@ Open **Profile & contact**. Replace the sample name, title, introduction and ema
 - **Photo** — select **Choose file**. Under **Crop & position**, zoom in and drag the image until your face is centered. Check both preview sizes. **Reset crop** restores the original framing.
 - **Résumé** — attach a PDF or DOCX. Open it from the saved website to verify it is the right file. The editor does not rewrite the document when you edit your profile.
 
+### Choose a layout
+
+Open **Appearance & templates**. **Classic** keeps the original split introduction. **Editorial** frames your photo beside your introduction and gives each project a wide row. **Spotlight** centers the introduction above a gallery. Check both preview sizes and select **Save changes**. Your colors, fonts and section choices carry over.
+
+[Editorial example](editorial.png) · [Spotlight example](spotlight.png)
+
+### Create a PDF
+
+1. Fill in your profile, skills, work history, education, certificates and projects. Add dates and specific outcomes you can substantiate. Remove unused example entries.
+2. Select **Create PDF résumé** above the section list. Check the text and suggestions. Your name and role always appear. Hidden sections are omitted, so keep Contact visible to include email and phone.
+3. Choose **Download PDF** for a private copy. This does not replace an uploaded résumé or change your website. If your writing system needs a different font, choose **Print / Save PDF** and use the system PDF option. Review the preview and turn off browser headers and footers.
+4. To share the file, choose **Attach to portfolio** or **Replace attached résumé**, then **Save changes**. Publish or export the website. Visitors can view and download the attached PDF in the introduction. Generate a new copy after important edits. Already shared files may remain accessible.
+
+The single-column PDF uses selectable text, standard headings and no portrait or skill graphics. Tailor the wording to each job. No format guarantees an applicant tracking system score.
+
+![Reviewing a demo profile before downloading a PDF](resume.png)
+
 ### Skills, projects and experience
 
 1. In **Skills & tools**, add a skill and describe how you used it. Check the automatic icon or select one from **Skill icon**.
@@ -61,6 +78,14 @@ Open **Profile & contact**. Replace the sample name, title, introduction and ema
 3. Describe your approach and findings. For an unfinished project, enable **In progress** and describe your next steps. Paste the repository or demo link in **Project URL or GitHub repository**.
 4. Click **Add screenshots** and select one or more images. The first image is the cover. Use **Set cover** to change it. Open the project in the preview to check its gallery.
 5. In **Experience** and **Education**, enter a title, organization, dates and a description. Remove unused sample entries.
+
+Start typing a tool or framework, such as React, C++, Figma, Kubernetes or PostgreSQL. The icon picker recognizes common aliases. Use the menu to override the automatic icon. Some skills use letter badges.
+
+### GitHub star counts
+
+Paste a complete repository link such as `https://github.com/example/project`. Star counts work independently of release tracking. The preview and website request public counts from GitHub without a token. Counts can include zero. Browsers reuse a count for 15 minutes and can keep the previous value if a request fails. A badge stays hidden when no count is available. Ordinary website links work without a badge.
+
+Older hosted sites need the updated site scripts and styles. Back up custom changes before selecting **Also update the site template** or uploading a fresh export. A profile-only update cannot install the new renderer.
 
 ### Track GitHub releases
 
@@ -225,14 +250,14 @@ For later updates, reopen the desktop app or the same ZIP folder, check the conn
 | The ZIP editor’s local page will not open. | Check that the server is running. Use the address printed in the terminal. Close an older server using the same port. |
 | Export or GitHub controls are unavailable in the ZIP. | Start the server and open the editor through the local address. Opening the HTML file directly limits these features. |
 | A save is rejected. | Check required fields, file types and sizes. If another tab saved first, copy your unsaved text before reloading. |
-| The Windows download is missing. | Update the site template with v1.0.7, upload a matching Windows EXE to the latest stable release and review the [file naming guide](DOWNLOADS.md). |
+| The Windows download is missing. | Update the site template with v1.1.0, upload a matching Windows EXE to the latest stable release and review the [file naming guide](DOWNLOADS.md). |
 | The project has no download. | Confirm tracking is enabled, the repository is public and the project has a stable GitHub release. Choose **Check now**. On an older site, install the updated template. |
 | A certificate badge is missing. | Confirm the link opens without signing in. Try **Detect** again or enter the details manually. |
 | The branch changed or the review expired. | For an expired review, start a new review. For a changed branch, export your draft, reopen the latest site and reconcile your edits before publishing. |
 | The live site still looks old. | Check the selected branch, Pages source and deployment status. Reload the public site after deployment completes. |
 | You imported the wrong site. | Choose **Backups**, restore the earlier copy and use **Reconnect local draft** to link it to an existing Studio site. |
 
-Keep a separate export before replacing or deleting an editor installation. To share the editing tool with someone else, send the [public release](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.7) so they start with a clean profile.
+Keep a separate export before replacing or deleting an editor installation. To share the editing tool with someone else, send the [public release](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.1.0) so they start with a clean profile.
 
 ### Windows protected your PC
 
@@ -240,23 +265,23 @@ Keep a separate export before replacing or deleting an editor installation. To s
 
 Portfolio Studio runs without administrator access. Keep SmartScreen enabled.
 
-![Windows SmartScreen for Portfolio Studio v1.0.7. Select More info to check the file name and publisher before deciding whether to run the EXE.](windows-guide.png)
+![Windows SmartScreen for Portfolio Studio v1.1.0. Select More info to check the file name and publisher before deciding whether to run the EXE.](windows-guide.png)
 
 [View the mobile guide](windows-guide-mobile.png)
 
 #### Verify the EXE before opening it
 
-Microsoft Defender SmartScreen can show **Windows protected your PC** when an app is unfamiliar. Portfolio Studio v1.0.7 is unsigned, so Windows cannot confirm its publisher. [How SmartScreen checks app reputation](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation).
+Microsoft Defender SmartScreen can show **Windows protected your PC** when an app is unfamiliar. Portfolio Studio v1.1.0 is unsigned, so Windows cannot confirm its publisher. [How SmartScreen checks app reputation](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation).
 
 1. Select **More info** to review the file name and publisher. Choose **Don’t run** to close the prompt while you check the download. Leave SmartScreen enabled.
-2. Visit the [official v1.0.7 release](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.7). Confirm you are on the official Portfolio Studio release page. Open [SHA256SUMS.txt](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.7/SHA256SUMS.txt) and find the line for the Windows EXE.
+2. Visit the [official v1.1.0 release](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.1.0). Confirm you are on the official Portfolio Studio release page. Open [SHA256SUMS.txt](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.1.0/SHA256SUMS.txt) and find the line for the Windows EXE.
 3. In File Explorer, open the folder containing the EXE. Type `powershell` in the address bar and press Enter. Run this read-only check.
 
 ```powershell
-Get-FileHash -LiteralPath '.\Portfolio-Studio-v1.0.7-Windows-x64.exe' -Algorithm SHA256 | Format-List Hash
+Get-FileHash -LiteralPath '.\Portfolio-Studio-v1.1.0-Windows-x64.exe' -Algorithm SHA256 | Format-List Hash
 ```
 
 4. Compare all 64 characters with the EXE entry. Letter case does not matter. A match confirms the file matches the release. It cannot verify the publisher or guarantee safety. Scan the file with Microsoft Defender.
-5. If the hash differs, the source is unclear or you see a malware alert, **do not run the file**. If your device blocks unsigned software, contact your administrator. You can also use the [browser editor ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.7/Portfolio-Studio-v1.0.7.zip) with Node.js where permitted. Verify the ZIP against its own checksum before extracting it.
+5. If the hash differs, the source is unclear or you see a malware alert, **do not run the file**. If your device blocks unsigned software, contact your administrator. You can also use the [browser editor ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.1.0/Portfolio-Studio-v1.1.0.zip) with Node.js where permitted. Verify the ZIP against its own checksum before extracting it.
 
-6. Only if you trust the source, the hash matches, the scan is clear and your device allows it, reopen the EXE. Choose **More info** and confirm the name is `Portfolio-Studio-v1.0.7-Windows-x64.exe`. This unsigned build shows **Unknown publisher**. Choose **Run anyway** to open the editor. If that option is missing or you’re unsure, select **Don’t run**.
+6. Only if you trust the source, the hash matches, the scan is clear and your device allows it, reopen the EXE. Choose **More info** and confirm the name is `Portfolio-Studio-v1.1.0-Windows-x64.exe`. This unsigned build shows **Unknown publisher**. Choose **Run anyway** to open the editor. If that option is missing or you’re unsure, select **Don’t run**.

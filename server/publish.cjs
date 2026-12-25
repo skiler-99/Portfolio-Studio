@@ -151,6 +151,13 @@ function createPublisher(root,remote,branch='main',options={}) {
       const base=await openBranch(dir,remote,branch);
       if(Object.hasOwn(options,'head') && options.head!==base)
         throw new PublishError('This branch changed since you connected. Export your draft, then reopen the repository to review the latest version.',409);
+      // A content-only update cannot activate a layout on an older renderer.
+      if(base && options.contentOnly && ['editorial','spotlight'].includes(profile.appearance?.template)){
+        const files=(await git(dir,'ls-tree','--name-only','HEAD','--','appearance.js','styles.css')).trim().split('\n');
+        if(files.length!==2||!(await gitFile(dir,'appearance.js',256*1024)).includes('dataset.template')
+          ||!(await gitFile(dir,'styles.css',1024*1024)).includes('data-template='+profile.appearance.template))
+          return {base,needsTemplate:true,changes:[]};
+      }
       // A content-only update cannot install release support on an older site.
       if(base && options.contentOnly && profile.projects.some(p=>p.autoRelease)){
         const scripts=await git(dir,'ls-tree','--name-only','HEAD','--','releases.js');

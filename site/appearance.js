@@ -8,6 +8,7 @@ const portfolioAppearance=(()=>{
     georgia:['Georgia','Georgia, "Times New Roman", serif'],
     times:['Times New Roman','"Times New Roman", Times, serif']
   };
+  const templates=['classic','editorial','spotlight'];
   const defaults={
     theme:'light',headingFont:'jakarta',bodyFont:'jakarta',
     light:{accent:'#2261f6',background:'#ffffff',text:'#101c34'},
@@ -16,7 +17,8 @@ const portfolioAppearance=(()=>{
   function valid(value){
     const palette=p=>p && Object.keys(p).length===3 && ['accent','background','text'].every(
       key=>typeof p[key]==='string' && /^#[a-f\d]{6}$/i.test(p[key]));
-    return Boolean(value && Object.keys(value).length===5 && ['light','dark'].includes(value.theme)
+    return Boolean(value && (Object.keys(value).length===5&&!Object.hasOwn(value,'template')
+      || Object.keys(value).length===6&&templates.includes(value.template)) && ['light','dark'].includes(value.theme)
       && [value.headingFont,value.bodyFont].every(key=>typeof key==='string' && Object.hasOwn(fonts,key))
       && palette(value.light) && palette(value.dark));
   }
@@ -60,8 +62,9 @@ const portfolioAppearance=(()=>{
       'heading-font':fonts[settings.headingFont][1],'body-font':fonts[settings.bodyFont][1]
     };
     root.dataset.theme=settings.theme;
+    root.dataset.template=settings.template||'classic';
     for(const [key,val] of Object.entries(vars))root.style.setProperty('--'+key,val);
   }
-  return {fonts,defaults,valid,apply,readable};
+  return {fonts,templates,defaults,valid,apply,readable};
 })();
 if(typeof module!=='undefined')module.exports=portfolioAppearance;

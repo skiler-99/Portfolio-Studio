@@ -13,7 +13,7 @@ const {PublishError}=require('./server/publish.cjs');
 const {createStudio}=require('./server/studio.cjs');
 
 const publicFiles = new Set(['index.html', 'editor.html', 'site/styles.css', 'editor/editor.css','site/appearance.js','site/sections.js','editor/section-editor.js',
-  'portfolio.js', 'shared/profile-file.js', 'site/art.js', 'site/dashboards.js', 'site/releases.js','editor/releases.js','site/site.js', 'editor/editor.js','editor/uploads.js','editor/crop-editor.js','editor/preview.js','editor/credentials.js','editor/studio.js','editor/studio.css']);
+  'portfolio.js', 'shared/profile-file.js', 'site/art.js', 'site/dashboards.js', 'site/releases.js','editor/releases.js','site/site.js', 'editor/editor.js','editor/uploads.js','editor/crop-editor.js','editor/preview.js','editor/credentials.js','editor/studio.js','editor/studio.css','editor/resume.js','editor/vendor/pdfmake.min.js','editor/vendor/vfs_fonts.js']);
 const types = {
   '.html':'text/html; charset=utf-8', '.css':'text/css', '.js':'text/javascript',
   '.woff2':'font/woff2', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg',

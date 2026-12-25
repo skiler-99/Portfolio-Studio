@@ -151,3 +151,28 @@ test('untrusted links cannot be used for executable downloads',async()=>{
     assert.equal((await f.refresh(slug)).release,null);
   }
 });
+
+test('stars include zero, share requests, refresh and keep the previous count when offline',async()=>{
+  const storage=new Map(),f=fixture(storage);
+  f.response={stargazers_count:0};
+  assert.deepEqual(await Promise.all([f.stars.count(slug),f.stars.count(slug.toLowerCase())]),[0,0]);
+  assert.equal(f.requests.length,1);
+  assert.equal(f.requests[0].options.credentials,'omit');
+  assert.equal(f.requests[0].url,'https://api.github.com/repos/'+slug.toLowerCase());
+  assert.equal(await fixture(storage).stars.count(slug),0);
+  f.advance();f.advance();f.advance();
+  f.response={stargazers_count:202};
+  assert.equal(await f.stars.count(slug),202);
+  f.advance();f.advance();f.advance();f.offline=true;
+  assert.equal(await f.stars.count(slug),202);
+  assert.equal(await f.stars.count('example/no-data'),null);
+});
+test('star requests ignore invalid links and malformed counts',async()=>{
+  const f=fixture();
+  for(const id of ['../x','a/b?token=x','a/b/stars','https://example.com/a'])assert.equal(await f.stars.count(id),null);
+  assert.equal(f.requests.length,0);
+  for(const [i,val] of [-1,null,1.2,'5'].entries()){
+    f.response={stargazers_count:val};
+    assert.equal(await f.stars.count('example/repo'+i),null);
+  }
+});

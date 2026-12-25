@@ -134,3 +134,41 @@ const portfolioReleases = (() => {
   return {supportsWindowsDownloads:true, repository, refresh, current:slug=>entry(slug).release, interval, snapshot, fallback, formatSize};
 })();
 if (typeof module !== 'undefined') module.exports = portfolioReleases;
+
+// Cache counts separately from releases. No account, token or profile data is sent.
+const portfolioStars=(()=>{
+  const cache=new Map(),ttl=15*60*1000;
+  const valid=n=>Number.isSafeInteger(n)&&n>=0;
+  async function count(slug){
+    if(!slug||portfolioReleases.repository('https://github.com/'+slug)!==slug)return null;
+    slug=slug.toLowerCase();
+    const key='studio:stars:'+slug;
+    if(!cache.has(slug)){
+      let saved;
+      try{saved=JSON.parse(localStorage.getItem(key))}catch{}
+      const fresh=valid(saved?.count)&&valid(saved.time)&&saved.time<=Date.now();
+      cache.set(slug,{count:fresh?saved.count:null,until:fresh?saved.time+ttl:0});
+    }
+    const entry=cache.get(slug);
+    if(entry.pending)return entry.pending;
+    if(entry.until>Date.now())return entry.count;
+    entry.pending=(async()=>{
+      const controller=new AbortController();
+      const timer=setTimeout(()=>controller.abort(),7500);
+      try{
+        const r=await fetch('https://api.github.com/repos/'+slug,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+        if(!r.ok)throw Error();
+        const data=await r.json();
+        if(data.private||!valid(data.stargazers_count))throw Error();
+        entry.count=data.stargazers_count;
+        entry.until=Date.now()+ttl;
+        try{localStorage.setItem(key,JSON.stringify({time:Date.now(),count:entry.count}))}catch{}
+      }catch{entry.until=Date.now()+5*60*1000}
+      finally{clearTimeout(timer)}
+      return entry.count;
+    })().finally(()=>{entry.pending=null});
+    return entry.pending;
+  }
+  return {count};
+})();
+if(typeof module!=='undefined')module.exports.stars=portfolioStars;

@@ -6,19 +6,26 @@
 
 Build a portfolio on your computer, preview it on desktop and mobile, then publish to GitHub Pages or export a site for any static host.
 
-## [Download Portfolio Studio v1.0.7 for Windows x64 (.exe)](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.7/Portfolio-Studio-v1.0.7-Windows-x64.exe)
+## [Download Portfolio Studio v1.1.0 for Windows x64 (.exe)](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.1.0/Portfolio-Studio-v1.1.0-Windows-x64.exe)
 
 Windows 10 or 11 · No installer, separate Node.js setup or terminal · Your drafts stay on your computer.
 
 ### Other downloads and resources
 
-[Browser editor ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.7/Portfolio-Studio-v1.0.7.zip) for Windows, macOS or Linux with Node.js · [Release notes](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.0.7) · [SHA256SUMS.txt](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.7/SHA256SUMS.txt)
+[Browser editor ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.1.0/Portfolio-Studio-v1.1.0.zip) for Windows, macOS or Linux with Node.js · [Release notes](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.1.0) · [SHA256SUMS.txt](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.1.0/SHA256SUMS.txt)
 
 [User manual](docs/USER-MANUAL.md) · [Upgrade an existing installation](docs/USER-MANUAL.md#upgrade-an-existing-installation)
 
-![Portfolio Studio v1.0.7 tour with the Windows editor, mobile preview, private sign-in and GitHub access check](docs/portfolio-studio.gif)
+![Portfolio Studio v1.1.0 tour with the Windows editor, mobile preview, private sign-in and GitHub access check](docs/portfolio-studio.gif)
 
-**New in v1.0.7** · [Create and restore backups](docs/USER-MANUAL.md#back-up-and-restore-a-draft) in the editor. Use **Ctrl+S** or **Cmd+S** to save locally.
+### New in v1.1.0
+
+- Switch between **Classic**, [Editorial](docs/editorial.png) and [Spotlight](docs/spotlight.png) in **Appearance & templates**.
+- [Build a résumé](docs/USER-MANUAL.md#create-a-pdf) from your profile. Download a private PDF or attach a copy for visitors.
+- Show GitHub stars on project cards just by entering a public repository link.
+- Find tools, languages, frameworks and professional skills in the expanded offline icon picker.
+
+[Preview the résumé builder](docs/resume.png) · [Back up a draft](docs/USER-MANUAL.md#back-up-and-restore-a-draft)
 
 [Windows desktop screenshot](docs/desktop.png) · [Browser editor screenshot](docs/editor.png)
 
@@ -34,7 +41,7 @@ The window uses [Microsoft Edge WebView2](https://developer.microsoft.com/micros
 
 ### Browser editor ZIP
 
-1. [Download Portfolio Studio (ZIP)](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.0.7/Portfolio-Studio-v1.0.7.zip), extract it and open the folder containing `server.cjs`. Keep it in a writable location.
+1. [Download Portfolio Studio (ZIP)](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.1.0/Portfolio-Studio-v1.1.0.zip), extract it and open the folder containing `server.cjs`. Keep it in a writable location.
 2. Install [Node.js LTS](https://nodejs.org/en/download) if needed. There are no packages to install.
 3. On Windows, double-click **Start Editor.cmd**. On macOS or Linux, run `node server.cjs` from the extracted folder. Open [the local editor](http://127.0.0.1:4180/editor.html) and keep the terminal open.
 4. Replace Alex Morgan's sample details, projects and photo. Use **Save changes** to save on this computer. Open [the saved site](http://127.0.0.1:4180/) or check the live preview. Stop the editor with Ctrl+C.
@@ -110,7 +117,7 @@ The editor expects the JSON data assignment in `portfolio.js` used by this templ
 
 ## Privacy and distribution
 
-Release tracking is optional. The editor and visitors’ browsers contact GitHub’s public API for enabled repositories without sending a token. Each browser can store the last successful version and asset name per repository. GitHub access limits or outages can delay a refresh. [See the release lookup details](docs/USER-MANUAL.md#what-visitors-receive).
+PDF generation runs on your device. Each visible GitHub project card checks the public repository's star count without an account and caches it for 15 minutes. Release tracking is optional. The editor and visitors’ browsers contact GitHub’s public API for enabled repositories without sending a token. Each browser can store the last successful version and asset name per repository. GitHub access limits or outages can delay a refresh. [See the release lookup details](docs/USER-MANUAL.md#what-visitors-receive).
 
 Each ZIP folder has its own draft. The Windows app saves under `%LOCALAPPDATA%\Portfolio Studio Desktop\Workspace`. Use separate Windows accounts for separate desktop users. Keep the editor on your own computer. Do not expose the local server to the internet. Public profiles include hidden section data and referenced files. Inspect documents and remove private information before sharing. Certificate lookups contact the selected provider. Git Credential Manager handles sign-in. Studio keeps your sign-in in memory for this editor session. **Sign out of Studio** clears it. The repository destination and draft stay local. Browser and OS Git sessions are separate.
 
@@ -158,6 +165,10 @@ Portfolio-Studio/
 
 To change the portfolio design, start with [site/styles.css](site/styles.css) and [site/site.js](site/site.js). For the editing interface, see [editor/editor.js](editor/editor.js) and [editor/preview.js](editor/preview.js). The [publishing module](server/publish.cjs) controls which files reach the website.
 
+## Included libraries
+
+The local editor includes [pdfmake 0.3.16](editor/vendor/pdfmake-LICENSE.txt) and [Roboto](editor/vendor/Roboto-LICENSE.txt) for PDF creation. The icon catalogue includes [Simple Icons 16.41.0](editor/vendor/simple-icons-LICENSE.md) paths and custom monograms. Brand names belong to their respective owners.
+
 ## Development
 
 [Build and test the Windows desktop app](desktop/README.md). The desktop build uses the same editor source as the ZIP.
@@ -186,7 +197,7 @@ Check the **@username** in **Manage GitHub**. Choose **Switch account** if neede
 
 This EXE is unsigned. [Verify the download](docs/USER-MANUAL.md#windows-protected-your-pc) before opening it. If you trust the source, the checksum matches and your device allows it, select **More info**, check the file name, then choose **Run anyway**.
 
-![SmartScreen shows More info first. The expanded prompt shows the v1.0.7 EXE name, Unknown publisher and Run anyway.](docs/windows-guide.png)
+![SmartScreen shows More info first. The expanded prompt shows the v1.1.0 EXE name, Unknown publisher and Run anyway.](docs/windows-guide.png)
 
 [View the mobile guide](docs/windows-guide-mobile.png) · [Check the EXE’s SHA-256 hash](docs/USER-MANUAL.md#windows-protected-your-pc)
 
