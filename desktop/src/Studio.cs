@@ -12,7 +12,7 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 [assembly:AssemblyTitle("Portfolio Studio")]
 [assembly:AssemblyProduct("Portfolio Studio Desktop")]
-[assembly:AssemblyVersion("1.2.0.0")]
+[assembly:AssemblyVersion("1.2.1.0")]
 
 internal static class Program {
     public static string Home,Runtime;

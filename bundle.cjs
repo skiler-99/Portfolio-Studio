@@ -7,7 +7,7 @@ const files=[
   'desktop/README.md','desktop/Build.ps1','desktop/Dependencies.ps1','desktop/.gitignore',
   'desktop/src/prepare.cjs','desktop/src/desktop.cjs','desktop/src/portable-git.cjs','desktop/src/Studio.cs','desktop/src/Studio.ico','desktop/src/app.manifest',
   'desktop/tests/Exercise.cs','desktop/tests/Git.cjs','desktop/tests/Smoke.ps1','desktop/tests/Window.ps1',
-  'docs/sharing.png','docs/orbit.png','docs/orbit-dark.png','docs/mobile.png','docs/pages.png','docs/editor.png','docs/editorial.png','docs/spotlight.png','docs/resume.png','docs/backups.png','docs/github.png','docs/github-signin.png','docs/windows-guide.png','docs/windows-guide-mobile.png','docs/windows-launch-help.svg',
+  'docs/appearance.png','docs/sharing.png','docs/orbit.png','docs/orbit-dark.png','docs/mobile.png','docs/pages.png','docs/editor.png','docs/editorial.png','docs/spotlight.png','docs/resume.png','docs/backups.png','docs/github.png','docs/github-signin.png','docs/windows-guide.png','docs/windows-guide-mobile.png','docs/windows-launch-help.svg',
   'assets/mark.svg','assets/portrait.png','assets/jakarta.woff2','assets/jakarta-LICENSE.txt',
   'site/appearance.js','site/art.js','site/dashboards.js','site/sections.js','site/releases.js','site/site.js','site/styles.css','index.html',
   'editor/resume.js','editor/vendor/simple-icons-LICENSE.md',

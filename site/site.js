@@ -525,7 +525,9 @@ function styleAction(data){
     console:p.skills.length?['Run stack',()=>deck(p.skills,s=>'› '+s.name+'  /  '+(s.details||'Skill '+step))]:['Show role',()=>{notes.textContent='› '+p.role}],
     blueprint:['Show dimensions',()=>toggle('dimensioned','Hide dimensions')],
     prism:['Try a new palette',()=>{
-      const shade=['#ae2775','#2564e0','#047d73','#7238b1'][step++%4];
+      const page=document.documentElement;
+      const options=portfolioAppearance.suggestions('prism',page.dataset.theme);
+      const shade=portfolioAppearance.readable(options[++step%options.length],page.style.getPropertyValue('--page'));
       root.style.setProperty('--swatch',shade);
       notes.textContent=shade;
     }],

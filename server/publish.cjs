@@ -174,6 +174,17 @@ function createPublisher(root,remote,branch='main',options={}) {
       const base=await openBranch(dir,remote,branch);
       if(Object.hasOwn(options,'head') && options.head!==base)
         throw new PublishError('This branch changed since you connected. Export your draft, then reopen the repository to review the latest version.',409);
+      // Older renderers reject the additional palettes field and silently fall back to Classic.
+      if(base && options.contentOnly && profile.appearance?.palettes){
+        const script=await git(dir,'ls-tree','--name-only','HEAD','--','appearance.js');
+        if(!script.trim()||!(await gitFile(dir,'appearance.js',256*1024)).includes('templatePalettes')){
+          if(profile.appearance.template!=='classic'||Object.keys(profile.appearance.palettes).length)
+            return {base,needsTemplate:true,changes:[]};
+          // Preserve content-only edits on existing Classic sites with no inactive palettes.
+          profile.appearance={...profile.appearance};
+          delete profile.appearance.palettes;
+        }
+      }
       // A content-only update cannot activate a layout on an older renderer.
       if(base && options.contentOnly && profile.appearance?.template && profile.appearance.template!=='classic'){
         const files=(await git(dir,'ls-tree','--name-only','HEAD','--','appearance.js','styles.css')).trim().split('\n');

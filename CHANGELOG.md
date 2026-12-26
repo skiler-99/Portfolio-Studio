@@ -1,5 +1,13 @@
 # Portfolio Studio changelog
 
+## [v1.2.1](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.2.1)
+
+- Give all 15 layouts their own light and dark palettes and six matching accent suggestions per mode.
+- Save custom colors per layout and mode. Show the current palette in template thumbnails, and reset colors separately from shared fonts.
+- Keep hero backgrounds, text, buttons and portrait decorations in sync with the palette. Clear temporary Prism colors when the preview changes.
+- Center close icons and make **Back to portfolio** easier to find in the résumé builder.
+- Preserve older custom colors on the active layout. Offer a one-time template review when an older site cannot render the saved palettes.
+
 ## [v1.2.0](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.2.0)
 
 - Add Quick find, direct section links, collapsible and reorderable entries, and a theme switch beside Live preview.

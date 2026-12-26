@@ -1,8 +1,8 @@
 # Portfolio Studio user manual
 
-**Portfolio Studio v1.2.0** · [Overview](../README.md) · [Changelog](../CHANGELOG.md) · [Release files](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.2.0)
+**Portfolio Studio v1.2.1** · [Overview](../README.md) · [Changelog](../CHANGELOG.md) · [Release files](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.2.1)
 
-Download the **[Windows EXE](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.2.0/Portfolio-Studio-v1.2.0-Windows-x64.exe)** for v1.2.0. You can edit, create PDFs and export websites offline. GitHub publishing requires your own account. This guide describes the desktop release.
+Download the **[Windows EXE](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.2.1/Portfolio-Studio-v1.2.1-Windows-x64.exe)** for v1.2.1. You can edit, create PDFs and export websites offline. GitHub publishing requires your own account. This guide describes the desktop release.
 
 [Start](#start-the-editor) · [Upgrade](#upgrade-an-existing-installation) · [Edit](#edit-your-portfolio) · [Track releases](#track-github-releases) · [Check your work](#check-your-work) · [Export](#export-a-website) · [GitHub sign-in](#sign-in-and-switch-accounts) · [Publish](#publish-on-github-pages) · [Troubleshooting](#troubleshooting)
 
@@ -10,7 +10,7 @@ Download the **[Windows EXE](https://github.com/skiler-99/Portfolio-Studio/relea
 
 ### Windows desktop app
 
-1. Save **[Portfolio-Studio-v1.2.0-Windows-x64.exe](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.2.0/Portfolio-Studio-v1.2.0-Windows-x64.exe)** on a Windows 10 or 11 x64 PC. [Verify the download](#windows-protected-your-pc) before opening it. Only continue if you trust the source and your device allows it.
+1. Save **[Portfolio-Studio-v1.2.1-Windows-x64.exe](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.2.1/Portfolio-Studio-v1.2.1-Windows-x64.exe)** on a Windows 10 or 11 x64 PC. [Verify the download](#windows-protected-your-pc) before opening it. Only continue if you trust the source and your device allows it.
 2. Double-click the EXE. Allow a few seconds on first launch. The app opens its own editor window and starts a private local server. No separate Node.js installation, terminal or fixed port is needed.
 3. On a fresh account, replace Alex Morgan’s sample details or [import your existing work](#upgrade-an-existing-installation). Choose **Save changes**. Select **View saved** to open a separate preview window.
 4. Close the main window with **X** or **Alt+F4**. Choose **Yes** to save pending edits, **No** to discard them or **Cancel** to keep editing. Let any active operation finish. Closing the main window stops the server.
@@ -54,7 +54,18 @@ The contact panel lets visitors copy your address or draft a message. **Open ema
 
 ### Choose a layout
 
-Use the dropdown beside **Live preview** to try all 15 layouts. The moon button switches the portfolio between light and dark. **Appearance & templates** also includes colors, contrast adjustments, and heading and body fonts. Check [Desktop](orbit.png) and [Mobile](mobile.png) before saving.
+Open **Appearance & templates** or use the dropdown beside **Live preview**. The thumbnails show each design’s colors for the selected mode.
+
+1. Choose a template and select **Light** or **Dark**. The sun or moon beside the preview switches the same setting.
+2. Pick one of six suggested accents, or enter a six-digit hex value for **Accent**, **Background** or **Text**. A check marks the selected suggestion. If lettering needs more contrast, Studio adjusts the rendered text and keeps your original values.
+3. Try another template or mode. Return to see your previous choices. **Reset colors** restores only the current template and mode. **Reset fonts** restores the shared heading and body fonts across templates.
+4. Check [Desktop](orbit.png) and [Mobile](mobile.png), then click **Save changes**. All edited palettes travel with the portfolio. Visitors see the template and mode you saved.
+
+![Appearance and templates with per-template swatches, hex fields and live preview](appearance.png)
+
+**Upgrading an older portfolio** — Earlier versions shared a single pair of palettes. Studio assigns your custom fields to the active template and supplies defaults for the others. Fields equal to the old Classic defaults are treated as unchanged. Back up your workspace before opening saved work in a different version.
+
+If an older published page needs the new palette support, review the proposed template update before publishing. It can replace customized site code. For other hosting, export the whole site again, including the updated styles and scripts.
 
 | Layout | Starting point |
 | --- | --- |
@@ -72,7 +83,7 @@ Any layout can be used for any profession. Under **Profile picture → Floating 
 2. Pick **Essential**, **Executive**, **Modern**, **Atlas**, **Folio** or **Slate**. Select text on the page before using the font, size, emphasis, color, highlighting, alignment, indentation or list buttons. Choose **Ctrl+K** to insert or edit a link. Use **Ctrl+F** for find and replace, **Ctrl+Z** to undo and **Ctrl+Y** to redo.
 3. Add, reorder or remove sections in the left panel. **Rebuild from portfolio** replaces the text with a fresh draft. You can undo the rebuild. Changing the public portfolio alone leaves your résumé edits intact.
 4. Choose A4 or Letter, margins, spacing and optional page numbers. The editor adds and removes pages as text changes. Move between sheets with the arrows, use **Fit page**, or press **Ctrl+Enter** to start a new page at the cursor. Toggle the page break icon in the section list to remove a manual break. If you see **Continuous**, update WebView2 and use Print to check pagination.
-5. Use **Save draft** to save now. If a newer copy exists, save a PDF or copy the text before leaving. **Copy as text** is useful for application forms. A name or email change starts a separate draft. Switch back to the earlier values to reopen it.
+5. Use **Save draft** to save now. Click **Back to portfolio** to return to the editor. If a newer copy exists, save a PDF or copy the text before leaving. **Copy as text** is useful for application forms. A name or email change starts a separate draft. Switch back to the earlier values to reopen it.
 6. **Save PDF** opens a Windows file picker for a private copy. Use **Attach to portfolio** to add a PDF to your introduction, then choose **Save changes**. Check the file before publishing. Replacing a document cannot recall copies already shared.
 
 ![Six templates and formatting controls in the Windows résumé builder](resume.png)
@@ -153,7 +164,7 @@ Keep each file at or below 10 MiB and each save at or below 30 MiB of new upload
 ### Layout and appearance
 
 - Under **Portfolio sections**, drag a handle or use the up and down arrows. Use each switch to show or hide a section. Empty sections do not appear. **Reset layout** restores the default order and visibility.
-- Under **Appearance**, choose a theme, font and colors. Check that buttons and text are readable in the preview. **Reset appearance** restores the defaults.
+- In [Appearance & templates](#choose-a-layout), use **Reset colors** for the selected template and mode, or **Reset fonts** for site-wide typography.
 
 ## Check your work
 
@@ -268,14 +279,15 @@ If a résumé save conflicts with another copy, keep a PDF or copy the text befo
 | The ZIP editor’s local page will not open. | Check that the server is running. Use the address printed in the terminal. Close an older server using the same port. |
 | Export or GitHub controls are unavailable in the ZIP. | Start the server and open the editor through the local address. Opening the HTML file directly limits these features. |
 | A save is rejected. | Check required fields, file types and sizes. If another tab saved first, copy your unsaved text before reloading. |
-| The Windows download is missing. | Update the site template with v1.2.0, upload a matching Windows EXE to the latest stable release and review the [file naming guide](DOWNLOADS.md). |
+| My published site shows different colors. | Check the selected template and mode, save and publish again. If Studio offers a template update, back up custom code and review the changed files first. For manual hosting, upload the full export. |
+| The Windows download is missing. | Update the site template with v1.2.1, upload a matching Windows EXE to the latest stable release and review the [file naming guide](DOWNLOADS.md). |
 | The project has no download. | Confirm tracking is enabled, the repository is public and the project has a stable GitHub release. Choose **Check now**. On an older site, install the updated template. |
 | A certificate badge is missing. | Confirm the link opens without signing in. Try **Detect** again or enter the details manually. |
 | The branch changed or the review expired. | For an expired review, start a new review. For a changed branch, export your draft, reopen the latest site and reconcile your edits before publishing. |
 | The live site still looks old. | Check the selected branch, Pages source and deployment status. Reload the public site after deployment completes. |
 | You imported the wrong site. | Choose **Backups**, restore the earlier copy and use **Reconnect local draft** to link it to an existing Studio site. |
 
-Keep a private copy of the full workspace before replacing or deleting an editor installation. To share the editing tool with someone else, send the [public release](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.2.0) so they start with a clean profile.
+Keep a private copy of the full workspace before replacing or deleting an editor installation. To share the editing tool with someone else, send the [public release](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.2.1) so they start with a clean profile.
 
 ### Windows protected your PC
 
@@ -283,23 +295,23 @@ Keep a private copy of the full workspace before replacing or deleting an editor
 
 Portfolio Studio runs without administrator access. Keep SmartScreen enabled.
 
-![Windows SmartScreen for Portfolio Studio v1.2.0. Select More info to check the file name and publisher before deciding whether to run the EXE.](windows-guide.png)
+![Windows SmartScreen for Portfolio Studio v1.2.1. Select More info to check the file name and publisher before deciding whether to run the EXE.](windows-guide.png)
 
 [View the mobile guide](windows-guide-mobile.png)
 
 #### Verify the EXE before opening it
 
-Microsoft Defender SmartScreen can show **Windows protected your PC** when an app is unfamiliar. Portfolio Studio v1.2.0 is unsigned, so Windows cannot confirm its publisher. [Microsoft’s SmartScreen overview](https://learn.microsoft.com/en-us/windows/security/operating-system-security/virus-and-threat-protection/microsoft-defender-smartscreen/).
+Microsoft Defender SmartScreen can show **Windows protected your PC** when an app is unfamiliar. Portfolio Studio v1.2.1 is unsigned, so Windows cannot confirm its publisher. [Microsoft’s SmartScreen overview](https://learn.microsoft.com/en-us/windows/security/operating-system-security/virus-and-threat-protection/microsoft-defender-smartscreen/).
 
 1. Select **More info** to review the file name and publisher. Choose **Don’t run** to close the prompt while you check the download. Leave SmartScreen enabled.
-2. Visit the [official v1.2.0 release](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.2.0). Confirm you are on the official Portfolio Studio release page. Open [SHA256SUMS.txt](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.2.0/SHA256SUMS.txt) and find the line for the Windows EXE.
+2. Visit the [official v1.2.1 release](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.2.1). Confirm you are on the official Portfolio Studio release page. Open [SHA256SUMS.txt](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.2.1/SHA256SUMS.txt) and find the line for the Windows EXE.
 3. In File Explorer, open the folder containing the EXE. Type `powershell` in the address bar and press Enter. Run this read-only check.
 
 ```powershell
-Get-FileHash -LiteralPath '.\Portfolio-Studio-v1.2.0-Windows-x64.exe' -Algorithm SHA256 | Format-List Hash
+Get-FileHash -LiteralPath '.\Portfolio-Studio-v1.2.1-Windows-x64.exe' -Algorithm SHA256 | Format-List Hash
 ```
 
 4. Compare all 64 characters with the EXE entry. Letter case does not matter. A match confirms the file matches the release. It cannot verify the publisher or guarantee safety. Scan the file with Microsoft Defender.
 5. If the hash differs, the source is unclear or you see a malware alert, **do not run the file**. If your device blocks unsigned software, contact your administrator. The [older v1.1.0 browser editor ZIP](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.1.0/Portfolio-Studio-v1.1.0.zip) requires Node.js. Verify the ZIP against its own checksum before extracting it.
 
-6. Only if you trust the source, the hash matches, the scan is clear and your device allows it, reopen the EXE. Choose **More info** and confirm the name is `Portfolio-Studio-v1.2.0-Windows-x64.exe`. This unsigned build shows **Unknown publisher**. Choose **Run anyway** to open the editor. If that option is missing or you’re unsure, select **Don’t run**.
+6. Only if you trust the source, the hash matches, the scan is clear and your device allows it, reopen the EXE. Choose **More info** and confirm the name is `Portfolio-Studio-v1.2.1-Windows-x64.exe`. This unsigned build shows **Unknown publisher**. Choose **Run anyway** to open the editor. If that option is missing or you’re unsure, select **Don’t run**.

@@ -1,10 +1,10 @@
 # Windows desktop build
 
-[Get the v1.2.0 desktop app](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.2.0/Portfolio-Studio-v1.2.0-Windows-x64.exe) · [User guide](../docs/USER-MANUAL.md#start-the-editor)
+[Get the v1.2.1 desktop app](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.2.1/Portfolio-Studio-v1.2.1-Windows-x64.exe) · [User guide](../docs/USER-MANUAL.md#start-the-editor)
 
-## Windows v1.2.0
+## Windows v1.2.1
 
-Choose a layout under **Appearance & templates**. [Build a PDF](../docs/USER-MANUAL.md#create-a-pdf) without a network connection. Star counts use the GitHub public API.
+Choose a layout under **Appearance & templates**. Each layout saves separate light and dark colors. [See the palette controls](../docs/USER-MANUAL.md#choose-a-layout). [Build a PDF](../docs/USER-MANUAL.md#create-a-pdf) without a network connection. Star counts use the GitHub public API.
 
 Use **Ctrl+S** to save. [Backups](../docs/USER-MANUAL.md#back-up-and-restore-a-draft) lists copies in the desktop workspace, including older import backups. Restore locally, then choose **Reconnect local draft** to link your site.
 

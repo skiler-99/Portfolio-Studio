@@ -124,10 +124,32 @@ test('empty repo, branch choice, reconnect, imported media, template preservatio
   // Simulate an older template in a separate checkout, then reopen it content-only.
   git('clone','--quiet',remote,'legacy');
   git('-C','legacy','rm','-q','releases.js');
+  const script=path.join(tmp,'legacy','appearance.js');
+  fs.writeFileSync(script,fs.readFileSync(script,'utf8').replaceAll('templatePalettes','oldColors'));
+  git('-C','legacy','add','appearance.js');
   git('-C','legacy','commit','--quiet','-m','Legacy template');
   git('-C','legacy','push','--quiet','origin','gh-pages');
   await run('open',imported);
   const upgraded=file.parse(fs.readFileSync(path.join(root,'portfolio.js'),'utf8'));
+  // Pre-palette sites must not silently discard mixed template settings.
+  const appearance=require('../site/appearance.js');
+  const current=appearance.initial(upgraded.appearance);
+  const withColors={...upgraded,appearance:current};
+  save(withColors);
+  const firstReview=await run('review',withColors);
+  assert(!firstReview.needsTemplate);
+  assert.deepEqual(firstReview.changes,['portfolio.js']);
+  appearance.switchTemplate(current,'prism');
+  current.dark.accent='#fdc7f1';
+  appearance.switchTemplate(current,'classic');
+  save(withColors);
+  const paletteWarning=await run('review',withColors);
+  assert.equal(paletteWarning.needsTemplate,true);
+  assert(!paletteWarning.id);
+  assert.equal(current.palettes.prism.dark.accent,'#fdc7f1');
+  const paletteUpgrade=await run('review',withColors,{includeTemplate:true});
+  assert(paletteUpgrade.changes.includes('appearance.js')&&paletteUpgrade.changes.includes('portfolio.js'));
+  save(upgraded);
   Object.assign(upgraded.projects[0],{autoRelease:true,link:'https://github.com/example/tool'});
   save(upgraded);
   const before=git('-C',remote,'rev-parse','gh-pages');

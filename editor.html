@@ -42,7 +42,7 @@
     </button>
   </div>
   <div id="cv-actions">
-   <button id="cv-back">← Portfolio</button>
+   <button type="button" id="cv-back" class="btn outline" aria-label="Back to portfolio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>Back to portfolio</span></button>
    <button id="cv-save-draft" class="btn outline">Save draft</button>
    <button id="cv-attach" class="btn outline">Attach to portfolio</button>
    <button id="cv-download" class="btn blue">Save PDF</button>
@@ -87,11 +87,7 @@
       <details id="edit-appearance">
         <summary>Appearance &amp; templates</summary>
         <div class="appearance-fields">
-          <div class="template-picker" role="group" aria-label="Portfolio template">
-            <button type="button" data-layout="classic"><span><i></i><b></b></span>Classic</button>
-            <button type="button" data-layout="editorial"><span><i></i><b></b></span>Editorial</button>
-            <button type="button" data-layout="spotlight"><span><i></i><b></b></span>Spotlight</button>
-          </div>
+          <div class="template-picker" role="group" aria-label="Portfolio template"></div>
           <small id="layout-description" aria-live="polite"></small>
           <div class="theme-choice" role="group" aria-label="Portfolio theme">
             <label><input type="radio" name="theme" value="light">
@@ -101,16 +97,21 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></svg>Dark
             </label>
           </div>
+          <div class="appearance-bottom palette-title">
+            <strong id="palette-name"></strong><span id="palette-state"></span>
+            <button type="button" id="reset-appearance">Reset colors</button>
+          </div>
+          <div class="presets" role="group" aria-label="Suggested accents"></div>
           <div class="palette"></div>
-          <div class="presets" role="group" aria-label="Accent presets"></div>
-          <small id="contrast-note" hidden>Some lettering has been adjusted for contrast.</small>
+          <small id="contrast-note" hidden>Lettering adjusted for contrast. Your color values are unchanged.</small>
+          <small class="palette-help">Each template remembers its light and dark colors separately. Save changes to keep them.</small>
+          <div class="appearance-bottom font-title">
+            <strong>Typography</strong>
+            <button type="button" id="reset-fonts">Reset fonts</button>
+          </div>
           <div class="font-fields">
             <label>Heading font<select id="headingFont"></select></label>
             <label>Body font<select id="bodyFont"></select></label>
-          </div>
-          <div class="appearance-bottom">
-            <small>Each theme keeps its own colors.</small>
-            <button type="button" id="reset-appearance">Reset appearance</button>
           </div>
         </div>
       </details>
@@ -209,7 +210,7 @@
    <div id="cv-search" hidden>
      <input id="cv-query" type="search" aria-label="Find text" placeholder="Find text"><span id="cv-matches"></span><button id="cv-next-match">Next</button>
      <input id="cv-replacement" placeholder="Replace with" aria-label="Replace with"><button id="cv-replace">Replace all</button>
-     <button id="cv-close-search" aria-label="Close find">×</button>
+     <button id="cv-close-search" aria-label="Close find"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
    </div>
    <div id="cv-stage"><div id="cv-size-box"><div id="cv-canvas"><div id="cv-sheets" aria-hidden="true"></div><article spellcheck="true" id="cv-page" aria-label="Editable résumé"></article></div></div></div>
    <div id="cv-status" role="status"></div>
@@ -224,13 +225,13 @@
 </dialog>
 <style id="cv-print-rule"></style>
 <dialog id="jump-dialog" aria-labelledby="jump-heading">
-  <div class="dialog-head"><h2 id="jump-heading">Quick find</h2><button type="button" aria-label="Close quick find">×</button></div>
+  <div class="dialog-head"><h2 id="jump-heading">Quick find</h2><button type="button" aria-label="Close quick find"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <input id="jump-query" type="search" autocomplete="off" aria-label="Search tools and entries" placeholder="Find a section, project, skill or action…">
   <div id="jump-list"></div>
   <small>↑ ↓ to move · Enter to open · Esc to close</small>
 </dialog>
 <dialog id="privacy-dialog" aria-labelledby="privacy-heading">
-  <div class="dialog-head"><h2 id="privacy-heading">Sharing review</h2><button type="button" aria-label="Close review">×</button></div>
+  <div class="dialog-head"><h2 id="privacy-heading">Sharing review</h2><button type="button" aria-label="Close review"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <p>Check what a new export or GitHub update would include. This review uses your current edits.</p>
   <div id="privacy-content"></div>
   <p class="privacy-note">Review the contents of attachments separately. Older uploads, commits and copies on other sites can remain accessible.</p>

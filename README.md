@@ -2,17 +2,23 @@
 
 Build a personal website and a printable résumé in a single Windows app. Start with a demo profile, preview your changes on desktop and mobile, and publish from your own GitHub account or export a static website.
 
-## [Download Portfolio Studio v1.2.0 for Windows x64](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.2.0/Portfolio-Studio-v1.2.0-Windows-x64.exe)
+## [Download Portfolio Studio v1.2.1 for Windows x64](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.2.1/Portfolio-Studio-v1.2.1-Windows-x64.exe)
 
 **Windows 10 or 11 x64** · Portable EXE · No separate Node.js installation or terminal
 
-The EXE is unsigned. [Verify the checksum](docs/USER-MANUAL.md#windows-protected-your-pc) before opening it. [SHA256SUMS.txt](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.2.0/SHA256SUMS.txt) · [Release notes](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.2.0) · [User manual](docs/USER-MANUAL.md) · [Upgrade guide](docs/USER-MANUAL.md#upgrade-an-existing-installation)
+The EXE is unsigned. [Verify the checksum](docs/USER-MANUAL.md#windows-protected-your-pc) before opening it. [SHA256SUMS.txt](https://github.com/skiler-99/Portfolio-Studio/releases/download/v1.2.1/SHA256SUMS.txt) · [Release notes](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.2.1) · [User manual](docs/USER-MANUAL.md) · [Upgrade guide](docs/USER-MANUAL.md#upgrade-an-existing-installation)
 
 [![Windows launch help](docs/windows-launch-help.svg)](#troubleshooting)
 
 ![Eight steps from the demo portfolio to layouts, mobile preview, résumé pages, sharing review and GitHub sign-in](docs/portfolio-studio.gif)
 
-## New in v1.2.0
+## What’s new in v1.2.1
+
+All 15 templates now have individual light and dark palettes. Choose from six matching accents or set your own colors. **Save changes** remembers your edits for each template and mode. **Reset colors** affects only the current combination.
+
+[![Appearance and templates in the desktop editor](docs/appearance.png)](docs/USER-MANUAL.md#choose-a-layout)
+
+## Explore the editor
 
 | Feature | What to try |
 | --- | --- |
@@ -85,6 +91,6 @@ Check the username in Studio, your browser and any Git terminal you use. Verify 
 
 Keep SmartScreen enabled. Use **More info** to inspect the file and choose **Don’t run** while checking it. Compare its SHA-256 with the published checksum and scan the file. The checksum identifies matching file contents. It cannot verify the publisher. If the source is uncertain, the checksum differs or your device blocks the app, leave it closed.
 
-![Windows file verification guide for Portfolio Studio v1.2.0](docs/windows-guide.png)
+![Windows file verification guide for Portfolio Studio v1.2.1](docs/windows-guide.png)
 
 [Step-by-step Windows instructions](docs/USER-MANUAL.md#windows-protected-your-pc) · [Mobile guide](docs/windows-guide-mobile.png)

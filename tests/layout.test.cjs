@@ -123,3 +123,85 @@ test('editable resumes are local, protected by origin checks and separate from t
  assert.equal((await fetch(url+'/.studio/resumes/'+n)).status,404);
  assert(!publicFiles(profile).some(f=>f.includes('resumes')));
 });
+
+test('15 layouts have distinct light and dark palettes, each with six readable accents',()=>{
+  const a=require('../site/appearance.js');
+  const palettes=new Set();
+  for(const id of a.templates){
+    const pair=a.defaultsFor(id);
+    assert.equal(pair.light.accent,a.catalog[id][2]);
+    for(const mode of ['light','dark']){
+      const colors=pair[mode], choices=a.suggestions(id,mode);
+      palettes.add(JSON.stringify(colors));
+      assert.equal(choices.length,6);
+      assert.equal(new Set(choices).size,6);
+      assert.equal(choices[0],colors.accent);
+      assert(a.contrast(colors.text,colors.background)>7);
+      for(const accent of choices){
+        const vars={};
+        const target={dataset:{},style:{setProperty(k,v){vars[k]=v}}};
+        const settings=a.initial({...profile.appearance,template:id,theme:mode});
+        assert.deepEqual(settings[mode],colors);
+        settings[mode].accent=accent;
+        a.apply(target,settings);
+        assert.deepEqual(target.dataset,{theme:mode,template:id});
+        assert.equal(vars['--accent'],accent);
+        assert.equal(vars['--blue'],accent,id+' '+mode+' '+accent);
+        assert.equal(vars['--ink'],colors.text);
+        assert.equal(vars['--page'],colors.background);
+        assert(a.contrast(accent,vars['--on-accent'])>=4.5);
+        for(const key of ['--blue','--muted','--ink'])assert(a.contrast(vars[key],colors.background)>=4.5);
+      }
+    }
+  }
+  assert.equal(palettes.size,30);
+});
+
+test('custom pairs survive saves, exports and switching layouts, including literal Classic colors',()=>{
+  const a=require('../site/appearance.js'),file=require('../shared/profile-file.js');
+  const {validProfile}=require('../server.cjs');
+  const {publicProfile}=require('../server/publish.cjs');
+  let settings=a.initial(profile.appearance);
+  const expected={};
+  for(const id of a.templates){
+    a.switchTemplate(settings,id);
+    assert.deepEqual(settings.light,a.defaultsFor(id).light);
+    settings.light.accent=id==='console'?a.defaults.light.accent:a.suggestions(id,'light')[2];
+    settings.dark.text='#fcfbfa';
+    settings.dark.background='#111213';
+    expected[id]=structuredClone({light:settings.light,dark:settings.dark});
+    settings.theme='dark';
+    const data={...profile,appearance:settings};
+    assert(validProfile(data));
+    settings=a.initial(file.parse(file.serialize(publicProfile(data))).appearance);
+  }
+  assert.equal(Object.keys(settings.palettes).length,14);
+  for(const id of [...a.templates].reverse()){
+    a.switchTemplate(settings,id);
+    assert.equal(settings.theme,'dark');
+    assert.deepEqual(settings.light,expected[id].light);
+    assert.deepEqual(settings.dark,expected[id].dark);
+    settings.light=a.defaultsFor(id).light;
+    assert.deepEqual(settings.dark,expected[id].dark);
+    settings.dark=a.defaultsFor(id).dark;
+  }
+  assert.deepEqual(settings.palettes,{});
+});
+
+test('migrate older profiles once and reject untrusted palette entries',()=>{
+  const a=require('../site/appearance.js');
+  const legacy={...a.defaults,template:'editorial',dark:{...a.defaults.dark,background:'#311800'}};
+  const settings=a.initial(legacy);
+  assert.equal(settings.dark.background,'#311800');
+  assert.equal(settings.dark.accent,a.defaultsFor('editorial').dark.accent);
+  a.switchTemplate(settings,'orbit');
+  assert.deepEqual(settings.dark,a.defaultsFor('orbit').dark);
+  a.switchTemplate(settings,'editorial');
+  assert.equal(settings.dark.background,'#311800');
+  const pair=a.defaultsFor('classic');
+  for(const palettes of [null,[],{unknown:pair},{editorial:pair},{classic:null},{classic:{light:pair.light}},
+    {classic:{...pair,other:true}},{classic:{...pair,dark:{...pair.dark,text:'url(bad)'}}},
+    JSON.parse('{"__proto__":{}}')]){
+    assert(!require('../server.cjs').validProfile({...profile,appearance:{...settings,palettes}}));
+  }
+});

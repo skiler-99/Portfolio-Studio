@@ -59,57 +59,74 @@ function create(tag,text){
   return el;
 }
 function setupAppearance(){
-  const {fonts,defaults,valid,readable}=portfolioAppearance;
-  let draft=structuredClone(valid(profile.appearance)?profile.appearance:defaults);
+  const {fonts,catalog,initial,defaultsFor,customized,suggestions,switchTemplate,lettering,foreground}=portfolioAppearance;
+  const draft=initial(profile.appearance);
   const panel=form.querySelector('#edit-appearance');
   const palette=panel.querySelector('.palette');
   const presets=panel.querySelector('.presets');
+  const reset=panel.querySelector('#reset-appearance');
   const colors={};
-  const swatches={
-    Blue:['#2261f6','#86afff'],Violet:['#7540da','#b89aff'],Rose:['#c32f63','#ff92b8'],
-    Orange:['#b84b0c','#ffad70'],Green:['#117453','#56dba4'],Teal:['#087889','#62d9e9']
-  };
-  function updateContrast(){
-    const {accent,background,text}=draft[draft.theme];
-    panel.querySelector('#contrast-note').hidden=readable(text,background)===text && readable(accent,background)===accent;
-    for(const button of presets.children)button.setAttribute('aria-pressed',button.dataset.color===accent.toLowerCase());
-  }
-  const catalog=portfolioAppearance.catalog;
   const quick=document.getElementById('quick-layout');
   const picker=panel.querySelector('.template-picker');
-  picker.replaceChildren();
+  function paintCard(card,pair){
+    const {accent,background,text}=pair[draft.theme];
+    card.style.setProperty('--chip',accent);
+    card.style.setProperty('--paper',background);
+    card.style.setProperty('--sample-text',text);
+  }
+  function updateContrast(){
+    const {template,theme}=draft;
+    const current=draft[theme];
+    const {blue,ink}=lettering(current,theme);
+    panel.querySelector('#contrast-note').hidden=ink===current.text && blue===current.accent;
+    const edited=customized(template,theme,current);
+    panel.querySelector('#palette-name').textContent=catalog[template][0]+' · '+(theme==='light'?'Light':'Dark');
+    panel.querySelector('#palette-state').textContent=edited?'Custom':'Default';
+    reset.disabled=!edited;
+    reset.title='Restore '+catalog[template][0]+' '+theme+' colors only';
+    paintCard(picker.querySelector('[aria-pressed=true]'),draft);
+    for(const button of presets.children)button.setAttribute('aria-pressed',button.dataset.color===current.accent.toLowerCase());
+  }
   function choose(layout){
-    draft.template=layout;
+    if(layout===draft.template)return;
+    switchTemplate(draft,layout);
     sync();changed();
     form.dispatchEvent(new CustomEvent('layoutchange',{detail:'home'}));
   }
-  for(const [id,[title,about,color]] of Object.entries(catalog)){
+  for(const [id,[title,about]] of Object.entries(catalog)){
     quick.add(new Option(title+' · '+(id==='classic'?'Original':about),id));
     const card=create('button');
     card.type='button';
     card.dataset.layout=id;
     card.title=about;
-    card.style.setProperty('--chip',color);
-    card.innerHTML='<span><i></i><b></b></span>';
+    card.innerHTML='<span aria-hidden="true"><i></i><b></b></span>';
     card.append(title);
     card.onclick=()=>choose(id);
     picker.append(card);
   }
   quick.onchange=()=>choose(quick.value);
   function sync(){
-    const current=draft.template||'classic';
-    for(const button of panel.querySelectorAll('[data-layout]'))button.setAttribute('aria-pressed',button.dataset.layout===current);
-    quick.value=current;
-    panel.querySelector('#layout-description').textContent=catalog[current][1]+' · Applies to the whole site.';
-    form.elements.theme.value=draft.theme;
+    const {template,theme,palettes}=draft;
+    for(const button of picker.children){
+      const id=button.dataset.layout;
+      button.setAttribute('aria-pressed',id===template);
+      paintCard(button,id===template?draft:palettes[id]||defaultsFor(id));
+    }
+    quick.value=template;
+    panel.querySelector('#layout-description').textContent=catalog[template][0]+' · '+catalog[template][1];
+    form.elements.theme.value=theme;
     for(const [key,{picker,hex}] of Object.entries(colors)){
-      picker.value=draft[draft.theme][key];
+      picker.value=draft[theme][key];
       hex.value=picker.value.toUpperCase();
     }
-    for(const button of presets.children){
-      button.dataset.color=swatches[button.title][draft.theme==='light'?0:1];
-      button.style.backgroundColor=button.dataset.color;
-    }
+    suggestions(template,theme).forEach((color,i)=>{
+      const button=presets.children[i];
+      button.dataset.color=color;
+      button.style.backgroundColor=color;
+      button.style.color=foreground(color);
+      button.title=(i===0?'Default accent ':'Accent ')+color.toUpperCase();
+      button.setAttribute('aria-label',button.title);
+    });
     for(const key of ['headingFont','bodyFont'])panel.querySelector('#'+key).value=draft[key];
     updateContrast();
   }
@@ -149,11 +166,10 @@ function setupAppearance(){
     field.append(caption,inputs);
     palette.append(field);
   }
-  for(const name of Object.keys(swatches)){
+  for(const _ of suggestions(draft.template,draft.theme)){
     const button=create('button');
     button.type='button';
-    button.title=name;
-    button.setAttribute('aria-label',name+' accent');
+    button.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10l4 4 8-8"/></svg>';
     button.onclick=()=>{
       colors.accent.picker.value=button.dataset.color;
       colors.accent.picker.dispatchEvent(new Event('input',{bubbles:true}));
@@ -169,8 +185,12 @@ function setupAppearance(){
     }
     select.oninput=()=>{draft[key]=select.value};
   }
-  panel.querySelector('#reset-appearance').onclick=()=>{
-    draft=structuredClone(defaults);
+  reset.onclick=()=>{
+    draft[draft.theme]=defaultsFor(draft.template)[draft.theme];
+    sync();changed();
+  };
+  panel.querySelector('#reset-fonts').onclick=()=>{
+    draft.headingFont=draft.bodyFont='jakarta';
     sync();
     changed();
   };
@@ -506,7 +526,7 @@ function setupPublishing(){
         return;
       }
       if(result.needsTemplate){
-        return show('Review a template update','The current site does not support the selected layout or release downloads. Review a one-time update to enable these features. Publishing the template can replace custom styles and scripts. Close to keep your site unchanged.','upgrade');
+        return show('Review a template update','The current site needs newer files for this layout, its saved palettes or release downloads. Review a one-time update to enable these features. Publishing the template can replace custom styles and scripts. Close to keep your site unchanged.','upgrade');
       }
       if(!result.changes.length)return done(result.base,false);
       reviewId=result.id;

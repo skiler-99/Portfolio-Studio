@@ -161,7 +161,13 @@ kbd{padding:1px 5px;border:1px solid #dbe3f2;border-radius:5px;background:white;
 dialog::backdrop{backdrop-filter:blur(5px);background:#09193775}
 #cv-actions [hidden],#cv-top button[hidden]{display:none!important}
 .dialog-head h2{font-size:23px;letter-spacing:-.04em;margin:0}
-.dialog-head button{height:32px;width:32px;text-align:center;border-radius:9px;background:#f2f5fa;font-size:20px}
+.dialog-head button,#cv-search #cv-close-search{display:grid;place-items:center;flex:none;width:34px;height:34px;padding:0;border:0;border-radius:9px;background:#f2f5fa;color:#223457;line-height:1}
+.dialog-head button svg,#cv-close-search svg,#cv-back svg{display:block;width:18px;height:18px;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.dialog-head button:hover,#cv-search #cv-close-search:hover{background:#e4ecfc;color:#164ebc}
+#cv-actions #cv-back{gap:7px;align-items:center;font-size:14px;font-weight:700;color:#274981;background:#f4f8ff;border-color:#cfddf4;letter-spacing:0;white-space:nowrap}
+#cv-actions #cv-back:hover{background:#e6efff;border-color:#95b7f0;color:#1448b4}
+@media(max-width:980px){#cv-actions #cv-back{font-size:13px;gap:5px}}
+@media(max-width:720px){#cv-back span{display:none}#cv-actions #cv-back{width:38px}}
 #jump-query{padding:13px;margin:18px 0 8px;font-size:15px}
 #jump-list{overflow:auto;max-height:43vh;padding:4px;scrollbar-width:thin}
 #jump-list button{display:flex;align-items:center;gap:10px;width:100%;font-weight:650;font-size:14px;border-radius:9px;padding:8px}
