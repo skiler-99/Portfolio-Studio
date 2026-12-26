@@ -33,6 +33,10 @@ function jumpTo({id,fraction=0,selector,index}){
   if(item?.hidden && id==='projects')frame.contentWindow.filterProjects('All');
   let top=section.offsetTop-header+fraction*section.offsetHeight;
   if(item){
+    if(id==='projects'){
+      const track=item.parentElement;
+      track.scrollLeft+=item.getBoundingClientRect().left-track.getBoundingClientRect().left;
+    }
     const itemTop=item.getBoundingClientRect().top+frame.contentWindow.scrollY;
     if(itemTop+item.offsetHeight>top+frame.clientHeight)top=itemTop-header-16;
   }
@@ -74,7 +78,7 @@ function renderPreview(){
     }
   }
   // Color pickers and the crop slider can fire on every frame. Keep the DOM in place.
-  const content=JSON.stringify([{...data,portraitCrop:null,appearance:null},Array.from(files)]);
+  const content=JSON.stringify([{...data,portraitCrop:null,appearance:data.appearance.template||'classic'},Array.from(files)]);
   if(content!==lastContent){
     win.renderPortfolio(data,files);
     lastContent=content;

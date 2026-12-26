@@ -15,7 +15,7 @@ const mark=(item,issuer=false)=>issuer&&badgeFile(item)
   : `<span class="mark">${logo(issuer?item.issuer:item.name,issuer?'medal':'code',item.icon)}</span>`;
 const usesSkill=(item,skill)=>tools(item).some(t=>normalName(t)===normalName(skill.name));
 const tags=item=>`<span class="tags">${tools(item).map(t=>`<span>${h(t)}</span>`).join('')}</span>`;
-const cover=item=>item.image ? `<img class="${item.autoRelease?'release-cover':''}" src="${safePath(item.image)}" alt="">` : dashboard(item.cover);
+const cover=item=>item.image ? `<img class="${item.autoRelease?'release-cover':''}" src="${safePath(item.image)}" alt="">` : careerCover(item);
 const badge='<span class="in-progress"><i></i>In progress</span>';
 const dialog=$('#detail');
 
@@ -48,6 +48,7 @@ function updateCardStars(){
 // The editor supplies its unsaved profile and temporary file URLs to this same renderer.
 function renderPortfolio(data,files){
   portfolioAppearance.apply(document.documentElement,data.appearance);
+  const railLeft=$('#projects .grid')?.scrollLeft||0;
   const previousPortrait=p && (previewFiles?.get(p.portrait)||p.portrait);
   const previousVisual=$('.visual');
   const selected=$('.filters [aria-pressed="true"]')?.textContent;
@@ -123,11 +124,21 @@ function renderPortfolio(data,files){
         ${c.description?`<span class="description">${h(c.description)}</span>`:''}
         <span class="cert-foot"><small>${c.date?`Issued ${h(c.date)}`:''}</small><span>View details ${icon('right')}</span></span>
       </button>`).join('')}</div></section>`,
-    contact:`<section id="contact"><div class="wrap block">
-      <h2>Let’s connect<span>.</span></h2>
-      <div class="contact-row"><a href="${emailLink}">${icon('mail')}${h(p.email)}</a><button id="copy" aria-label="Copy email address">${icon('copy')}</button><small role="status"></small></div>
-      ${p.phone?`<a href="tel:${h(p.phone)}">${h(p.phone)}</a>`:''}
-      <div class="accounts">${socials.map(([key,name])=>external(p[key],name+' '+icon('upRight'))).join('')}</div>
+    contact:`<section id="contact"><div class="wrap block connect">
+      <div class="reach">
+        ${p.location?`<div class="place">${icon('pin')}${h(p.location)}</div>`:''}
+        <h2>Let’s connect<span>.</span></h2>
+        <div class="contact-row"><a href="${emailLink}">${icon('mail')}${h(p.email)}</a><button id="copy" aria-label="Copy email address" title="Copy email">${icon('copy')}</button><small role="status"></small></div>
+        ${p.phone?`<a class="call" href="tel:${h(p.phone)}">${icon('phone')}${h(p.phone)}</a>`:''}
+        ${socials.length?`<div class="accounts">${socials.map(([key,name])=>external(p[key],icon(key==='otherSocial'?'link':key)+name+icon('upRight'))).join('')}</div>`:''}
+      </div>
+      <form class="message" id="message-box">
+        <h3>Start a conversation</h3>
+        <label>Subject<input name="subject" required maxlength="100" placeholder="Project enquiry"></label>
+        <label>Message<textarea name="body" required rows="3" maxlength="1000" placeholder="Hi ${h(p.name.trim().split(/\s+/)[0])}, I’d like to discuss…"></textarea></label>
+        <div><button class="btn" type="submit">Open email app ${icon('upRight')}</button><button type="button" id="copy-note">${icon('copy')} Copy message</button></div>
+        <small role="status">Review and send in your email app.</small>
+      </form>
     </div></section>`
   };
   const content=[];
@@ -159,9 +170,14 @@ function renderPortfolio(data,files){
       applyPortraitCrop(previousVisual.querySelector('img'),p.portraitCrop||defaultCrop(p.portrait));
     }else if(safePath(p.portrait))setPortrait($('.visual'),portrait,p.portrait,p.portraitCrop);
   }
+  renderWidgets($('.visual'),p.role,data.appearance?.template,p.widgets);
+  $('.visual .ruler')?.remove();
+  styleAction(data);
+  installRail();installMessage();
   if(menuOpen && nav.length)toggleMenu(true);
   if(selected && selected!=='All' && filters.includes(selected))filterProjects(selected);
   if(selectedIssuer && issuers.includes(selectedIssuer))filterCertificates(selectedIssuer);
+  if(railLeft&&$('#projects .grid'))$('#projects .grid').scrollLeft=railLeft;
   if(dialog.open){
     const {kind,index}=dialog.dataset;
     const list={skill:p.skills,project:p.projects,certificate:p.certifications}[kind];
@@ -324,6 +340,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape' && $('nav').classLis
 function filterProjects(selected){
   document.querySelectorAll('.filters button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===selected));
   document.querySelectorAll('.project').forEach((card,i)=>card.hidden=selected!=='All' && !tools(p.projects[i]).includes(selected));
+  $('#projects .grid')?.resetRail?.();
 }
 function filterCertificates(issuer){
   document.querySelectorAll('.issuer-filters button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.issuer===issuer));
@@ -341,7 +358,7 @@ function resetPointer(){
 }
 document.addEventListener('pointermove',event=>{
   if(!pointerMotion.matches || event.pointerType==='touch')return;
-  const target=event.target.closest('.skill,.project,.cert,#home');
+  const target=event.target.closest('.skill,.project,.cert,#home,#contact,.timeline article');
   if(hovered!==target)resetPointer();
   if(!target)return;
   hovered=target;
@@ -384,6 +401,189 @@ async function copyEmail(){
   catch{const range=document.createRange();range.selectNodeContents($('.contact-row a'));const selection=getSelection();selection.removeAllRanges();selection.addRange(range);status.textContent='Email selected'}
   setTimeout(()=>status.textContent='',2500);
 }
+
+function installMessage(){
+  const box=$('#message-box');
+  if(!box)return;
+  const subject=box.elements.namedItem('subject'),message=box.elements.namedItem('body'),status=box.querySelector('small');
+  const validate=input=>input.setCustomValidity(input.value.trim()?'':'Please enter a '+input.name.replace('body','message')+'.');
+  for(const field of [subject,message])field.oninput=()=>validate(field);
+  box.onsubmit=e=>{
+    e.preventDefault();
+    if(!box.reportValidity())return;
+    if(previewMode){status.textContent='On the published site this opens your email app. No message was sent.';return}
+    const href='mailto:'+encodeURIComponent(p.email).replace('%40','@')+'?subject='+encodeURIComponent(subject.value.trim())+'&body='+encodeURIComponent(message.value.trim());
+    status.textContent='If your email app didn’t open, copy the message and email address.';
+    window.location.href=href;
+  };
+  $('#copy-note').onclick=async()=>{
+    validate(message);
+    if(!message.reportValidity())return;
+    try{await navigator.clipboard.writeText(message.value.trim());status.textContent='Message copied.'}
+    catch{message.select();status.textContent='Message selected. Copy it with your keyboard.'}
+  };
+}
+
+let railObserver;
+function installRail(){
+  railObserver?.disconnect();
+  const track=$('#projects .grid');
+  if(!track)return;
+  const box=document.createElement('div');
+  box.className='rail-tools';
+  box.innerHTML='<span role="status"></span><button aria-label="Previous projects">'+icon('right')+'</button><button aria-label="Next projects">'+icon('right')+'</button>';
+  track.before(box);
+  const [prev,next]=box.querySelectorAll('button');
+  const items=()=>[...track.children].filter(el=>!el.hidden);
+  function refresh(){
+    const visible=items(),max=track.scrollWidth-track.clientWidth;
+    box.hidden=max<3;
+    prev.disabled=track.scrollLeft<=2;
+    next.disabled=track.scrollLeft>=max-2;
+    const bounds=track.getBoundingClientRect();
+    const eligible=visible.map((el,i)=>[el.getBoundingClientRect(),i+1]).filter(([b])=>b.left<bounds.right-12&&b.right>bounds.left+12);
+    const first=eligible[0]?.[1],last=eligible.at(-1)?.[1];
+    box.firstChild.textContent=first?(first===last?first:first+'–'+last)+' of '+visible.length:'';
+  }
+  function move(dir){
+    settle();
+    const first=items()[0];
+    if(first)track.scrollBy({left:dir*(first.offsetWidth+parseFloat(getComputedStyle(track).columnGap)),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  }
+  track.setAttribute('aria-label','Project gallery. Drag or scroll to browse, or use arrow keys.');
+  track.setAttribute('role','region');
+  track.addEventListener('scroll',refresh,{passive:true});
+  track.onkeydown=e=>{
+    const keys=['ArrowLeft','ArrowRight'];if(!keys.includes(e.key))return;
+    e.preventDefault();
+    const list=items(),dir=e.key==='ArrowLeft'?-1:1;
+    list[list.indexOf(e.target)+dir]?.focus();
+  };
+  // Native touch scrolling, mouse dragging and wheel gestures share one track.
+  // Pass the wheel back to the document at either end of the gallery.
+  let drag=null,blockClick=false,releaseTimer=0;
+  function settle(){
+    clearTimeout(releaseTimer);
+    track.classList.remove('free-scroll','dragging');
+  }
+  track.addEventListener('wheel',e=>{
+    if(e.ctrlKey||e.shiftKey||e.metaKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY)||drag||box.hidden)return;
+    const dy=e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?track.clientWidth:1);
+    const max=track.scrollWidth-track.clientWidth;
+    if((dy<0&&track.scrollLeft<=1)||(dy>0&&track.scrollLeft>=max-1))return;
+    e.preventDefault();
+    clearTimeout(releaseTimer);
+    track.classList.add('free-scroll');
+    track.scrollLeft+=dy;
+    releaseTimer=setTimeout(settle,220);
+  },{passive:false});
+  track.addEventListener('dragstart',e=>e.preventDefault());
+  track.onpointerdown=e=>{
+    if(e.pointerType!=='mouse'||e.button!==0||box.hidden)return;
+    blockClick=false;
+    drag={id:e.pointerId,x:e.clientX,start:track.scrollLeft,pressed:e.target.closest('button')||track};
+    drag.pressed.setPointerCapture(e.pointerId);
+  };
+  track.onpointermove=e=>{
+    if(e.pointerId!==drag?.id)return;
+    const dx=drag.x-e.clientX;
+    if(!blockClick&&Math.abs(dx)<6)return;
+    clearTimeout(releaseTimer);
+    blockClick=true;
+    track.classList.add('free-scroll','dragging');
+    track.scrollLeft=drag.start+dx;
+  };
+  track.onpointerup=track.onpointercancel=track.onlostpointercapture=e=>{
+    if(e.pointerId!==drag?.id)return;
+    drag=null;settle();
+  };
+  track.addEventListener('click',e=>{
+    if(blockClick&&e.detail){e.preventDefault();e.stopImmediatePropagation()}
+    blockClick=false;
+  },true);
+  prev.onclick=()=>move(-1);
+  next.onclick=()=>move(1);
+  railObserver=new ResizeObserver(refresh);railObserver.observe(track);
+  track.resetRail=()=>{settle();track.scrollLeft=0;refresh()};
+  refresh();
+}
+function styleAction(data){
+  const id=document.documentElement.dataset.template;
+  const settings=portfolioAppearance.catalog[id];
+  const bio=$('#home .intro'),visual=$('#home .visual');
+  if(!bio||!settings?.[3])return;
+  const action=document.createElement('button'),notes=document.createElement('span');
+  action.className='signature';action.type='button';
+  notes.className='signature-note';notes.setAttribute('aria-live','polite');
+  const root=$('#home');
+  let step=0;
+  function deck(list,render){
+    const entry=list[step++%list.length];
+    notes.textContent=render(entry);
+  }
+  const features={
+    console:p.skills.length?['Run stack',()=>deck(p.skills,s=>'› '+s.name+'  /  '+(s.details||'Skill '+step))]:['Show role',()=>{notes.textContent='› '+p.role}],
+    blueprint:['Show dimensions',()=>toggle('dimensioned','Hide dimensions')],
+    prism:['Try a new palette',()=>{
+      const shade=['#ae2775','#2564e0','#047d73','#7238b1'][step++%4];
+      root.style.setProperty('--swatch',shade);
+      notes.textContent=shade;
+    }],
+    shutter:['Monochrome',()=>toggle('mono','Full color')],
+    pulse:p.certifications.length?['Check credentials',()=>deck(p.certifications,c=>[c.title,c.issuer,c.date].filter(Boolean).join(' · '))]:['Focus mode',()=>toggle('calm','Resume motion')],
+    gazette:['Reading mode',()=>toggle('reading','Show portrait')],
+    ledger:['Project index',()=>{
+      const nav=root.querySelector('.work-index');
+      nav.hidden=!nav.hidden;action.setAttribute('aria-expanded',!nav.hidden);
+    },p.projects.length],
+    forma:['Show grid',()=>toggle('wire','Hide grid')],
+    chalk:['Study cards',()=>{
+      const item=p.skills[Math.floor(step/2)%p.skills.length];
+      notes.textContent=step%2?item.details||item.name:item.name;
+      action.textContent=step%2?'Next card':'Flip card';step++;
+    },p.skills.length],
+    orbit:['Trace orbits',()=>toggle('tracing','Stop tracing')],
+    studio:p.skills.length?['My specialties',()=>deck(p.skills,s=>[s.name,s.details].filter(Boolean).join(' · '))]:['Spotlight',()=>toggle('candlelight','Daylight')],
+    launch:['Explore work',()=>show('project',step++%p.projects.length),p.projects.length]
+  };
+  const [label,fn,enabled=1]=features[id];
+  function toggle(cls,alt){
+    const on=root.classList.toggle(cls);
+    action.textContent=on?alt:label;action.setAttribute('aria-pressed',on);
+  }
+  if(!enabled)return;
+  action.textContent=label;
+  action.onclick=fn;
+  const group=document.createElement('div');group.className='feature-line';
+  group.append(action,notes);
+  const socials=bio.querySelector('.socials');
+  if(socials){
+    const links=document.createElement('div');
+    links.className='hero-links';links.append(socials,group);bio.append(links);
+  }else bio.append(group);
+  if(id==='ledger'){
+    const links=document.createElement('div');links.className='work-index';links.hidden=true;
+    p.projects.forEach((item,i)=>{
+      const btn=document.createElement('button');btn.type='button';btn.textContent=String(i+1).padStart(2,'0')+'   '+item.title;
+      btn.onclick=()=>show('project',i);links.append(btn);
+    });
+    bio.append(links);
+  }
+  if(id==='blueprint'){
+    const size=document.createElement('span');size.className='ruler';
+    size.textContent='Ø 1.00     /     SCALE 1 : 1';visual.append(size);
+  }
+}
+function careerCover(item){
+  const layout=document.documentElement.dataset.template;
+  const [id,,names]=careerFor(p.role,layout,p.widgets);
+  if(id==='data'&&['classic','spotlight','editorial'].includes(layout))return dashboard(item.cover);
+  const i=Math.max(0,p.projects.indexOf(item));
+  const list=careers.find(([key])=>key===layout)?.[2]||names||'case bulb target';
+  const glyph=list.split(' ')[i%3];
+  return '<span class="art-cover tone-'+i%3+'"><svg viewBox="0 0 24 24"><path d="'+glyphs[glyph]+'"/></svg><b>'+h(tools(item)[0]||'Portfolio')+'</b></span>';
+}
+
 function projectHash(item){
   const name=item.title.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   return '#project/'+(name || encodeURIComponent(item.title.trim()));

@@ -5,7 +5,7 @@ const {randomUUID}=require('node:crypto');
 const {execFile}=require('node:child_process');
 const {promisify}=require('node:util');
 const profileFile=require('../shared/profile-file.js');
-const {PublishError,publicFiles,siteFiles,copyPublic,openBranch,gitFile,git,createPublisher,checkSaved}=require('./publish.cjs');
+const {PublishError,publicProfile,publicFiles,siteFiles,copyPublic,openBranch,gitFile,git,createPublisher,checkSaved}=require('./publish.cjs');
 
 function destination(value,branch='main'){
   const raw=typeof value==='string'?value.trim():'';
@@ -250,7 +250,7 @@ function createStudio(root,validate,remoteFor=githubRemote,accounts=createAccoun
     }
     if(action==='export'){
       await checkSaved(root,body.profile);
-      return snapshot(root,await folder(body.path),body.profile);
+      return snapshot(root,await folder(body.path),publicProfile(body.profile));
     }
     if(action==='disconnect'){
       requireLogin(body);

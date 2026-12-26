@@ -12,7 +12,7 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 [assembly:AssemblyTitle("Portfolio Studio")]
 [assembly:AssemblyProduct("Portfolio Studio Desktop")]
-[assembly:AssemblyVersion("1.1.0.0")]
+[assembly:AssemblyVersion("1.2.0.0")]
 
 internal static class Program {
     public static string Home,Runtime;
@@ -27,6 +27,35 @@ internal static class Program {
     [DllImport("user32")] static extern bool ShowWindow(IntPtr hwnd,int mode);
     [DllImport("user32")] static extern bool IsIconic(IntPtr hwnd);
     [DllImport("user32",CharSet=CharSet.Unicode)] static extern IntPtr FindWindow(string cls,string title);
+    static bool VerifyRuntime(string folder){
+        // This manifest is embedded at build time. Never trust a marker in the cache.
+        try{
+            if(!Directory.Exists(folder) || (File.GetAttributes(folder)&FileAttributes.ReparsePoint)!=0)return false;
+            using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("files.sha256"))
+            using(var reader=new StreamReader(stream))
+            using(var sha=System.Security.Cryptography.SHA256.Create()){
+                string row;int checkedFiles=0;
+                while((row=reader.ReadLine())!=null){
+                    var file=Path.Combine(folder,row.Substring(65));
+                    if(!File.Exists(file)||(File.GetAttributes(file)&FileAttributes.ReparsePoint)!=0)return false;
+                    using(var input=File.OpenRead(file)){
+                        if(BitConverter.ToString(sha.ComputeHash(input)).Replace("-","")!=row.Substring(0,64))return false;
+                    }
+                    checkedFiles++;
+                }
+                return checkedFiles>0;
+            }
+        }catch(IOException){return false;}catch(UnauthorizedAccessException){return false;}
+    }
+    static void MoveRuntime(string from,string to){
+        for(int attempt=0;;attempt++){
+            try{Directory.Move(from,to);return;}
+            catch(Exception error){
+                if(!(error is IOException||error is UnauthorizedAccessException)||attempt>=7)throw;
+                Thread.Sleep(120*(attempt+1));
+            }
+        }
+    }
     [STAThread] static void Main() {
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
@@ -49,13 +78,14 @@ internal static class Program {
             try{
                 Directory.CreateDirectory(Home);
                 Runtime=Path.Combine(Home,"Runtime","BUILD_TAG");
-                if(!File.Exists(Path.Combine(Runtime,"node.exe"))){
+                if(!VerifyRuntime(Runtime)){
                     string temp=Runtime+"-"+Guid.NewGuid().ToString("N");
                     Directory.CreateDirectory(temp);
                     using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("package.zip"))
                     using(var archive=new ZipArchive(stream,ZipArchiveMode.Read))archive.ExtractToDirectory(temp);
-                    if(Directory.Exists(Runtime))Directory.Move(Runtime,temp+"-previous");
-                    Directory.Move(temp,Runtime);
+                    if(!VerifyRuntime(temp))throw new IOException("The app files failed verification. Check the download and available disk space.");
+                    if(Directory.Exists(Runtime))MoveRuntime(Runtime,temp+"-previous");
+                    MoveRuntime(temp,Runtime);
                 }
                 AppDomain.CurrentDomain.AssemblyResolve+=delegate(object sender,ResolveEventArgs args){
                     var n=new AssemblyName(args.Name).Name;
@@ -133,7 +163,7 @@ internal sealed partial class Studio : Form {
     readonly Backend local=new Backend();
     readonly WebView2 view=new WebView2();
     CoreWebView2Environment env;
-    bool ready,closing,approved;
+    bool ready,closing,approved,pdfRunning;
     Form preview;
     public Studio(){
         Text=Program.Title;Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
@@ -169,7 +199,55 @@ internal sealed partial class Studio : Form {
         await browser.EnsureCoreWebView2Async(env);
         var core=browser.CoreWebView2;
         core.Settings.AreHostObjectsAllowed=false;
-        core.Settings.IsWebMessageEnabled=false;
+        core.Settings.IsGeneralAutofillEnabled=false;
+        core.Settings.IsPasswordAutosaveEnabled=false;
+        core.Settings.IsWebMessageEnabled=browser==view;
+        if(browser==view)core.WebMessageReceived+=async delegate(object sender,CoreWebView2WebMessageReceivedEventArgs e){
+            if(e.Source!=local.Origin+"editor.html"||pdfRunning)return;
+            string message;
+            try{message=e.TryGetWebMessageAsString();}catch{return;}
+            if(message==null||!System.Text.RegularExpressions.Regex.IsMatch(message,@"^resume:(save|attach):(A4|Letter)$"))return;
+            if(await core.ExecuteScriptAsync("Boolean(window.cvEditor && cvEditor.open && cvEditor.busy)")!="true")return;
+            pdfRunning=true;
+            string reply="Unable to generate the PDF. Try Print instead.";
+            string payload="";
+            try{
+                bool letter=message.EndsWith("Letter");
+                var options=env.CreatePrintSettings();
+                options.ShouldPrintHeaderAndFooter=false;
+                options.ShouldPrintBackgrounds=true;
+                options.MarginTop=options.MarginBottom=options.MarginLeft=options.MarginRight=0;
+                options.PageWidth=letter?8.5:210.0/25.4;
+                options.PageHeight=letter?11:297.0/25.4;
+                using(var stream=await core.PrintToPdfStreamAsync(options))
+                using(var buffer=new MemoryStream()){
+                    if(stream==null)throw new IOException();
+                    await stream.CopyToAsync(buffer);
+                    if(buffer.Length<1000||buffer.Length>10485760)throw new IOException();
+                    var data=buffer.ToArray();
+                    if(message.Contains(":attach:")){
+                        reply="attach";payload=Convert.ToBase64String(data);
+                    }else{
+#if CHECK
+                        File.WriteAllBytes(Path.Combine(Program.Home,"Preview.pdf"),data);
+                        reply="PDF saved.";
+#else
+                        using(var save=new SaveFileDialog()){
+                            save.Title="Save résumé as PDF";
+                            save.Filter="PDF document (*.pdf)|*.pdf";save.FileName="Resume.pdf";save.DefaultExt="pdf";save.AddExtension=true;save.OverwritePrompt=true;
+                            if(save.ShowDialog(this)==DialogResult.OK){
+                                if(!String.Equals(Path.GetExtension(save.FileName),".pdf",StringComparison.OrdinalIgnoreCase))throw new IOException();
+                                File.WriteAllBytes(save.FileName,data);
+                                reply="PDF saved.";
+                            }else reply="Save cancelled. Your draft is still available.";
+                        }
+#endif
+                    }
+                }
+            }catch{reply="Unable to save the PDF. Check your file location or try Print.";}
+            finally{pdfRunning=false;}
+            if(!IsDisposed)await core.ExecuteScriptAsync("window.resumeFinished('"+reply+"','"+payload+"')");
+        };
         core.Settings.IsStatusBarEnabled=false;
         core.Settings.AreDevToolsEnabled=false;
         core.AddWebResourceRequestedFilter(local.Origin+"*",CoreWebView2WebResourceContext.All);
@@ -213,6 +291,15 @@ internal sealed partial class Studio : Form {
         if(closing)return;
         closing=true;
         try{
+            if(pdfRunning)return;
+            if(await view.ExecuteScriptAsync("Boolean(window.cvEditor && cvEditor.open)")=="true"){
+                if(await view.ExecuteScriptAsync("cvEditor.busy")=="true")return;
+                await view.ExecuteScriptAsync("window.resumeSaved='waiting';cvEditor.save().then(ok=>window.resumeSaved=ok?'yes':'no').catch(()=>window.resumeSaved='no')");
+                string cv;
+                int attempts=0;
+                do{await Task.Delay(70);cv=await view.ExecuteScriptAsync("window.resumeSaved");}while(cv=="\"waiting\""&&++attempts<60);
+                if(cv!="\"yes\"")return;
+            }
             var query=view.ExecuteScriptAsync("(publishing || saveButton.disabled || portfolioStudio.working || pendingSelections) ? 2 : dirty ? 1 : 0");
             string state=(await Task.WhenAny(query,Task.Delay(2500))==query)?await query:"unknown";
             if(state=="2"){

@@ -30,10 +30,19 @@ try{
    Add-PayloadFile "vendor\webview\lib\net462\$dll" $dll
  }
 }finally{$zip.Dispose();$stream.Dispose()}
+$archive=[IO.Compression.ZipFile]::OpenRead((Resolve-Path -LiteralPath $package).Path)
+try {
+  $manifest=foreach($entry in $archive.Entries){
+    $inputStream=$entry.Open()
+    try { (Get-FileHash -Algorithm SHA256 -InputStream $inputStream).Hash+' '+$entry.FullName }
+    finally { $inputStream.Dispose() }
+  }
+  $manifest | Set-Content -LiteralPath build/files.sha256 -Encoding ascii
+} finally { $archive.Dispose() }
 $tag=(Get-FileHash -LiteralPath $package).Hash.Substring(0,16)
 (Get-Content -LiteralPath src\Studio.cs -Raw).Replace('BUILD_TAG',$tag) | Set-Content build\Generated.cs -Encoding utf8
 $compiler="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-$parameters=@('/nologo','/target:winexe','/platform:x64','/optimize+','/win32icon:src\Studio.ico','/win32manifest:src\app.manifest','/resource:build\payload.zip,package.zip','/r:System.IO.Compression.dll','/r:System.IO.Compression.FileSystem.dll','/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:vendor\webview\lib\net462\Microsoft.Web.WebView2.Core.dll','/r:vendor\webview\lib\net462\Microsoft.Web.WebView2.WinForms.dll')
+$parameters=@('/nologo','/target:winexe','/platform:x64','/optimize+','/win32icon:src\Studio.ico','/win32manifest:src\app.manifest','/resource:build\payload.zip,package.zip','/resource:build\files.sha256,files.sha256','/r:System.IO.Compression.dll','/r:System.IO.Compression.FileSystem.dll','/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:vendor\webview\lib\net462\Microsoft.Web.WebView2.Core.dll','/r:vendor\webview\lib\net462\Microsoft.Web.WebView2.WinForms.dll')
 & $compiler $parameters '/out:out\Portfolio Studio.exe' 'build\Generated.cs'
 if($LASTEXITCODE){throw 'Application compilation failed'}
 if($Check){

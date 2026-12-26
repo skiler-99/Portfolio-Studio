@@ -206,3 +206,29 @@ test('missing, invalid, linked and stale backup requests preserve the active por
   assert.deepEqual(await run('backups'),{items:[]});
   assert.deepEqual(file.parse(fs.readFileSync(path.join(root,'portfolio.js'),'utf8')),sample);
 });
+
+test('public export removes hidden fields and private uploads while local backup restores them',async t=>{
+  const {tmp,root,save}=fixture(t);
+  const studio=createStudio(root,validProfile);
+  const profile={...sample,extraNotes:'not published',email:'personal@example.net',resume:'assets/resume.pdf',
+    sections:require('../site/sections.js').layout().map(s=>({...s,visible:!['home','contact','projects'].includes(s.id)}))};
+  fs.writeFileSync(path.join(root,profile.resume),'%PDF-1.4 demo');
+  save(profile);
+  const {dir}=await studio.run('export',{profile,path:tmp});
+  const source=fs.readFileSync(path.join(dir,'portfolio.js'),'utf8');
+  assert(!source.includes('personal@example.net')&&!source.includes('not published'));
+  const data=file.parse(source);
+  assert(validProfile(data));assert.deepEqual(data.projects,[]);assert.equal(data.role,'');
+  for(const key of ['portrait','resume'])assert(!fs.existsSync(path.join(dir,profile[key])));
+  assert.deepEqual(data.skills,profile.skills);
+  const {id}=await studio.run('backup',{profile});
+  await studio.run('folder',{profile,path:dir});
+  await studio.run('restore',{profile:data,id});
+  const restored=file.parse(fs.readFileSync(path.join(root,'portfolio.js'),'utf8'));
+  assert.equal(restored.email,profile.email);assert.equal(restored.resume,profile.resume);
+  assert.deepEqual(restored.projects,profile.projects);
+});
+test('public fields remain available when no sections were hidden',()=>{
+  const {publicProfile}=require('../server/publish.cjs');
+  assert.deepEqual(publicProfile(sample),sample);
+});

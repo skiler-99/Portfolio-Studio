@@ -110,7 +110,7 @@ const portfolioStudio=(()=>{
     target=next;
     el('site-state').textContent=target?'Connected':'Local draft';
     el('site-state').classList.toggle('connected',!!target);
-    el('site-destination').textContent=target?target.slug+' · '+target.branch:'Saved on this computer';
+    el('site-destination').textContent=target?target.slug+' · '+target.branch:'No repository connected';
     el('connect-site').querySelector('span').textContent=target?'Manage GitHub':'Connect GitHub';
     if(!target)return;
     const link=document.querySelector('.publish-target a');
@@ -175,7 +175,7 @@ const portfolioStudio=(()=>{
     el('replace-template').checked=false;
     el('site-title').textContent=git?(target?'Manage GitHub':'Connect GitHub'):mode==='folder'?'Open a portfolio':'Export website files';
     el('site-help').textContent=git?'Sign in to publish your site. Editing and exporting work without a GitHub account.':mode==='folder'?'Select the folder containing a Portfolio Studio website. Opening a local copy disconnects GitHub.':'Choose where to create a new folder containing the complete static website. Existing files will stay untouched.';
-    el('folder-hint').textContent=mode==='folder'?'Select the folder that contains portfolio.js and assets.':'Upload the contents of the new folder to any static host. The editor and private settings stay here.';
+    el('folder-hint').textContent=mode==='folder'?'Select the folder that contains portfolio.js and assets.':'Only visible content, your name and linked media go into a new folder. Keep a local backup for hidden details.';
     intent();
     dialog.showModal();
     if(git){accountLabel(account);lock(false);(account?repo:username).focus()}

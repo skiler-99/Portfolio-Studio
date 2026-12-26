@@ -15,6 +15,28 @@ class PublishError extends Error {
   constructor(message,status=422) { super(message); this.status=status; }
 }
 
+// Always build public copies from known fields. Private backups keep the full input.
+function publicProfile(profile){
+  const hidden=new Set((profile.sections||[]).filter(s=>!s.visible).map(s=>s.id));
+  const pick=(row,keys)=>Object.fromEntries(Object.entries(row).filter(([k])=>keys.includes(k)));
+  const out=pick(profile,['name','role','intro','status','portrait','portraitCrop','resume','location','email','phone','linkedin','github','otherSocial','widgets','sections','appearance']);
+  const timeline=['title','organization','dates','description'];
+  const schema={
+    skills:['name','details','icon'],
+    projects:['title','tools','summary','method','result','current','cover','image','screenshots','link','autoRelease','releaseSnapshot','downloadUrl'],
+    experience:timeline,education:timeline,
+    certifications:['title','issuer','date','description','link','icon','badge']
+  };
+  for(const [key,keys] of Object.entries(schema))out[key]=hidden.has(key)?[]:profile[key].map(item=>pick(item,keys));
+  if(hidden.has('contact'))for(const field of ['email','location','phone','linkedin','github','otherSocial'])out[field]='';
+  if(hidden.has('home')){
+    for(const field of ['role','intro','status','portrait','resume'])out[field]='';
+    delete out.portraitCrop;delete out.widgets;
+  }
+  // Preserve order when re-opening an export so object key order cannot trigger a false conflict.
+  return Object.fromEntries(Object.keys(profile).filter(k=>Object.hasOwn(out,k)).map(k=>[k,out[k]]));
+}
+
 function publicFiles(profile) {
   const files = new Set(siteFiles);
   const add = value => {
@@ -142,8 +164,9 @@ function createPublisher(root,remote,branch='main',options={}) {
     clearTimeout(timer);
     await fs.rm(dir,{recursive:true,force:true,maxRetries:3});
   }
-  async function prepare(profile) {
-    await checkSaved(root,profile);
+  async function prepare(savedProfile) {
+    await checkSaved(root,savedProfile);
+    const profile=publicProfile(savedProfile);
     const files=publicFiles(profile).filter(f=>!options.contentOnly||f==='portfolio.js'||!siteFiles.includes(f));
     await discard();
     const dir=await fs.mkdtemp(path.join(os.tmpdir(),'analyst-publish-'));
@@ -152,7 +175,7 @@ function createPublisher(root,remote,branch='main',options={}) {
       if(Object.hasOwn(options,'head') && options.head!==base)
         throw new PublishError('This branch changed since you connected. Export your draft, then reopen the repository to review the latest version.',409);
       // A content-only update cannot activate a layout on an older renderer.
-      if(base && options.contentOnly && ['editorial','spotlight'].includes(profile.appearance?.template)){
+      if(base && options.contentOnly && profile.appearance?.template && profile.appearance.template!=='classic'){
         const files=(await git(dir,'ls-tree','--name-only','HEAD','--','appearance.js','styles.css')).trim().split('\n');
         if(files.length!==2||!(await gitFile(dir,'appearance.js',256*1024)).includes('dataset.template')
           ||!(await gitFile(dir,'styles.css',1024*1024)).includes('data-template='+profile.appearance.template))
@@ -168,7 +191,7 @@ function createPublisher(root,remote,branch='main',options={}) {
       if (!changes.length) return {base,changes};
       const id=randomUUID();
       const timer=setTimeout(()=>discard().catch(()=>{}),10*60*1000).unref();
-      review={id,dir,timer,profile};
+      review={id,dir,timer,profile:savedProfile};
       return {id,base,changes};
     } finally {
       if (!review) await fs.rm(dir,{recursive:true,force:true,maxRetries:3});
@@ -192,7 +215,7 @@ function createPublisher(root,remote,branch='main',options={}) {
           await git(dir,'config','--local','user.name',login);
           await git(dir,'config','--local','user.email',id+'+'+login+'@users.noreply.github.com');
         }
-        await git(dir,'commit','--quiet','-m','Update analyst portfolio from local editor');
+        await git(dir,'commit','--quiet','-m','Update portfolio from Portfolio Studio');
         const commit=(await git(dir,'rev-parse','HEAD')).trim();
         await git(dir,'push','--no-follow-tags','origin','HEAD:refs/heads/'+branch);
         return {commit};
@@ -201,4 +224,4 @@ function createPublisher(root,remote,branch='main',options={}) {
   }
   return {publish,discard};
 }
-module.exports={sourcePath,createPublisher,PublishError,publicFiles,siteFiles,copyPublic,checkSaved,openBranch,gitFile,git};
+module.exports={publicProfile,sourcePath,createPublisher,PublishError,publicFiles,siteFiles,copyPublic,checkSaved,openBranch,gitFile,git};

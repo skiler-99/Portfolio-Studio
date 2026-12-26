@@ -86,6 +86,15 @@ test('only reviewed public files reach main, with stale and duplicate pushes blo
   assert.deepEqual(git(remote,'ls-tree','-r','--name-only','main').split('\n').sort(),[...included,'CNAME'].sort());
   assert.equal((await post('confirm',plan)).status,409);
   assert.deepEqual((await review(profile)).changes,[]);
+  const hidden={...profile,sections:require('../site/sections.js').layout().map(s=>({...s,visible:!['contact','projects'].includes(s.id)}))};
+  save(hidden);
+  const redacted=await review(hidden);
+  assert.deepEqual(redacted.changes,['portfolio.js']);
+  assert.equal((await post('confirm',redacted)).status,200);
+  const result=profileFile.parse(git(remote,'show','main:portfolio.js'));
+  assert.equal(result.email,'');
+  assert.deepEqual(result.projects,[]);
+  assert.equal(result.resume,profile.resume);
   const next={...profile,name:'B'};
   save(next);
   const change=await review(next);

@@ -4,6 +4,7 @@ const symbols = {
   down:'<path d="M12 4v16m-7-7 7 7 7-7"/>',
   right:'<path d="M4 12h16m-7-7 7 7-7 7"/>',
   up:'<path d="M12 20V4m-7 7 7-7 7 7"/>',
+  phone:'<path d="M6 3H4a2 2 0 0 0-2 2c1 9 8 16 17 17a2 2 0 0 0 2-2v-3l-5-2-2 2a16 16 0 0 1-7-7l2-2-2-5Z"/>',
   mail:'<rect x="2.5" y="4.5" width="19" height="15" rx="2.4"/><path d="m3 6 8 6a2 2 0 0 0 2 0l8-6"/>',
   file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 12h8m-8 4h8"/>',
   linkedin:'<path stroke="none" fill="currentColor" d="M4 1.8A2.2 2.2 0 0 0 1.8 4v16A2.2 2.2 0 0 0 4 22.2h16a2.2 2.2 0 0 0 2.2-2.2V4A2.2 2.2 0 0 0 20 1.8zM6.5 4.5a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 1 1 0-3.6M5 9.6h3v9.5H5zm5 0h2.9v1.3c.5-.9 1.5-1.6 3-1.6 3 0 3.7 1.9 3.7 4.5v5.3h-3v-4.8c0-1.2 0-2.6-1.7-2.6-1.6 0-1.9 1.2-1.9 2.5v4.9h-3z"/>',
@@ -338,4 +339,131 @@ function setPortrait(frame,src,path,crop){
   img.parentElement.classList.toggle('profile-cutout',profileCutout(path));
   applyPortraitCrop(img,crop||defaultCrop(path));
   img.src=src;
+}
+
+// Match the job title, independently of the page layout.
+const careers=[
+ ['studio',/chef|culinary|hospitality|baker|pastry|food styl|restaur|catering/i,'chef dish leaf'],
+ ['orbit',/research|physicist|biolog|chemist|scientific|astronom|laboratory|biotech|neuroscien/i,'flask atom graph'],
+ ['blueprint',/mechanic|mechatronic|aerospace|industrial eng|manufactur|automot|robotic|cad\b|machine design|electrical|electronics/i,'gear caliper cube'],
+ ['console',/software|developer|programmer|web design|devops|cloud|security|back.?end|front.?end|full.?stack|engineer.*(ai|ml)|machine learning|fullstack|web dev|programming|comput(er|ing)|\bIT\b/i,'code terminal branch'],
+ ['forma',/architect|interior|civil|structural|construction|urban plan/i,'building compass cube'],
+ ['prism',/design|artist|illustra|creativ|animat|ux\b|ui\b/i,'pen layers palette'],
+ ['shutter',/photo|video|cinema|film|motion|director/i,'camera aperture frame'],
+ ['launch',/market|brand|growth|advertis|social media|seo\b|sales|campaign|influencer/i,'megaphone target rocket'],
+ ['pulse',/medic|health|nurs|doctor|surgeon|dentist|therap|pharma|clinical|fitness|nutrition/i,'heart cross pulse'],
+ ['gazette',/writ|journal|author|copy|content|editor|blog|literature/i,'quill book text'],
+ ['ledger',/financ|account|bank|trader|econom|invest|audit|bookkeep|chartered/i,'wallet coin graph'],
+ ['chalk',/teacher|teach|educat|professor|tutor|train|instructor|student|coach|school|lecturer|academic/i,'cap book bulb'],
+ ['data',/analyst|analytics|data|statistic|business intelligence|power bi/i,''],
+ ['general',/./,'case bulb target']
+];
+const glyphs={
+ chef:'M6 15a5 5 0 1 1 1-10 5.5 5.5 0 0 1 10 0 5 5 0 1 1 1 10v6H6Z',
+ dish:'M2 17a10 10 0 0 1 20 0ZM1 17l3 3h16l3-3M12 4v3',
+ leaf:'M5 19Q0 5 21 3q0 20-16 16ZM4 21 16 9',
+ flask:'M8 2h8M9 2v7L3 19q-1 3 2 3h14q3 0 2-3L15 9V2M7 13h10',
+ atom:'M2 12a10 4 0 1 0 20 0 10 4 0 1 0-20 0M7 3a10 4 60 1 0 10 18A10 4 60 1 0 7 3M7 21a10 4 120 1 0 10-18A10 4 120 1 0 7 21',
+ gear:'M9 3h6l.5 3 2 1 3-1 2 4-2.5 2v2l2 2-2 4-3-1-2 1-.5 2H9l-.5-2-2-1-3 1-2-4 2.5-2v-2L1.5 10l2-4 3 1 2-1Z M16 12.5a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+ caliper:'M3 4h18v5H3zM6 4v3m4-3v3m4-3v3m4-3v3M3 9v11l3-4V9m7 0v7l3 4V9',
+ cube:'M12 2 2 7v10l10 5 10-5V7ZM2 7l10 5 10-5M12 12v10M7 5l10 5',
+ code:'M8 6 2 12l6 6m8-12 6 6-6 6M14 3l-4 18',
+ terminal:'M3 4h18v16H3zM6 9l4 3-4 3m6 0h5',
+ branch:'M6 6v12m0-6q12 0 12-6M8 4a2 2 0 1 1-4 0 2 2 0 1 1 4 0M20 4a2 2 0 1 1-4 0 2 2 0 1 1 4 0M8 20a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+ building:'M2 21h20M4 21V6l10-4v19m0-12 6 2v10M8 9h2m-2 4h2m-2 4h2',
+ compass:'M12 2v3m-8 16 8-16 8 16M4 12q8 9 16 0',
+ pen:'M2 22l5-14 9-4 4 4-4 9ZM2 22l9-9m1-2a1 1 0 1 1-1 1M15 3l6 6',
+ layers:'M2 8l10-5 10 5-10 5ZM2 12l10 5 10-5M2 16l10 5 10-5',
+ palette:'M12 22a10 10 0 1 1 10-10q0 4-5 3-5-1-3 4 1 3-2 3M7 10h.5M11 6h.5m4 2h.5m-10 7h.5',
+ camera:'M3 7h4l2-3h6l2 3h4v13H3ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+ aperture:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M14 2l-6 10 5 9M21 8H10M3 16h11l6-10M5 5l6 11',
+ frame:'M2 8V3h6m8 0h6v5M2 16v5h6m8 0h6v-5M5 12h14m-7-7v14',
+ megaphone:'M3 8h6l11-5v17L9 15H3ZM9 8v7m-5 0 2 6h4l-2-6',
+ target:'M22 12A10 10 0 1 1 12 2M17 12a5 5 0 1 1-5-5m0 5L22 2m-4 0v4h4',
+ rocket:'M6 13Q12 2 22 2q0 10-11 16Zm1-2H2l4-5h5m2 11v5l5-4v-5M3 21l4-4M16 8h.2',
+ heart:'M12 21 3 12C-2 4 7 0 12 7c5-7 14-3 9 5Z',
+ cross:'M9 2h6v7h7v6h-7v7H9v-7H2V9h7Z',
+ pulse:'M1 13h6l3-10 4 18 3-12 2 4h4',
+ quill:'M3 21 18 6M6 18C2 6 18 0 21 3q1 7-6 11h-4l1 2Z',
+ book:'M12 6Q6 2 2 4v15q5-2 10 2 5-4 10-2V4q-5-2-10 2v15',
+ text:'M3 5h18M3 10h12M3 15h18M3 20h9',
+ wallet:'M3 7l15-4v4M3 7h18v13H3ZM21 11h-6v5h6',
+ coin:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M15 8H9v4h6v4H9m3-10v12',
+ graph:'M2 19l6-8 4 4 10-10m-7 0h7v7',
+ cap:'M1 9l11-6 11 6-11 6ZM5 12v5q7 6 14 0v-5m3-2v7',
+ bulb:'M9 18C9 14 5 14 5 9a7 7 0 1 1 14 0c0 5-4 5-4 9ZM10 22h4m-2-4v-6l3-3m-3 3L9 9',
+ case:'M3 7h18v13H3ZM9 7V4h6v3M3 12q9 5 18 0m-9 0v4'
+};
+function careerFor(title,layout,choice){
+  if(choice==='template'&&careers.some(([id])=>id===layout))return careers.find(([id])=>id===layout);
+  return careers.find(([id])=>id===choice)||careers.find(([,test])=>test.test(title||''))||careers.find(([id])=>id===layout)||careers.at(-1);
+}
+
+// The palette and miniature diagrams are shared by the crop tool and the site.
+const tints={
+ console:['#109b82','#367bfa'],blueprint:['#1471ed','#0bb2be'],prism:['#9b44ed','#f35990'],shutter:['#c45831','#e69629'],
+ pulse:['#079484','#f45171'],gazette:['#a23253','#df873d'],ledger:['#138969','#e5a028'],forma:['#a6542d','#db9947'],
+ chalk:['#6856d7','#f59826'],launch:['#de386a','#8451ee'],general:['#456bdf','#00aaa0'],orbit:['#326aff','#7640da'],studio:['#d45b32','#53925a']
+};
+const details={
+ gear:'<circle cx="12" cy="12.5" r="3.7" fill="white"/><path d="M12 3v3m9 5-3 1M7 17l-2 2"/>',
+ caliper:'<path d="M10 16h1m-3 3h5m6-7v8m-2-2 2 2 2-2"/>',
+ cube:'<path d="M12 12 2 7v10l10 5Z" fill="currentColor" opacity=".5"/><path d="M12 12v9"/>',
+ code:'<path d="M14 3l-4 18" stroke-width="2.7"/>',
+ terminal:'<path d="M5 6h14M6 10l4 3-4 3m6 0h4"/>',
+ branch:'<circle cx="18" cy="4" r="2" fill="currentColor"/><circle cx="6" cy="20" r="2" fill="currentColor"/>',
+ pen:'<path d="M2 22l9-9m4-10 6 6" stroke-width="2.4"/>',
+ layers:'<path d="M2 12l10 5 10-5M2 16l10 5 10-5"/>',
+ palette:'<path stroke-width="3.5" d="M7 10h.1M11 6h.1M16 8h.1M6 15h.1"/>',
+ camera:'<circle cx="12" cy="13" r="4" fill="white"/><path d="M18 10h.1" stroke-width="2.4"/>',
+ aperture:'<path d="M21 8H10L5 5M3 16h11l6-10"/>',
+ frame:'<circle cx="12" cy="12" r="4"/>',
+ heart:'<path d="m4 12 4 0 2-3 3 6 2-4h5"/>',
+ pulse:'<path d="M10 3l4 18 3-12"/>',
+ cross:'<path d="M12 7v10M7 12h10" stroke-width="2.8"/>',
+ compass:'<circle cx="12" cy="5" r="2"/><path d="M4 12q8 9 16 0"/>',
+ building:'<path d="M8 9h2m-2 4h2m-2 4h2m6-3h.2m-.2 3h.2"/>',
+ cap:'<path d="M22 9v8M5 12v5q7 6 14 0v-5"/>',
+ book:'<path d="M5 9l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1"/>',
+ bulb:'<path d="M9 9l3 3 3-3m-3 3v6M9 22h6"/>',
+ graph:'<path d="M12 15 22 5m-7 0h7v7"/>',
+ wallet:'<path d="M21 11h-6v5h6" fill="white"/>',
+ coin:'<path d="M15 8H9v4h6v4H9m3-10v12"/>',
+ target:'<path d="M12 12 22 2m-4 0v4h4" stroke-width="2.4"/>',
+ megaphone:'<path d="M9 8v7m-5 0 2 6h4l-2-6"/>',
+ rocket:'<circle cx="15" cy="9" r="1.8" fill="white"/><path d="M3 21l4-4"/>',
+ flask:'<path d="M6 15q3-3 6 0t6 0M10 18h.2M14 13h.2"/>',
+ atom:'<circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="17" cy="5" r="1" fill="currentColor"/>',
+ leaf:'<path d="M4 21 16 9m-6 6v-5m2 3h5"/>',
+ chef:'<path d="M6 17h12M9 14l-1-3m4 3v-4m3 4 1-3"/>',
+ dish:'<path d="M3 17h18M11 4h2"/>',
+ case:'<path d="M3 12q9 5 18 0m-9 0v4"/>',
+ text:'<path d="M3 10h12M3 20h9"/>',
+ quill:'<path d="M3 21 18 6"/>'
+};
+function miniArt(id,key,i){
+ const [primary,secondary]=tints[id]||tints.general;
+ const uid='mini-'+id+i;
+ const tone=i===1?secondary:primary,accent=i===1?primary:secondary;
+ const art=i===2?'<g stroke-width="2.8" stroke-linecap="round"><path d="M34 8h13" stroke="var(--a)"/><path d="M34 14h9" stroke="var(--b)"/><path d="M34 20h16" opacity=".42" stroke="var(--a)"/></g>':'';
+ const shape=glyphs[key];
+ return '<svg style="--a:'+tone+';--b:'+accent+'" viewBox="0 0 '+(i===2?54:32)+' 30" aria-hidden="true"><defs><linearGradient id="'+uid+'" x1="0" y1="0" x2=".93" y2="1"><stop stop-color="'+tone+'"/><stop offset="1" stop-color="'+accent+'"/></linearGradient></defs>'+
+   '<g transform="translate(4 3)" stroke-linecap="round" stroke-linejoin="round"><path d="'+shape+'" fill-rule="evenodd" fill="url(#'+uid+')" fill-opacity=".2" stroke="url(#'+uid+')" stroke-width="2.1"/><g fill="none" stroke="currentColor" style="color:var(--b)" stroke-width="1.65">'+(details[key]||'')+'</g></g>'+art+'</svg>';
+}
+function renderWidgets(frame,title,layout,choice){
+  if(!frame)return;
+  const [id,,keys]=careerFor(title,layout,choice);
+  if(frame.dataset.career===id&&frame.dataset.choice===(choice||'auto'))return;
+  frame.dataset.career=id;
+  frame.dataset.choice=choice||'auto';
+  frame.querySelectorAll('.float').forEach(el=>el.remove());
+  if(choice==='none')return;
+  if(id==='data'){frame.insertAdjacentHTML('beforeend',charts);return}
+  const names=['bars','ring','trend'];
+  keys.split(' ').forEach((key,i)=>{
+    const item=document.createElement('div');
+    item.className='float role-icon '+names[i];
+    item.innerHTML=miniArt(id,key,i);
+    frame.append(item);
+  });
 }

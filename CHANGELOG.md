@@ -1,5 +1,14 @@
 # Portfolio Studio changelog
 
+## [v1.2.0](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.2.0)
+
+- Add Quick find, direct section links, collapsible and reorderable entries, and a theme switch beside Live preview.
+- Keep Classic, Editorial and Spotlight and add 12 profession layouts, role-based portrait illustrations, mouse-driven galleries and a contact composer.
+- Add a six-template résumé workspace with rich text, links, automatic pagination, page numbers, separate draft storage and native PDF saving and attachment.
+- Add Sharing review. New exports and publishes omit hidden sections and their unreferenced media. Existing files and Git history remain untouched.
+- Reject conflicting résumé saves and malformed local profile assignments. Verify the extracted runtime against the embedded manifest and retry temporary Windows file locks. Disable WebView2 password saving and form autofill in Studio.
+- Refresh the Windows documentation, screenshots and walkthrough. This release provides a Windows x64 EXE and SHA-256 checksum. The last packaged browser editor is v1.1.0.
+
 ## [v1.1.0](https://github.com/skiler-99/Portfolio-Studio/releases/tag/v1.1.0)
 
 - Show cached public GitHub star counts on project covers independently of release downloads.

@@ -8,7 +8,96 @@ const portfolioAppearance=(()=>{
     georgia:['Georgia','Georgia, "Times New Roman", serif'],
     times:['Times New Roman','"Times New Roman", Times, serif']
   };
-  const templates=['classic','editorial','spotlight'];
+  const catalog={
+  "classic": [
+    "Classic",
+    "Original split layout",
+    "#2261f6"
+  ],
+  "editorial": [
+    "Editorial",
+    "Long-form case studies",
+    "#a55228"
+  ],
+  "spotlight": [
+    "Spotlight",
+    "Centered portfolio gallery",
+    "#6641c3"
+  ],
+  "console": [
+    "Console",
+    "Software development",
+    "#0d7663",
+    "Explore stack",
+    "skills"
+  ],
+  "blueprint": [
+    "Blueprint",
+    "Mechanical engineering",
+    "#1165b7",
+    "Toggle dimensions",
+    "measure"
+  ],
+  "prism": [
+    "Prism",
+    "Graphic & product design",
+    "#903dc4",
+    "Cycle colors",
+    "palette"
+  ],
+  "shutter": [
+    "Shutter",
+    "Photography & film",
+    "#a74829",
+    "Change exposure",
+    "lens"
+  ],
+  "pulse": [
+    "Pulse",
+    "Healthcare & wellness",
+    "#007e81",
+    "View credentials",
+    "certifications"
+  ],
+  "gazette": [
+    "Gazette",
+    "Writing & journalism",
+    "#932842",
+    "Reading mode",
+    "reader"
+  ],
+  "ledger": [
+    "Ledger",
+    "Finance & accounting",
+    "#126348",
+    "Inspect projects",
+    "projects"
+  ],
+  "forma": [
+    "Forma",
+    "Architecture & interiors",
+    "#99522b",
+    "Toggle grid",
+    "grid"
+  ],
+  "chalk": [
+    "Notebook",
+    "Education & training",
+    "#5343bd",
+    "Education trail",
+    "education"
+  ],
+  "launch": [
+    "Launch",
+    "Marketing & growth",
+    "#c3345e",
+    "Campaign gallery",
+    "projects"
+  ],
+  "orbit":["Orbit","Research & science","#3158c3","Explore research","research"],
+  "studio":["Atelier","Culinary arts & hospitality","#b34123","Explore specialties","specialties"]
+};
+  const templates=Object.keys(catalog);
   const defaults={
     theme:'light',headingFont:'jakarta',bodyFont:'jakarta',
     light:{accent:'#2261f6',background:'#ffffff',text:'#101c34'},
@@ -50,7 +139,12 @@ const portfolioAppearance=(()=>{
   }
   function apply(root,value){
     const settings=valid(value)?value:defaults;
-    const {accent,background,text}=settings[settings.theme];
+    let {accent,background,text}=settings[settings.theme];
+    const layout=settings.template||'classic';
+    if(templates.indexOf(layout)>=3&&accent===defaults[settings.theme].accent){
+      accent=catalog[layout][2];
+      if(settings.theme==='dark')accent=mix(accent,'#ffffff',.52);
+    }
     const ink=readable(text,background);
     const muted=mix(ink,background,settings.theme==='dark' ? 0.23 : 0.27);
     const contactBase=settings.theme==='dark'?background:ink;
@@ -65,6 +159,6 @@ const portfolioAppearance=(()=>{
     root.dataset.template=settings.template||'classic';
     for(const [key,val] of Object.entries(vars))root.style.setProperty('--'+key,val);
   }
-  return {fonts,templates,defaults,valid,apply,readable};
+  return {fonts,catalog,templates,defaults,valid,apply,readable};
 })();
 if(typeof module!=='undefined')module.exports=portfolioAppearance;

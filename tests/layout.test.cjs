@@ -90,3 +90,36 @@ test('role and framework aliases match offline icons with manual overrides',()=>
   assert.equal(ctx.iconKey('React',false,'python'),'python');
   assert(vm.runInNewContext('Object.keys(iconNames).length',ctx)>250);
 });
+
+test('desktop layouts survive profile serialization and all title families have artwork',()=>{
+ const config=require('../site/appearance.js');
+ const {validProfile}=require('../server.cjs');
+ assert.equal(config.templates.length,15);
+ for(const template of config.templates)assert(validProfile({...profile,appearance:{...profile.appearance,template}}));
+ const ctx={};
+ require('node:vm').runInNewContext(fs.readFileSync(path.join(root,'site/art.js'),'utf8'),ctx);
+ for(const [title,key] of Object.entries({'Mechanical Engineer':'blueprint','Full Stack Developer':'console','UX Designer':'prism','Filmmaker':'shutter','Financial Analyst':'ledger','Physician and Nurse':'pulse','Copywriter':'gazette','Architect':'forma','Educator':'chalk','Digital Marketer':'launch','Data Analyst':'data','Research Scientist':'orbit','Pastry Chef':'studio'})){
+   assert.equal(ctx.careerFor(title,'classic','auto')[0],key);
+ }
+ assert.equal(ctx.careerFor('Developer','ledger','template')[0],'ledger');
+});
+test('editable resumes are local, protected by origin checks and separate from the public portfolio',async t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'cv-test-'));
+ const s=createServer(dir);s.listen(0,'127.0.0.1');await once(s,'listening');
+ t.after(()=>{s.close();fs.rmSync(dir,{recursive:true,force:true})});
+ const url='http://127.0.0.1:'+s.address().port;
+ const request=(key,content,origin=url)=>fetch(url+'/api/resume',{method:'POST',body:JSON.stringify({key,content}),headers:{'Content-Type':'application/json',Origin:origin}});
+ assert.equal((await request('a','private','https://example.org')).status,403);
+ assert.equal((await request('a','private')).status,200);
+ assert.equal((await (await request('a')).json()).content,'private');
+ assert.deepEqual(await (await request('b')).json(),{});
+ const {revision}=await (await request('a')).json();
+ assert.equal((await request('a','stale draft')).status,409);
+ const apply=content=>fetch(url+'/api/resume',{method:'POST',body:JSON.stringify({key:'a',content,revision}),headers:{'Content-Type':'application/json',Origin:url}});
+ assert.equal((await apply('edited')).status,200);
+ assert.equal((await apply('stale')).status,409);
+ assert.equal((await (await request('a')).json()).content,'edited');
+ const n=fs.readdirSync(path.join(dir,'.studio','resumes'))[0];
+ assert.equal((await fetch(url+'/.studio/resumes/'+n)).status,404);
+ assert(!publicFiles(profile).some(f=>f.includes('resumes')));
+});

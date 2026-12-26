@@ -13,7 +13,7 @@ const {PublishError}=require('./server/publish.cjs');
 const {createStudio}=require('./server/studio.cjs');
 
 const publicFiles = new Set(['index.html', 'editor.html', 'site/styles.css', 'editor/editor.css','site/appearance.js','site/sections.js','editor/section-editor.js',
-  'portfolio.js', 'shared/profile-file.js', 'site/art.js', 'site/dashboards.js', 'site/releases.js','editor/releases.js','site/site.js', 'editor/editor.js','editor/uploads.js','editor/crop-editor.js','editor/preview.js','editor/credentials.js','editor/studio.js','editor/studio.css','editor/resume.js','editor/vendor/pdfmake.min.js','editor/vendor/vfs_fonts.js']);
+  'portfolio.js', 'shared/profile-file.js', 'site/art.js', 'site/dashboards.js', 'site/releases.js','editor/releases.js','site/site.js', 'editor/editor.js','editor/uploads.js','editor/crop-editor.js','editor/preview.js','editor/workspace.js','editor/credentials.js','editor/studio.js','editor/studio.css','editor/resume.js']);
 const types = {
   '.html':'text/html; charset=utf-8', '.css':'text/css', '.js':'text/javascript',
   '.woff2':'font/woff2', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg',
@@ -23,7 +23,11 @@ const types = {
 
 function validProfile(data) {
   const text = (value) => typeof value === 'string' && value.trim().length > 0;
-  if (!data || !['name','role','email','intro','portrait'].every(key => text(data[key]))) return false;
+  if(!data||!text(data.name)||(data.sections!==undefined&&!sections.valid(data.sections)))return false;
+  const hidden=id=>data.sections?.some(row=>row.id===id&&!row.visible);
+  for(const key of ['role','intro','portrait','email']){
+    if(!text(data[key])&&!(data[key]===''&&hidden(key==='email'?'contact':'home')))return false;
+  }
   const lists = {
     skills:['name'], projects:['title','tools','summary'], experience:['title','organization'],
     education:['title','organization'], certifications:['title','issuer']
@@ -80,11 +84,13 @@ function saveProfile(root, body) {
   let request;
   try { request = JSON.parse(body); } catch { return 400; }
   if (!validProfile(request?.data)) return 400;
+  if (Buffer.byteLength(profileFile.serialize(request.data))>2*1024*1024)return 413;
   const target = path.join(root, 'portfolio.js');
   // Keep the comparison and rename together so two saves cannot interleave.
   if (!profileFile.matches(fs.readFileSync(target,'utf8'), request.previous)) return 409;
   const files = prepareUploads(root, request.data, request.uploads ?? []);
   if (!files) return 422;
+  if(files.length&&!fs.lstatSync(path.join(root,'assets')).isDirectory())return 422;
   const temp = target + '.' + randomUUID() + '.tmp';
   const created = [];
   try {
@@ -156,7 +162,7 @@ function createServer(root = __dirname, publisher = null) {
       const publishing=/^\/api\/publish\/(review|confirm|cancel)$/.exec(req.url);
       const management=/^\/api\/studio\/(status|signin|forget|access|connect|reconnect|open|disconnect|export|folder|browse|backups|backup|restore)$/.exec(req.url);
       const importing=req.url==='/api/credential';
-      if (management || importing || publishing || req.url === '/api/profile' || req.url === '/api/profile?uploads') {
+      if (management || importing || publishing || req.url === '/api/resume' || req.url === '/api/profile' || req.url === '/api/profile?uploads') {
         if (req.method !== 'POST') return finish(405);
         if (req.headers.origin !== 'http://' + host) return finish(403);
         if (req.headers['content-type'] !== 'application/json') return finish(415);
@@ -165,10 +171,41 @@ function createServer(root = __dirname, publisher = null) {
         for await (const chunk of req) {
           size += chunk.length;
           if(importing && size>4096)return finish(413);
+          if(req.url==='/api/resume'&&size>3*1024*1024)return finish(413);
           if (size > 2 * 1024 * 1024 + (publishing || management ? 0 : 4 * profileFile.maxBatch / 3)) return finish(413);
           chunks.push(chunk);
         }
         const text=Buffer.concat(chunks).toString('utf8');
+        if(req.url==='/api/resume'){
+          if(studio.busy)return finish(409);
+          let draft;
+          try{draft=JSON.parse(text)}catch{return finish(400)}
+          if(typeof draft?.key!=='string'||draft.key.length>4096)return finish(400);
+          const folder=path.join(root,'.studio','resumes');
+          const id=require('node:crypto').createHash('sha256').update(draft.key).digest('hex');
+          const file=path.join(folder,id+'.json');
+          res.setHeader('Content-Type','application/json');
+          for(const dir of [path.join(root,'.studio'),folder]){
+            if(!fs.existsSync(dir))fs.mkdirSync(dir,{mode:0o700});
+            if(!fs.lstatSync(dir).isDirectory())return finish(409);
+          }
+          const exists=fs.existsSync(file);
+          if(exists&&!fs.lstatSync(file).isFile())return finish(409);
+          const revision=text=>require('node:crypto').createHash('sha256').update(text).digest('hex');
+          const previous=exists?fs.readFileSync(file,'utf8'):null;
+          if(!Object.hasOwn(draft,'content')){
+            if(!exists)return finish(200,'{}');
+            return finish(200,JSON.stringify({content:previous,revision:revision(previous)}));
+          }
+          if(typeof draft.content!=='string'||Buffer.byteLength(draft.content)>1024*1024)return finish(413);
+          if((draft.revision??null)!==(exists?revision(previous):null))return finish(409);
+          const tmp=file+'.'+randomUUID()+'.tmp';
+          try{
+            fs.writeFileSync(tmp,draft.content,{mode:0o600,flag:'wx'});
+            fs.renameSync(tmp,file);
+          }finally{fs.rmSync(tmp,{force:true})}
+          return finish(200,JSON.stringify({revision:revision(draft.content)}));
+        }
         if(importing){
           res.setHeader('Content-Type','application/json; charset=utf-8');
           let link;
@@ -211,7 +248,16 @@ function createServer(root = __dirname, publisher = null) {
         && !['.html','.css','.js'].includes(ext);
       if (!publicFiles.has(file) && !asset) return finish(404);
       if(asset && ext==='.svg')res.setHeader('Content-Security-Policy',"sandbox; default-src 'none'; style-src 'unsafe-inline'");
-      const content = await fs.promises.readFile(path.join(root,file));
+      const target=path.join(root,file);
+      if(!(await fs.promises.lstat(target)).isFile())return finish(404);
+      if(asset&&!(await fs.promises.lstat(path.join(root,'assets'))).isDirectory())return finish(404);
+      let content=await fs.promises.readFile(target);
+      // Accept only Studio's data assignment, never execute arbitrary file contents.
+      if(file==='portfolio.js'){
+        const profile=profileFile.parse(content.toString('utf8'));
+        if(!validProfile(profile))return finish(422);
+        content=profileFile.serialize(profile);
+      }
       res.setHeader('Content-Type',types[ext]);
       finish(200,content);
     } catch (error) {

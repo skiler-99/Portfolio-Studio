@@ -34,7 +34,10 @@ test('release documentation points at the packaged version, files and sections',
       const online=text.includes('/releases/download/');
       const file='Portfolio-Studio-v'+pkg.version;
       const prefix=online?'/v'+pkg.version+'/'+file:file;
-      for(const ext of ['.zip','-Windows-x64.exe'])assert(text.includes(prefix+ext),doc);
+      assert(text.includes(prefix+'-Windows-x64.exe'),doc);
+      assert(text.includes('Portfolio-Studio-v1.1.0.zip'),doc);
+      assert(!text.includes(prefix+'.zip'),doc);
+      assert(text.includes('SHA256SUMS.txt'),doc);
     }
     for(const [,href] of text.matchAll(/\]\(([^)]+)\)/g)){
       if(/^https?:/.test(href))continue;

@@ -7,12 +7,12 @@ const files=[
   'desktop/README.md','desktop/Build.ps1','desktop/Dependencies.ps1','desktop/.gitignore',
   'desktop/src/prepare.cjs','desktop/src/desktop.cjs','desktop/src/portable-git.cjs','desktop/src/Studio.cs','desktop/src/Studio.ico','desktop/src/app.manifest',
   'desktop/tests/Exercise.cs','desktop/tests/Git.cjs','desktop/tests/Smoke.ps1','desktop/tests/Window.ps1',
-  'docs/editor.png','docs/editorial.png','docs/spotlight.png','docs/resume.png','docs/backups.png','docs/github.png','docs/github-signin.png','docs/windows-guide.png','docs/windows-guide-mobile.png','docs/windows-launch-help.svg',
+  'docs/sharing.png','docs/orbit.png','docs/orbit-dark.png','docs/mobile.png','docs/pages.png','docs/editor.png','docs/editorial.png','docs/spotlight.png','docs/resume.png','docs/backups.png','docs/github.png','docs/github-signin.png','docs/windows-guide.png','docs/windows-guide-mobile.png','docs/windows-launch-help.svg',
   'assets/mark.svg','assets/portrait.png','assets/jakarta.woff2','assets/jakarta-LICENSE.txt',
   'site/appearance.js','site/art.js','site/dashboards.js','site/sections.js','site/releases.js','site/site.js','site/styles.css','index.html',
-  'editor/resume.js','editor/vendor/pdfmake-LICENSE.txt','editor/vendor/pdfmake.min.js','editor/vendor/Roboto-LICENSE.txt','editor/vendor/simple-icons-LICENSE.md','editor/vendor/vfs_fonts.js',
+  'editor/resume.js','editor/vendor/simple-icons-LICENSE.md',
   'editor.html','editor/editor.css','editor/releases.js','editor/editor.js','editor/section-editor.js','editor/crop-editor.js','shared/profile-file.js',
-  'editor/uploads.js','editor/preview.js','editor/credentials.js','server/credential-import.cjs','server/read-certificate.ps1',
+  'editor/uploads.js','editor/preview.js','editor/workspace.js','editor/credentials.js','server/credential-import.cjs','server/read-certificate.ps1',
   'server.cjs','server/publish.cjs','server/accounts.cjs','server/studio.cjs','editor/studio.js','editor/studio.css',
   'tests/server.test.cjs','tests/credentials.test.cjs','tests/publish.test.cjs','tests/studio.test.cjs','tests/accounts.test.cjs','tests/distribution.test.cjs','tests/layout.test.cjs','tests/releases.test.cjs'
 ];

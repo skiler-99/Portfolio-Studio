@@ -74,19 +74,33 @@ function setupAppearance(){
     panel.querySelector('#contrast-note').hidden=readable(text,background)===text && readable(accent,background)===accent;
     for(const button of presets.children)button.setAttribute('aria-pressed',button.dataset.color===accent.toLowerCase());
   }
-  const layouts={classic:'Split introduction with floating charts and project cards.',editorial:'Framed portrait with a list of detailed case studies.',spotlight:'Centered introduction with a two-column project gallery.'};
-  for(const button of panel.querySelectorAll('[data-layout]')){
-    button.onclick=()=>{
-      draft.template=button.dataset.layout;
-      sync();
-      changed();
-      form.dispatchEvent(new CustomEvent('layoutchange',{detail:'home'}));
-    };
+  const catalog=portfolioAppearance.catalog;
+  const quick=document.getElementById('quick-layout');
+  const picker=panel.querySelector('.template-picker');
+  picker.replaceChildren();
+  function choose(layout){
+    draft.template=layout;
+    sync();changed();
+    form.dispatchEvent(new CustomEvent('layoutchange',{detail:'home'}));
   }
+  for(const [id,[title,about,color]] of Object.entries(catalog)){
+    quick.add(new Option(title+' · '+(id==='classic'?'Original':about),id));
+    const card=create('button');
+    card.type='button';
+    card.dataset.layout=id;
+    card.title=about;
+    card.style.setProperty('--chip',color);
+    card.innerHTML='<span><i></i><b></b></span>';
+    card.append(title);
+    card.onclick=()=>choose(id);
+    picker.append(card);
+  }
+  quick.onchange=()=>choose(quick.value);
   function sync(){
     const current=draft.template||'classic';
     for(const button of panel.querySelectorAll('[data-layout]'))button.setAttribute('aria-pressed',button.dataset.layout===current);
-    panel.querySelector('#layout-description').textContent=layouts[current];
+    quick.value=current;
+    panel.querySelector('#layout-description').textContent=catalog[current][1]+' · Applies to the whole site.';
     form.elements.theme.value=draft.theme;
     for(const [key,{picker,hex}] of Object.entries(colors)){
       picker.value=draft[draft.theme][key];
@@ -203,6 +217,27 @@ function addRecord(key,item,parent,before){
     };
     row.append(upload?uploadControl(input,field,labelText,item):label);
   }
+  if(key==='profile'){
+    const select=create('select'),label=create('label','Floating widgets');
+    select.name='widgets';
+    select.add(new Option('Auto · based on professional title','auto'));
+    for(const [id] of careers)select.add(new Option(portfolioAppearance.catalog[id]?.[1]|| (id==='data'?'Analytics':'General'),id));
+    select.add(new Option('Match selected template','template'));
+    select.add(new Option('No widgets','none'));
+    select.value=item.widgets||'auto';
+    const role=row.elements.namedItem('role');
+    function paint(){
+      const title=role.value;
+      const match=careerFor(title,readAppearance().template)[0];
+      select.options[0].textContent='Auto · '+(portfolioAppearance.catalog[match]?.[1]||(match==='data'?'Analytics':'General'));
+      renderWidgets(row.querySelector('.crop-editor .visual'),title,readAppearance().template,select.value);
+    }
+    label.append(select);
+    row.querySelector('.upload-box').append(label);
+    role.addEventListener('input',paint);select.oninput=paint;
+    form.addEventListener('layoutchange',paint);
+    paint();
+  }
   if(key==='projects')setupProjectRelease(row,item);
   if(key==='skills'||key==='certifications')attachIconPicker(row,key,item);
   if(key==='certifications')setupCertificate(row,item);
@@ -224,6 +259,7 @@ function addRecord(key,item,parent,before){
     };
     row.append(remove);
   }
+  if(singular)recordPanel(row,key,singular);
   parent.insertBefore(row,before);
   return row;
 }
@@ -232,13 +268,13 @@ for(const [key,[title,,singular]] of Object.entries(groups)){
   section.id='edit-'+key;
   section.append(create('summary',title));
   if(!singular){
-    section.open=true;
+    section.open=false;
     addRecord(key,profile,section,null);
   }else{
     const add=create('button','+ Add '+singular);
     add.type='button';
     add.className='btn outline';
-    const enhanced=['skills','certifications'].includes(key);
+    const enhanced=true;
     add.onclick=()=>{
       changed();
       const row=addRecord(key,{},section,enhanced?add.nextElementSibling:add);
@@ -246,12 +282,24 @@ for(const [key,[title,,singular]] of Object.entries(groups)){
       if(enhanced)row.scrollIntoView({block:'nearest'});
     };
     section.append(add);
-    for(const item of profile[key])addRecord(key,item,section,enhanced?null:add);
+    for(const item of profile[key]){
+      const entry=addRecord(key,item,section,enhanced?null:add);
+      if(profile[key].length>1)entry.querySelector('.record-title').click();
+    }
   }
   form.append(section);
 }
 const readSections=setupSectionEditor(form,profile.sections,changed);
+function syncRequired(){
+  const hidden=new Set(readSections().filter(s=>!s.visible).map(s=>s.id));
+  for(const field of ['role','portrait','intro','email']){
+    form.querySelector('#edit-profile [name="'+field+'"]').required=!hidden.has(field==='email'?'contact':'home');
+  }
+}
+syncRequired();
+form.addEventListener('layoutchange',syncRequired);
 form.addEventListener('invalid',event=>{
+  event.target.closest('fieldset')?.expandRecord?.();
   for(let node=event.target;node!==form;node=node.parentElement){
     if(node.tagName==='DETAILS')node.open=true;
   }
@@ -320,7 +368,7 @@ async function saveToServer(data,files){
     body:JSON.stringify({previous:saved,data,uploads})
   });
   if(response.status===409)throw new Error(conflict);
-  if(response.status===413)throw new Error('Save fewer files at once. The limit is 30 MB per save.');
+  if(response.status===413)throw new Error('Save fewer files or shorten the text. Each save allows 30 MB of files and 2 MB of portfolio data.');
   if(response.status===422)throw new Error('A selected file could not be verified. Check its format and try again.');
   if(response.status!==204 || response.headers.get('X-Portfolio-Saved')!=='yes'){
     throw new Error('Could not save. Check that the folder is writable. '+launcherHelp);
@@ -490,3 +538,81 @@ function setupPublishing(){
   };
 }
 setupPublishing();
+
+function recordPanel(row,key,singular){
+  const bar=create('div'),grip=create('button','⠿'),title=create('button'),up=create('button','↑'),down=create('button','↓');
+  row.classList.add('entry-panel');
+  bar.className='record-bar full';
+  for(const [btn,txt] of [[grip,'Drag to reorder'],[title,'Collapse or expand'],[up,'Move up'],[down,'Move down']]){
+    btn.type='button';btn.title=txt+' '+singular;
+    btn.setAttribute('aria-label',btn.title);
+    bar.append(btn);
+  }
+  grip.className='record-grip';title.className='record-title';
+  row.prepend(bar);
+  const field=row.elements.namedItem(key==='skills'?'name':'title');
+  function update(){title.textContent=field.value.trim()||'New '+singular;title.setAttribute('aria-expanded',!row.classList.contains('folded'))}
+  field.addEventListener('input',update);row.addEventListener('change',update);
+  title.onclick=()=>{row.classList.toggle('folded');update()};
+  row.expandRecord=()=>{row.classList.remove('folded');update()};
+  update();
+  const records=()=>Array.from(row.parentElement.querySelectorAll(':scope>fieldset'));
+  const moved=()=>{
+    changed();
+    const i=records().indexOf(row);
+    notice.textContent=title.textContent+' moved to position '+(i+1)+' of '+records().length+'.';
+    if(typeof followField==='function')followField(title);
+  };
+  function shift(delta){
+    const items=records(),next=items[items.indexOf(row)+delta];
+    if(!next)return;
+    if(delta>0)next.after(row);else next.before(row);
+    moved();bar.scrollIntoView({block:'nearest'});(delta>0?down:up).focus({preventScroll:true});
+  }
+  up.onclick=()=>shift(-1);down.onclick=()=>shift(1);
+  grip.onkeydown=e=>{if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();shift(e.key==='ArrowUp'?-1:1);grip.focus()}};
+  grip.onpointerdown=e=>{
+    if(e.button!==0||!e.isPrimary)return;
+    e.preventDefault();
+    const parent=row.parentElement;
+    const items=records(),start=items.indexOf(row);
+    let offset=e.clientY,target=start,frameId,started=false;
+    parent.setPointerCapture(e.pointerId);
+    function track(){
+      if(started){
+        const delta=offset<115?-12:offset>innerHeight-55?12:0;
+        if(delta)window.scrollBy({top:delta,behavior:'instant'});
+        const rest=items.filter(r=>r!==row);
+        target=rest.filter(r=>{const b=r.getBoundingClientRect();return offset>b.top+b.height/2}).length;
+        for(const r of items)r.classList.remove('drop-above','drop-below');
+        (rest[target]||rest.at(-1))?.classList.add(target===rest.length?'drop-below':'drop-above');
+      }
+      frameId=requestAnimationFrame(track);
+    }
+    function move(ev){
+      if(ev.pointerId!==e.pointerId)return;
+      offset=ev.clientY;
+      if(!started&&Math.abs(offset-e.clientY)>4){
+        started=true;parent.classList.add('sorting');row.classList.add('moving');
+      }
+    }
+    function finish(ev){
+      if(ev.pointerId!==e.pointerId)return;
+      cancelAnimationFrame(frameId);
+      parent.removeEventListener('pointermove',move);
+      parent.removeEventListener('pointerup',finish);
+      parent.removeEventListener('lostpointercapture',finish);
+      for(const r of items)r.classList.remove('drop-above','drop-below','moving');
+      parent.classList.remove('sorting');
+      if(started&&ev.type==='pointerup'&&target!==start){
+        const dest=items[target];
+        if(target>start)dest.after(row);else dest.before(row);
+        moved();bar.scrollIntoView({block:'center',behavior:'instant'});
+      }
+    }
+    parent.addEventListener('pointermove',move);
+    parent.addEventListener('pointerup',finish);
+    parent.addEventListener('lostpointercapture',finish);
+    track();
+  };
+}

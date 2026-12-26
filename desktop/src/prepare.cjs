@@ -4,7 +4,7 @@ const path = require('node:path');
 const base = path.resolve(__dirname,'../..');
 const files = require(path.join(base,'bundle.cjs')).filter(p =>
   /^(assets|site|shared|editor|server|data)\//.test(p) ||
-  ['server.cjs','index.html','editor.html','package.json'].includes(p));
+  ['server.cjs','index.html','editor.html','package.json'].includes(p)).filter(p=>!p.startsWith('editor/vendor/'));
 const version = require(path.join(base,'package.json')).version;
 function change(src,before,after){
   if(!src.includes(before))throw Error('Desktop integration point missing: '+before);
@@ -14,10 +14,11 @@ for(const p of files){
   const dest=path.resolve('build/app',p);
   fs.mkdirSync(path.dirname(dest),{recursive:true});
   fs.copyFileSync(path.join(base,p),dest);
+  if(p==='package.json')fs.writeFileSync(dest,JSON.stringify({name:'portfolio-studio',version}));
   if(!/\.(cjs|js|html)$/.test(p))continue;
   let s=fs.readFileSync(dest,'utf8').replaceAll('Start Editor.cmd','Portfolio Studio');
   if(p==='editor.html')s=change(s,'File and GitHub tools save edits locally first. Review your changes before publishing.',
-    'Desktop v'+version+' · Save on this computer. Review changes before publishing.');
+    'Desktop v'+version+' · Changes stay local until you publish.');
   if(p==='editor/studio.js'){
     s=change(s,'Finish signing in through your browser.','First use downloads portable Git (53 MB). Finish signing in through your browser.');
   }

@@ -22,10 +22,20 @@ internal sealed partial class Studio {
             (async()=>{
                 if(!await portfolioStudio.ready)throw Error('No backend');
                 document.querySelector('#create-resume').click();
-                for(let i=0;i<100&&!document.querySelector('#resume-download').href;i++)await new Promise(resolve=>setTimeout(resolve,80));
-                const pdf=document.querySelector('#resume-download');
-                if(!pdf.href||!pdf.href.startsWith('blob:'))throw Error('PDF builder');
-                document.querySelector('#resume-close').click();
+                const wait=async check=>{for(let i=0;i<130;i++){if(check())return;await new Promise(resolve=>setTimeout(resolve,65))}throw Error('Timeout '+document.querySelector('#cv-status').textContent)};
+                await wait(()=>cvEditor.open&&!cvEditor.busy);
+                const last=document.querySelector('#cv-page section:last-child');
+                if(!last.textContent.includes('End of example')){
+                  document.querySelector('[data-cv=atlas]').click();
+                  last.innerHTML+='<p>Example sentence for the next sheet. Each line stays in the document.</p>'.repeat(55)+'<p>End of example</p>';
+                  last.dispatchEvent(new Event('input',{bubbles:true}));
+                  document.querySelector('#cv-numbers').click();
+                }
+                if(document.querySelectorAll('[data-cv]').length!==6||document.querySelectorAll('#cv-sheets>div').length<2)throw Error('Missing pagination or themes');
+                document.querySelector('#cv-download').click();
+                await wait(()=>document.querySelector('#cv-status').textContent==='PDF saved.');
+                if(readProfile().resume)document.querySelector('#cv-back').click();else document.querySelector('#cv-attach').click();
+                await wait(()=>!cvEditor.open);
                 if(!await saveChanges()) throw Error(saveStatus.innerText);
                 if(!document.querySelector('#portfolio-preview').contentDocument.querySelector('#home'))throw Error('preview');
                 const r=await fetch('/api/studio/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({profile:saved,path:"+new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(Program.Home)+@"})});

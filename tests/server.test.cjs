@@ -133,3 +133,19 @@ test('direct saves are persistent and reject stale, malformed or cross-origin up
   assert.equal(await save(previous,updated),204);
   assert.equal(fs.readFileSync(file,'utf8'),profileFile.serialize(previous));
 });
+
+test('local server only serves a validated profile assignment',async t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'studio-integrity-'));
+  const s=createServer(dir);s.listen(0,'127.0.0.1');await once(s,'listening');
+  t.after(()=>{s.close();fs.rmSync(dir,{recursive:true,force:true})});
+  const file=path.join(dir,'portfolio.js');
+  const url='http://127.0.0.1:'+s.address().port+'/portfolio.js';
+  const valid=profileFile.serialize(require('../data/starter.json'));
+  for(const invalid of ['not a profile',valid+'extra contents','window.portfolio = {};']){
+    fs.writeFileSync(file,invalid);
+    assert.equal((await fetch(url)).status,422);
+    assert.equal(fs.readFileSync(file,'utf8'),invalid);
+  }
+  fs.writeFileSync(file,valid);
+  assert.equal(await (await fetch(url)).text(),valid);
+});

@@ -70,6 +70,17 @@
       "result": "",
       "image": "",
       "link": ""
+    },
+    {
+      "title": "Inventory planning",
+      "tools": "Excel, Python",
+      "summary": "I compare demand and stock levels to flag products at risk of selling out.",
+      "method": "",
+      "result": "",
+      "image": "",
+      "link": "",
+      "cover": "Sales",
+      "current": false
     }
   ],
   "experience": [],
